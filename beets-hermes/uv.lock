@@ -10,7 +10,7 @@ resolution-markers = [
 
 [[package]]
 name = "beets"
-version = "2.14.0"
+version = "2.14.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "colorama", marker = "sys_platform == 'win32'" },
@@ -29,9 +29,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "unidecode" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b6/3b/359d68ce968214ffec8f55d9babe6de82794a846b5e02027f013456ef988/beets-2.14.0.tar.gz", hash = "sha256:f412c9072ddc0bed04d843546a4222fcd24c9fe64cf233517ddcdb40190feea8", size = 2481050, upload-time = "2026-09-07T20:24:53.814Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b0/5e/ad1f57f5de4846e7b274f2fa3b9df4dd7a641cb35bf047698a99b5179279/beets-2.14.1.tar.gz", hash = "sha256:b25dc7bf8ed093d8b6e043e88013736902c1082c958b81a598af5db5275539a5", size = 2484809, upload-time = "2026-09-17T19:11:17.827Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2d/f5/491bd9b9e22265e538c461e90b9efc7185a493e93c6df6a6bf28244639e3/beets-2.14.0-py3-none-any.whl", hash = "sha256:270cdce1f0c441dcdb7dc9bc367b51b4a54f055e62662b3f7509aa04838d7f84", size = 650498, upload-time = "2026-09-07T20:24:51.532Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/54/6ff2c98cdbf3cf1c984ac63d90219c70c1e79263967270046b09aa27777a/beets-2.14.1-py3-none-any.whl", hash = "sha256:1a28161462f757ee34672585109597f3973105f24db8fb6ca91ff7e9e339cfc1", size = 650919, upload-time = "2026-09-17T19:11:16.119Z" },
 ]
 
 [[package]]

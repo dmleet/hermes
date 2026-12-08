@@ -12,7 +12,7 @@
 # (.github/dependabot.yml) opens a PR when linuxserver publishes a new tag, and the images
 # workflow runs the plugin's tests inside the resulting image before pushing it. The pushed
 # image is tagged with the beets version it carries (`beet version`), not with Hermes's.
-FROM lscr.io/linuxserver/beets:2.14.1@sha256:83c8d4ca229bca37714dd67b6c8bf3adfa7dc1763fc0c97de51bb84162dbe8d7
+FROM lscr.io/linuxserver/beets:2.15.0@sha256:2744bef471b92c01f9868dc7c3b9838933cccf137388ef82935f63c29e9b4f47
 
 # The cluster runs the container as this uid/gid directly (runAsUser), bypassing the
 # linuxserver init that would normally remap its `abc` user from PUID/PGID. Remap at build

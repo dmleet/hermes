@@ -34,7 +34,10 @@ add a regression test in `tests/integration/test_review_fixes.py`.
   are now is `content_path`'s directory); it adds asynchronously and answers 200 to
   `addTags` for a hash it does not hold yet, so the tag goes on with the add; every add sets
   `autoTMM=false`, `contentLayout=Original` and the download path, whatever the client's
-  defaults.
+  defaults. A configured category goes on with the add too; an add naming a category the
+  client lacks creates it with no save path (`createCategory` answers 409 both for an
+  existing name and an invalid one), so Hermes never creates or edits a category: changing
+  a category's path moves every automatically managed torrent in it.
 - beets adds the album to its library before copying files: an import is only done when the
   agent job exited 0 with no error and the album path is under `beets.library_root`.
 - Discovery never marks a track failed for a dependency being down: `_process` raises

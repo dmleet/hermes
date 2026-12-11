@@ -55,6 +55,9 @@ data:
           type: qbittorrent
           url: http://qbittorrent.qbittorrent.svc.cluster.local:8080   # TODO: the real Service
           username: admin
+          # The pool's category; give it the save path /downloads/complete (and the
+          # incomplete path /downloads/pending) in qBittorrent, which /healthz checks.
+          category: music
       default_instance: qbit      # one client for every tracker: every indexer lands here
       # Flat: torrents land in the pool beside every other download, which the cross-seeding
       # tool works on. The default (per_acquisition) would put each under

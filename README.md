@@ -29,7 +29,8 @@ download to beets. Every step is recorded on the acquisition so you can see why 
   locally, and never writes the torrent bytes to disk or the database, because on a private
   tracker they carry your passkey.
 - **qBittorrent or Deluge**: the torrent client, one instance for everything or several
-  routed per indexer, each with per-torrent download paths and a tag (a label in Deluge).
+  routed per indexer, each with per-torrent download paths and a tag (a label in Deluge),
+  plus a category in qBittorrent if one is configured.
   Hermes adds torrents and polls them; it never pauses, removes or modifies one.
 - **Navidrome** (optional): pinged, and asked to rescan once a batch of imports has
   finished; imports wait while it is scanning, so a scan never reads a half-written album.

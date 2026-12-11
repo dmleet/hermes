@@ -103,7 +103,7 @@ this stack, not the cluster (docs/plan.md A12).
   `health()`. No business logic. `torrents.py` is the torrent-client Protocol
   (`TorrentClient`, a neutral `TorrentStatus` with a `Phase`, `CLIENT_ERRORS`) that submit
   and the observer use; no client's state names reach the services. `qbittorrent.py`
-  (Web API v2, session cookie, the tag sent with the add) and `deluge.py` (JSON-RPC over
+  (Web API v2, session cookie, the tag and any configured category sent with the add) and `deluge.py` (JSON-RPC over
   `/json` with a login cookie) implement it, chosen per instance by
   `policy.torrents.instances.<name>.type`.
   `beets.py` is the only path to beets: typed library reads, import jobs and history

@@ -31,6 +31,7 @@ class FakeTorrent:
     state: str = "downloading"
     complete: bool = False
     label: str = ""
+    category: str = ""  # qBittorrent only
     num_seeds: int = 1
 
 
@@ -240,6 +241,9 @@ class FakeQbittorrent(FakeTorrentClient):
         # qBittorrent adds asynchronously: until the session has it (here: until the next
         # status read), addTags answers 200 and changes nothing, as the real one does.
         self.arriving: set[str] = set()
+        # Category name -> save path. An add with a category it lacks creates it with no
+        # save path, as 5.3 does.
+        self.categories: dict[str, str] = {}
         router.route(url__startswith=f"{url}/api/v2/").mock(side_effect=self._handle)
 
     def expire_session(self) -> None:
@@ -285,6 +289,7 @@ class FakeQbittorrent(FakeTorrentClient):
             "content_path": f"{t.path.rstrip('/')}/{t.name}",
             "num_seeds": t.num_seeds,
             "tags": t.label,
+            "category": t.category,
             "auto_tmm": False,
         }
 
@@ -305,6 +310,14 @@ class FakeQbittorrent(FakeTorrentClient):
             return httpx.Response(200, text="v5.3.1")
         if path == "app/webapiVersion":
             return httpx.Response(200, text="2.16.2")
+        if path == "torrents/categories":
+            return httpx.Response(
+                200,
+                json={
+                    n: {"name": n, "savePath": sp, "download_path": None}
+                    for n, sp in self.categories.items()
+                },
+            )
         if path == "torrents/createTags":
             self.labels.add(self._form(request)[0]["tags"])
             return httpx.Response(200)
@@ -333,6 +346,9 @@ class FakeQbittorrent(FakeTorrentClient):
             except RuntimeError as exc:
                 return httpx.Response(415, text=f"Error: {exc}")
             self.torrents[infohash].label = fields.get("tags", "")
+            if category := fields.get("category", ""):
+                self.categories.setdefault(category, "")
+                self.torrents[infohash].category = category
             self.arriving.add(infohash)
             if self.lose_add_reply:
                 raise httpx.ReadTimeout("timed out", request=request)

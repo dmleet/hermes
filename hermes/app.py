@@ -71,8 +71,15 @@ class Clients:
         for name, inst in policy.torrents.instances.items():
             check = f"{inst.type}:{name}"
             if inst.type == "qbittorrent":
+                torrents = policy.torrents
                 torrent_clients[name] = QbittorrentClient(
-                    inst.url, inst.username, password, name=check
+                    inst.url,
+                    inst.username,
+                    password,
+                    name=check,
+                    category=inst.category,
+                    # One path every torrent completes into only in the flat layout.
+                    category_path=torrents.completed_root if torrents.layout == "flat" else None,
                 )
             elif password is None:
                 problems[check] = "TORRENT_CLIENT_PASSWORD is not set (Deluge always needs one)"

@@ -151,6 +151,27 @@ class TorrentClientInstance(_Strict):
     # that bypasses authentication for Hermes's subnet.
     username: str = "admin"
     indexers: list[str] = Field(default_factory=list)  # Prowlarr indexer names routed here
+    # qBittorrent only: the category every Hermes torrent is added with, e.g. "music" for a
+    # client whose categories name the pools files live in (the label stays a tag beside
+    # it). Hermes still sets both paths itself with automatic management off, and never
+    # edits a category: an add creates a missing one with no save path. Unset: none.
+    category: str | None = None
+
+    @model_validator(mode="after")
+    def _category(self) -> TorrentClientInstance:
+        if self.category is not None:
+            name = self.category.strip()
+            if self.type != "qbittorrent":
+                raise ValueError(
+                    "category is a qBittorrent setting; for Deluge, torrents.label is the label"
+                )
+            if not name or name.startswith("/") or name.endswith("/") or "//" in name:
+                raise ValueError(
+                    f"category {self.category!r} is not a qBittorrent category name "
+                    "(subcategories are a/b; no leading, trailing or doubled slash)"
+                )
+            self.category = name
+        return self
 
 
 class TorrentsPolicy(_Strict):

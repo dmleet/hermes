@@ -179,6 +179,44 @@ def test_qbittorrent_instance_health(respx_mock: respx.Router, settings: Setting
     assert check["ok"] is False and "403" in check["detail"]
 
 
+def test_qbittorrent_category_is_checked_against_the_flat_root(
+    respx_mock: respx.Router, settings: Settings
+) -> None:
+    """The configured category reaches the client, and in the flat layout its save path is
+    compared with the completed root."""
+    from tests.fakes import FakeQbittorrent
+
+    _all_healthy(respx_mock)
+    fake = FakeQbittorrent(respx_mock, "http://qbt.test")
+    fake.categories["music"] = "/downloads/other"
+    policy = Policy.model_validate(
+        {
+            "beets": {"agent_url": "http://beets.test:8338"},
+            "torrents": {
+                "instances": {
+                    "all": {"type": "qbittorrent", "url": "http://qbt.test", "category": "music"}
+                },
+                "default_instance": "all",
+                "layout": "flat",
+                "pending_root": "/downloads/pending",
+                "completed_root": "/downloads/complete",
+            },
+        }
+    )
+    app = create_app(
+        settings=settings,
+        policy=policy,
+        clients=Clients.from_config(settings, policy),
+        scheduler=False,
+    )
+    with TestClient(app) as c:
+        resp = c.get("/healthz")
+    check = resp.json()["checks"]["qbittorrent:all"]
+    assert resp.status_code == 200 and check["ok"] is True
+    assert check["category_save_path"] == "/downloads/other"
+    assert "not /downloads/complete" in check["detail"]
+
+
 def test_agent_api_mismatch_is_unhealthy(respx_mock: respx.Router, client: TestClient) -> None:
     """An older beets-hermes image paired with a newer Hermes: red, with the fix named."""
     _all_healthy(respx_mock)

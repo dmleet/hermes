@@ -20,6 +20,7 @@ torrents:
     dev:
       type: qbittorrent
       url: http://qbittorrent:8080
+      category: music       # created by the first add, with no save path
       # For the Deluge client: `docker compose --profile deluge up -d`, then type: deluge,
       # url: http://deluge:8112, and TORRENT_CLIENT_PASSWORD=deluge in .env.
   default_instance: dev     # every indexer, PandaCD included, goes to the one client

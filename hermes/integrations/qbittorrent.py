@@ -87,9 +87,16 @@ class QbittorrentClient:
         password: str | None,
         *,
         name: str = "qbittorrent",
+        category: str | None = None,
+        category_path: str | None = None,
         timeout: float = 30.0,
     ) -> None:
+        """``category`` goes on every add; ``category_path`` is the save path the health
+        check expects that category to have (the completed root in the flat layout), or
+        None when there is nothing to compare."""
         self.name = name
+        self._category = category
+        self._category_path = category_path
         self._http = httpx.AsyncClient(base_url=base_url.rstrip("/"), timeout=timeout)
         self._username = username
         self._password = password
@@ -140,7 +147,9 @@ class QbittorrentClient:
         files loose), and the download path used until it finishes. The tag goes on with the
         add: qBittorrent adds asynchronously and answers 200 to ``addTags`` for a hash it
         does not hold yet, so a tag set straight after the add was silently dropped (seen in
-        the compose stack, 2026-12-10)."""
+        the compose stack, 2026-12-10). The category, when configured, goes on the same way;
+        a category qBittorrent does not have yet is created by the add, with no save path
+        (probed on 5.3), so Hermes never creates or edits one."""
         form = {
             "savepath": completed_path,
             "downloadPath": download_path,
@@ -151,6 +160,8 @@ class QbittorrentClient:
             "paused": "false",  # before 5.0
             "stopped": "false",
         }
+        if self._category:
+            form["category"] = self._category
         resp = await self._request(
             "POST",
             "torrents/add",
@@ -209,6 +220,31 @@ class QbittorrentClient:
             await self.login()
             version = (await self._ok("GET", "app/version")).text.strip()
             api = (await self._ok("GET", "app/webapiVersion")).text.strip()
+            data: dict[str, Any] = {"version": version, "api": api}
+            detail = "ok"
+            if self._category:
+                detail = await self._check_category(data)
         except (httpx.HTTPError, QbittorrentError) as exc:
             return HealthResult(self.name, ok=False, detail=str(exc))
-        return HealthResult(self.name, ok=True, detail="ok", data={"version": version, "api": api})
+        return HealthResult(self.name, ok=True, detail=detail, data=data)
+
+    async def _check_category(self, data: dict[str, Any]) -> str:
+        """Report the category's save path, and say so when it is not where Hermes puts the
+        files. Still healthy: Hermes adds with its own paths and automatic management off,
+        so its downloads are unaffected; but a torrent later switched to automatic
+        management would be moved to the category's path."""
+        name = str(self._category)
+        categories = (await self._ok("GET", "torrents/categories")).json() or {}
+        data["category"] = name
+        if name not in categories:
+            return f"ok; category {name!r} does not exist yet (the first add creates it)"
+        save_path = str(categories[name].get("savePath") or "")
+        data["category_save_path"] = save_path
+        expected = self._category_path
+        if expected is None or save_path.rstrip("/") == expected.rstrip("/"):
+            return "ok"
+        where = save_path or "no save path (the default save path's subfolder)"
+        return (
+            f"ok, but category {name!r} has {where}, not {expected}: a torrent switched to "
+            "automatic management would be moved there"
+        )

@@ -187,3 +187,65 @@ async def test_an_unreachable_client_raises_a_transport_error(respx_mock: respx.
         await client.statuses([INFOHASH])
     assert not (await client.health()).ok
     await client.aclose()
+
+
+async def test_the_category_goes_on_with_the_add(respx_mock: respx.Router) -> None:
+    """Probed on 5.3: an add naming a category qBittorrent lacks creates it with no save
+    path, and the torrent keeps the paths it was given (automatic management stays off)."""
+    fake = FakeQbittorrent(respx_mock, URL)
+    client = QbittorrentClient(URL, "admin", "pw", category="music")
+    await client.add_torrent(
+        TORRENT.read_bytes(),
+        filename="a.torrent",
+        download_path="/downloads/pending",
+        completed_path="/downloads/complete",
+        label="hermes",
+    )
+    added = fake.torrents[INFOHASH]
+    assert (added.category, added.label) == ("music", "hermes")
+    assert added.completed_path == "/downloads/complete"
+    assert fake.categories == {"music": ""}
+    await client.aclose()
+
+    fake.remove(INFOHASH)
+    client = QbittorrentClient(URL, "admin", "pw")  # no category configured: none sent
+    await client.add_torrent(
+        TORRENT.read_bytes(),
+        filename="a.torrent",
+        download_path="/p",
+        completed_path="/c",
+        label="hermes",
+    )
+    assert fake.torrents[INFOHASH].category == ""
+    await client.aclose()
+
+
+async def test_health_reports_where_the_category_saves(respx_mock: respx.Router) -> None:
+    """Healthy either way (Hermes sets its own paths), but a category whose save path is not
+    the completed root is named, since automatic management would move a torrent there."""
+    fake = FakeQbittorrent(respx_mock, URL)
+    client = QbittorrentClient(
+        URL, "admin", "pw", category="music", category_path="/downloads/complete/"
+    )
+    missing = await client.health()
+    assert missing.ok and "does not exist yet" in missing.detail
+    assert missing.data["category"] == "music"
+
+    fake.categories["music"] = ""
+    unset = await client.health()
+    assert unset.ok and "no save path" in unset.detail and "/downloads/complete" in unset.detail
+
+    fake.categories["music"] = "/downloads/complete"
+    matching = await client.health()
+    assert matching.ok and matching.detail == "ok"
+    assert matching.data["category_save_path"] == "/downloads/complete"
+
+    fake.categories["music"] = "/downloads/music"
+    other = await client.health()
+    assert other.ok and "/downloads/music" in other.detail
+    await client.aclose()
+
+    # Per-acquisition layout: nothing to compare against, so only reported.
+    client = QbittorrentClient(URL, "admin", "pw", category="music")
+    assert (await client.health()).detail == "ok"
+    await client.aclose()

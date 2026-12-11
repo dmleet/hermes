@@ -79,6 +79,23 @@ def test_torrent_client_instance_routing() -> None:
         Policy.model_validate({"torrents": {"instances": {"x": {"type": "rtorrent", "url": "u"}}}})
 
 
+def test_a_category_is_a_qbittorrent_setting() -> None:
+    def instance(**kw: object) -> dict[str, object]:
+        return {"torrents": {"instances": {"q": {"url": "http://q", **kw}}}}
+
+    policy = Policy.model_validate(instance(type="qbittorrent", category=" music "))
+    assert policy.torrents.instances["q"].category == "music"
+    assert (
+        Policy.model_validate(instance(type="qbittorrent")).torrents.instances["q"].category is None
+    )
+    assert Policy.model_validate(instance(type="qbittorrent", category="music/flac"))
+    with pytest.raises(ValidationError, match="qBittorrent setting"):
+        Policy.model_validate(instance(category="music"))  # a Deluge instance
+    for bad in ("", "/music", "music/", "a//b"):
+        with pytest.raises(ValidationError, match="not a qBittorrent category name"):
+            Policy.model_validate(instance(type="qbittorrent", category=bad))
+
+
 def test_config_written_before_the_rename_still_loads(tmp_path: Path) -> None:
     """0.12.0 renamed `deluge` to `torrents` and `paths.deluge_root` to `paths.client_root`:
     a deployed config with the old names means the same thing, and giving both is an error."""

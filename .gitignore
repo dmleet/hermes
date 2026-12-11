@@ -29,6 +29,7 @@ dev/data/
 dev/music/
 dev/downloads/
 dev/deluge/config/
+dev/qbittorrent/config/
 dev/beets/*
 !dev/beets/config.yaml
 !dev/hermes/config.example.yaml

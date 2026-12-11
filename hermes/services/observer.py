@@ -1,14 +1,14 @@
-"""Observer stage: watch active grab attempts in the torrent client (docs/plan.md 5.8).
+"""Observer stage: watch active grab attempts in their torrent clients (docs/plan.md 5.8).
 
 One ``tick`` polls every instance that has active attempts and moves acquisitions:
 
     SUBMITTED   -> DOWNLOADING      first bytes arrive
     DOWNLOADING -> READY_FOR_BEETS  finished, seeding, and moved to the completed path
     DOWNLOADING -> STALLED -> SUBMITTED (next candidate) | FAILED   no progress for stall_hours
-    SUBMITTED   -> STALLED          no first byte for stall_hours (queued or paused in Deluge)
-    any         -> FAILED           torrent gone from Deluge, or in Error, for TROUBLE_GRACE
+    SUBMITTED   -> STALLED          no first byte for stall_hours (queued or paused)
+    any         -> FAILED           torrent gone from its client, or in error, for TROUBLE_GRACE
 
-The same function is the startup reconcile: it trusts Deluge, never memory.
+The same function is the startup reconcile: it trusts the client, never memory.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ log = logging.getLogger(__name__)
 
 ACTIVE_STATES = {S.SUBMITTED, S.DOWNLOADING}
 MOVE_GRACE = timedelta(minutes=10)
-# How long a torrent may be missing from Deluge, or in its Error state, before Hermes gives
+# How long a torrent may be missing from its client, or in an error state, before Hermes gives
 # up on it. A restarted daemon loads a large session in the background and answers with a
 # partial map for minutes; a storage blip puts torrents in Error until a recheck. Giving up
 # on a tick count wrote off downloads that came back and finished.
@@ -90,7 +90,7 @@ async def _fallback(session: Session, ctx: Context, acq: Acquisition, reason: st
         session.commit()
 
 
-# When each attempt was first seen missing from Deluge, or in Error, in this process. A
+# When each attempt was first seen missing from its client, or in error, in this process. A
 # restart forgets them and the grace starts over: that only ever waits longer.
 _missing_since: dict[int, datetime] = {}
 _error_since: dict[int, datetime] = {}
@@ -110,12 +110,13 @@ async def observe_attempt(
     now: datetime,
 ) -> None:
     acq = attempt.acquisition
+    kind = ctx.client_kind(attempt.client_instance)
     if status is None:
         if _trouble_for(_missing_since, attempt.id, now) < TROUBLE_GRACE:
             _note_once(
                 session,
                 acq,
-                f"torrent {attempt.infohash} not reported by Deluge; giving it "
+                f"torrent {attempt.infohash} not reported by {kind}; giving it "
                 f"{TROUBLE_GRACE} to reappear (a restarting daemon loads its session slowly)",
             )
             session.commit()
@@ -126,7 +127,8 @@ async def observe_attempt(
             session,
             acq,
             S.FAILED,
-            f"torrent {attempt.infohash} is no longer in Deluge {attempt.deluge_instance}",
+            f"torrent {attempt.infohash} is no longer in "
+            f"{ctx.client_label(attempt.client_instance)}",
             data={"attempt_id": attempt.id},
         )
         session.commit()
@@ -143,7 +145,7 @@ async def observe_attempt(
             _note_once(
                 session,
                 acq,
-                f"Deluge reports an error for {status.name}; giving it {TROUBLE_GRACE} "
+                f"{kind} reports an error for {status.name}; giving it {TROUBLE_GRACE} "
                 "to recover (a storage blip clears on a recheck)",
                 level="warning",
             )
@@ -151,7 +153,7 @@ async def observe_attempt(
             return
         _error_since.pop(attempt.id, None)
         attempt.outcome = GrabOutcome.FAILED
-        await _fallback(session, ctx, acq, f"Deluge reports an error for {status.name}")
+        await _fallback(session, ctx, acq, f"{kind} reports an error for {status.name}")
         return
     _error_since.pop(attempt.id, None)
 
@@ -170,7 +172,7 @@ async def observe_attempt(
     finished = status.complete and status.phase not in (Phase.BUSY, Phase.ERROR)
     moved = status.save_path.rstrip("/") == attempt.completed_location.rstrip("/")
     if finished and not moved:
-        # Deluge moves on the finished alert; an adopted torrent that was already complete
+        # The client moves on the finished alert; an adopted torrent that was already complete
         # never gets that alert and stays where it is. Give the move a grace period, then
         # accept the actual location: the files are there and beets copies from anywhere.
         since = _aware(attempt.last_progress_at or attempt.added_at)
@@ -178,7 +180,7 @@ async def observe_attempt(
             _note_once(
                 session,
                 acq,
-                f"finished; waiting for Deluge to move to {attempt.completed_location}",
+                f"finished; waiting for {kind} to move to {attempt.completed_location}",
                 data={"save_path": status.save_path},
             )
             session.commit()
@@ -187,7 +189,7 @@ async def observe_attempt(
             Event(
                 acquisition=acq,
                 level="warning",
-                message=f"Deluge did not move the torrent; using its actual location "
+                message=f"{kind} did not move the torrent; using its actual location "
                 f"{status.save_path}",
             )
         )
@@ -213,9 +215,9 @@ async def observe_attempt(
         session.commit()
         return
 
-    stall_after = timedelta(hours=ctx.policy.deluge.stall_hours)
+    stall_after = timedelta(hours=ctx.policy.torrents.stall_hours)
     last = _aware(attempt.last_progress_at or attempt.added_at)
-    # SUBMITTED too: a torrent Deluge keeps queued (its active-download limit) or paused
+    # SUBMITTED too: a torrent the client keeps queued (its active-download limit) or paused
     # never gets a first byte, and without this it would wait there for good.
     if acq.state in (S.SUBMITTED, S.DOWNLOADING) and _aware(now) - last > stall_after:
         attempt.outcome = GrabOutcome.STALLED
@@ -223,18 +225,18 @@ async def observe_attempt(
             session,
             ctx,
             acq,
-            f"no progress for {ctx.policy.deluge.stall_hours}h "
+            f"no progress for {ctx.policy.torrents.stall_hours}h "
             f"({total_done / 1e6:.0f} MB done, {status.num_seeds} seeds)",
         )
 
 
 async def tick(session: Session, ctx: Context, now: datetime | None = None) -> dict[str, int]:
-    """Poll Deluge for every active attempt. Returns counts for logging/tests."""
+    """Poll the torrent clients for every active attempt. Returns counts for logging/tests."""
     now = now or utcnow()
     counts: dict[str, int] = defaultdict(int)
     by_instance: dict[str, list[GrabAttempt]] = defaultdict(list)
     for attempt in active_attempts(session):
-        by_instance[attempt.deluge_instance].append(attempt)
+        by_instance[attempt.client_instance].append(attempt)
 
     for instance, attempts in by_instance.items():
         client = ctx.torrent_clients.get(instance)

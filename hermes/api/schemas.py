@@ -53,7 +53,7 @@ class GrabAttemptOut(BaseModel):
 
     id: int
     candidate_id: int
-    deluge_instance: str
+    client_instance: str
     infohash: str
     torrent_name: str | None
     download_location: str

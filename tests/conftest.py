@@ -22,7 +22,7 @@ def settings(tmp_path: Path) -> Settings:
         hermes_database_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}",
         prowlarr_url="http://prowlarr.test",
         prowlarr_api_key="key",
-        deluge_password="pw",
+        torrent_client_password="pw",
         musicbrainz_contact="test@example.com",
     )
 
@@ -33,7 +33,7 @@ def policy() -> Policy:
         {
             "beets": {"agent_url": "http://beets.test:8338"},
             "quality": {"max_sample_rate_khz": None},
-            "deluge": {
+            "torrents": {
                 "instances": {
                     "b": {"url": "http://deluge-b.test", "indexers": ["Tracker B"]},
                     "a": {"url": "http://deluge-a.test", "indexers": ["Tracker A"]},

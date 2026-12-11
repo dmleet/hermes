@@ -61,7 +61,7 @@
   {% if est %}<dt>Sample rate</dt><dd>{{ "" if est.source == "title" else "~" }}{{ est.rate_khz }} kHz{% if est.kbps %} <span class="muted small">{{ est.kbps }} kbps</span>{% endif %} <span class="muted small">({{ "stated in the title" if est.source == "title" else "inferred from size and playing time; checked again on the torrent at submit" }})</span></dd>{% endif %}
   <dt>Swarm</dt><dd>{{ c.seeders or 0 }} seeders, {{ c.leechers or 0 }} leechers</dd>
   <dt>Match</dt><dd>{% if c.match_score is not none %}{{ "%.2f" % c.match_score }}{% endif %}{% if c.rank %} · rank #{{ c.rank }}{% endif %}{% if preferred_id == c.id %} · <b>preferred by you</b> <span class="muted small">(a new search resets this)</span>{% endif %}</dd>
-  <dt>Deluge</dt><dd>{% if preview.routed %}<b>{{ preview.instance }}</b> at <span class="mono">{{ preview.pending }}</span>, label <span class="mono">{{ preview.label }}</span>{% else %}<span class="events"><span class="warning">no Deluge instance is configured for indexer {{ c.indexer_name }} (deluge.instances), so this candidate would be skipped</span></span>{% endif %}</dd>
+  <dt>Torrent client</dt><dd>{% if preview.routed %}{{ preview.client }} <b>{{ preview.instance }}</b> at <span class="mono">{{ preview.pending }}</span>, label <span class="mono">{{ preview.label }}</span>{% else %}<span class="events"><span class="warning">no torrent client instance is configured for indexer {{ c.indexer_name }} (torrents.instances), so this candidate would be skipped</span></span>{% endif %}</dd>
 </dl>
 {% if dry_run %}<p class="hint">Dry run is on: approving records your decision and grabs nothing.</p>{% endif %}
 {% if acq.approved_by and acq.state == "AWAITING_APPROVAL" %}
@@ -138,10 +138,10 @@
 <h2>Grab attempts</h2>
 <div class="scroll">
 <table>
-  <tr><th>#</th><th>Outcome</th><th>Deluge</th><th>Infohash</th><th>Name</th><th>Location</th><th>Done</th><th>Import job</th></tr>
+  <tr><th>#</th><th>Outcome</th><th>Client</th><th>Infohash</th><th>Name</th><th>Location</th><th>Done</th><th>Import job</th></tr>
   {% for g in acq.grab_attempts %}
   <tr>
-    <td>{{ g.id }}</td><td>{{ g.outcome }}</td><td>{{ g.deluge_instance }}</td>
+    <td>{{ g.id }}</td><td>{{ g.outcome }}</td><td>{{ g.client_instance }}</td>
     <td class="mono">{{ g.infohash[:12] }}…</td><td class="mono">{{ g.torrent_name }}</td>
     <td class="mono">{{ g.completed_path or g.download_location }}</td>
     <td>{{ g.last_total_done | mb }}</td>

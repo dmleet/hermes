@@ -51,19 +51,23 @@ approval:
                                   # e.g. [{freeleech: true, max_bytes: 1000000000}]
   # Blast radius is Prowlarr's job: set a Grab Limit per indexer there.
 
-deluge:
-  # One or more Deluge daemons, routed by Prowlarr indexer name (useful when you run one
-  # client per tracker). The Web UI password comes from DELUGE_PASSWORD. Empty here
-  # (defaults); see deploy/hermes.yaml for a filled-in example.
+torrents:
+  # One or more torrent clients, routed by Prowlarr indexer name: one client for everything
+  # (every indexer falls through to default_instance), or one per tracker. `type` is deluge
+  # (the default) or qbittorrent. The Web UI password comes from TORRENT_CLIENT_PASSWORD
+  # (DELUGE_PASSWORD is still read); qBittorrent also takes a `username` (default admin), and
+  # without a password Hermes does not log in, for a qBittorrent that bypasses
+  # authentication for Hermes's subnet. Empty here (defaults); see deploy/hermes.yaml.
+  # (Before 0.12.0 this section was called `deluge`; that name is still read.)
   instances: {}
+  #  all: {type: qbittorrent, url: http://qbittorrent:8080}
   #  a: {url: http://deluge-a-service.deluge.svc.cluster.local:8112, indexers: ["Tracker A"]}
-  #  b: {url: http://deluge-b-service.deluge.svc.cluster.local:8112, indexers: ["Tracker B"]}
   default_instance: null
-  pending_root: /downloads/pending/hermes     # download_location (plus /<acq-id> unless flat)
-  completed_root: /downloads/complete/hermes  # move_completed_path (plus /<acq-id> unless flat)
+  pending_root: /downloads/pending/hermes     # where it downloads (plus /<acq-id> unless flat)
+  completed_root: /downloads/complete/hermes  # where it moves when done (plus /<acq-id> unless flat)
   layout: per_acquisition         # flat: straight into the roots, beside every other download
                                   # (a pool shared with other clients for cross-seeding)
-  label: hermes
+  label: hermes                   # a Deluge label or a qBittorrent tag
   poll_seconds: 45
   stall_hours: 48
 
@@ -78,7 +82,8 @@ art:
   enabled: true                   # album art from the Cover Art Archive for the pages; off = no archive.org calls
 
 paths:
-  # Prefix rewrite from the path Deluge reports to the path beets sees, for setups where the
-  # two mount the download share at different points. Same mounts: set both to the same value.
-  deluge_root: /downloads/complete  # e.g. Deluge mounts the whole share at /downloads
+  # Prefix rewrite from the path the torrent client reports to the path beets sees, for setups
+  # where the two mount the download share at different points. Same mounts: set both to the
+  # same value. (client_root was deluge_root before 0.12.0; that name is still read.)
+  client_root: /downloads/complete  # e.g. the client mounts the whole share at /downloads
   beets_root: /downloads            # e.g. beets mounts only the complete/ subtree

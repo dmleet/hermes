@@ -227,7 +227,7 @@ async def retry_import(acquisition_id: int, ctx: Ctx, session: DbSession) -> Acq
 
 @router.post("/jobs/observe")
 async def run_observer(ctx: Ctx, session: DbSession) -> dict[str, int]:
-    """One observer tick: poll Deluge for every active grab attempt."""
+    """One observer tick: poll the torrent clients for every active grab attempt."""
     return await observer.tick(session, ctx)
 
 

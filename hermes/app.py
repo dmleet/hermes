@@ -7,7 +7,7 @@ import logging
 import re
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -32,6 +32,7 @@ from hermes.integrations.listenbrainz import ListenBrainzClient
 from hermes.integrations.musicbrainz import MusicBrainzClient
 from hermes.integrations.navidrome import NavidromeClient
 from hermes.integrations.prowlarr import ProwlarrClient
+from hermes.integrations.qbittorrent import QbittorrentClient
 from hermes.integrations.torrents import TorrentClient
 from hermes.job_status import JobStatus, job_problems
 from hermes.services import art, discovery, genres, importer, observer
@@ -47,13 +48,14 @@ log = logging.getLogger("hermes")
 @dataclass
 class Clients:
     prowlarr: ProwlarrClient | None
-    torrent_clients: dict[str, TorrentClient]  # keyed by policy.deluge.instances name
+    torrent_clients: dict[str, TorrentClient]  # keyed by policy.torrents.instances name
     beets: BeetsClient
     musicbrainz: MusicBrainzClient
     navidrome: NavidromeClient | None = None
     listenbrainz: ListenBrainzClient | None = None
     coverart: CoverArtClient | None = None
-    deluge_instances_configured: bool = False
+    # Configured instances that could not be built, by health-check name: the reason.
+    torrent_client_problems: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def from_config(cls, settings: Settings, policy: Policy) -> Clients:
@@ -63,12 +65,19 @@ class Clients:
                 settings.prowlarr_url, settings.prowlarr_api_key.get_secret_value()
             )
         torrent_clients: dict[str, TorrentClient] = {}
-        if settings.deluge_password:
-            password = settings.deluge_password.get_secret_value()
-            torrent_clients = {
-                name: DelugeClient(inst.url, password, name=f"deluge:{name}")
-                for name, inst in policy.deluge.instances.items()
-            }
+        problems: dict[str, str] = {}
+        secret = settings.torrent_client_password
+        password = secret.get_secret_value() if secret else None
+        for name, inst in policy.torrents.instances.items():
+            check = f"{inst.type}:{name}"
+            if inst.type == "qbittorrent":
+                torrent_clients[name] = QbittorrentClient(
+                    inst.url, inst.username, password, name=check
+                )
+            elif password is None:
+                problems[check] = "TORRENT_CLIENT_PASSWORD is not set (Deluge always needs one)"
+            else:
+                torrent_clients[name] = DelugeClient(inst.url, password, name=check)
         navidrome = None
         if settings.navidrome_url and settings.navidrome_user and settings.navidrome_password:
             navidrome = NavidromeClient(
@@ -91,7 +100,7 @@ class Clients:
             navidrome=navidrome,
             listenbrainz=listenbrainz,
             coverart=CoverArtClient(settings.musicbrainz_contact) if policy.art.enabled else None,
-            deluge_instances_configured=bool(policy.deluge.instances),
+            torrent_client_problems=problems,
         )
 
     def context(self, settings: Settings, policy: Policy) -> Context:
@@ -121,22 +130,16 @@ class Clients:
                 await client.aclose()
 
     async def health(self) -> list[HealthResult]:
-        deluge_checks = [c.health() for c in self.torrent_clients.values()]
-        if not deluge_checks:
-            deluge_checks = [
-                _ready(
-                    HealthResult(
-                        "deluge",
-                        ok=False,
-                        detail="deluge.instances configured but DELUGE_PASSWORD is not set",
-                    )
-                    if self.deluge_instances_configured
-                    else not_configured("deluge")
-                )
-            ]
+        torrent_checks = [c.health() for c in self.torrent_clients.values()]
+        torrent_checks += [
+            _ready(HealthResult(check, ok=False, detail=problem))
+            for check, problem in self.torrent_client_problems.items()
+        ]
+        if not torrent_checks:
+            torrent_checks = [_ready(not_configured("torrent client"))]
         checks = [
             self.prowlarr.health() if self.prowlarr else _ready(not_configured("prowlarr")),
-            *deluge_checks,
+            *torrent_checks,
             self.beets.health(),
             self.musicbrainz.health(),
             self.navidrome.health() if self.navidrome else _ready(not_configured("navidrome")),
@@ -157,7 +160,7 @@ _KEPT_TORRENT = re.compile(r"^\d+-[0-9a-f]{40}\.torrent$")
 def remove_kept_torrents(directory: Path) -> int:
     """Earlier versions kept a copy of every submitted .torrent under the data directory
     as ``<acquisition id>-<infohash>.torrent``. A private tracker's torrent carries the
-    account's passkey in its announce URL, and Deluge holds the file anyway, so those
+    account's passkey in its announce URL, and the torrent client holds the file anyway, so those
     copies are removed on startup. Only that naming is touched and the directory is left
     in place: a data directory pointed at a download share must never lose the torrent
     client's own files. Returns the count."""
@@ -250,7 +253,7 @@ def create_app(
     @app.get("/livez")
     async def livez(request: Request) -> JSONResponse:
         """For the pod's probes: the process serves and its database answers. No dependency
-        is called, so an outage elsewhere (a Prowlarr down all day, a Deluge hung on a
+        is called, so an outage elsewhere (a Prowlarr down all day, a torrent client hung on a
         mount) never takes the UI out of the Service; /healthz is for people."""
         try:
             with request.app.state.engine.connect() as conn:
@@ -342,8 +345,8 @@ def _start_scheduler(app: FastAPI) -> AsyncIOScheduler:
     sched = AsyncIOScheduler()
     policy = app.state.policy
     jobs = (
-        ("observe", observe_job, {"seconds": policy.deluge.poll_seconds}),
-        ("import", import_job, {"seconds": policy.deluge.poll_seconds}),
+        ("observe", observe_job, {"seconds": policy.torrents.poll_seconds}),
+        ("import", import_job, {"seconds": policy.torrents.poll_seconds}),
         ("discover", discover_job, {"hours": policy.listenbrainz.poll_hours}),
         ("research", research_job, {"hours": 24}),
         ("genres", genres_job, {"minutes": 5}),

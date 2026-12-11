@@ -42,7 +42,7 @@ def _policy(**listenbrainz: object) -> Policy:
             "listenbrainz": {"user": "lbuser", **listenbrainz},
             "beets": {"agent_url": BEETS},
             "quality": {"max_sample_rate_khz": None},
-            "deluge": {"instances": {"dev": {"url": "http://deluge.test", "indexers": ["X"]}}},
+            "torrents": {"instances": {"dev": {"url": "http://deluge.test", "indexers": ["X"]}}},
         }
     )
 

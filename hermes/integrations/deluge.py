@@ -64,6 +64,8 @@ def _status(raw: dict[str, Any]) -> TorrentStatus:
 
 
 class DelugeClient:
+    kind = "Deluge"
+
     def __init__(
         self, base_url: str, password: str, *, name: str = "deluge", timeout: float = 30.0
     ) -> None:
@@ -110,11 +112,11 @@ class DelugeClient:
     # -- torrent operations -------------------------------------------------------
 
     async def add_torrent(
-        self, data: bytes, *, filename: str, download_path: str, completed_path: str
+        self, data: bytes, *, filename: str, download_path: str, completed_path: str, label: str
     ) -> str:
         """Add a .torrent; returns its infohash. If Deluge already has it, adopt it. The
         pending -> completed move is set per torrent, so Deluge's global setting does not
-        matter."""
+        matter. The label cannot go on with the add: ``set_label`` puts it on after."""
         options = {
             "download_location": download_path,
             "move_completed": True,

@@ -118,7 +118,7 @@ def test_prefer_refusals(session: Session, acq: Acquisition) -> None:
         GrabAttempt(
             acquisition=acq,
             candidate_id=by_guid["guid-2"].id,
-            deluge_instance="a",
+            client_instance="a",
             infohash="0" * 40,
             download_location="/p/1",
             completed_location="/c/1",
@@ -155,7 +155,7 @@ def client(settings: Settings) -> Iterator[TestClient]:
         {
             "beets": {"agent_url": BEETS},
             "quality": {"max_sample_rate_khz": None, "require_format": "", "keep_candidates": 2},
-            "deluge": {"instances": {"a": {"url": "http://deluge-a.test", "indexers": []}}},
+            "torrents": {"instances": {"a": {"url": "http://deluge-a.test", "indexers": []}}},
         }
     )
     command.upgrade(alembic_config(settings), "head")

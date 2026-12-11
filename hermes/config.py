@@ -10,10 +10,10 @@ Two layers, per docs/plan.md section 6:
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -127,41 +127,62 @@ class ApprovalPolicy(_Strict):
     auto_approve: list[AutoApproveRule] = Field(default_factory=list)
 
 
-class DelugeInstance(_Strict):
-    """One Deluge daemon. Several may be configured, e.g. one per tracker."""
+def _renamed(data: Any, old: str, new: str, where: str) -> Any:
+    """Accept a key under its old name, so a config written before the rename still loads."""
+    if isinstance(data, dict) and old in data:
+        if new in data:
+            raise ValueError(f"{where}: give {new!r} or its old name {old!r}, not both")
+        data = {**data, new: data[old]}
+        del data[old]
+    return data
 
-    url: str
+
+TorrentClientType = Literal["deluge", "qbittorrent"]
+
+
+class TorrentClientInstance(_Strict):
+    """One torrent client. Several may be configured, e.g. one per tracker, or one client
+    for everything with every indexer falling through to ``default_instance``."""
+
+    type: TorrentClientType = "deluge"
+    url: str  # the Web UI, e.g. http://deluge:8112 or http://qbittorrent:8080
+    # qBittorrent's Web UI user (Deluge has only a password). The password comes from
+    # TORRENT_CLIENT_PASSWORD; without one, Hermes does not log in, for a qBittorrent
+    # that bypasses authentication for Hermes's subnet.
+    username: str = "admin"
     indexers: list[str] = Field(default_factory=list)  # Prowlarr indexer names routed here
 
 
-class DelugePolicy(_Strict):
-    instances: dict[str, DelugeInstance] = Field(default_factory=dict)
+class TorrentsPolicy(_Strict):
+    instances: dict[str, TorrentClientInstance] = Field(default_factory=dict)
     default_instance: str | None = None
-    pending_root: str = "/downloads/pending/hermes"  # download_location (see layout)
-    completed_root: str = "/downloads/complete/hermes"  # move_completed_path (see layout)
+    pending_root: str = "/downloads/pending/hermes"  # where it downloads (see layout)
+    completed_root: str = "/downloads/complete/hermes"  # where it moves when done (see layout)
     # Where a torrent lands under the two roots. `per_acquisition`: its own directory,
     # `<root>/<acquisition id>`, which makes a torrent attributable without a torrent file
     # and lets an interrupted submit be recovered by directory. `flat`: straight into the
     # root, beside every other download, e.g. a pool shared with other clients so the same
-    # files can be cross-seeded; recovery then relies on Deluge's "already in session".
+    # files can be cross-seeded; recovery then relies on the client reporting the torrent as
+    # already added.
     layout: Literal["per_acquisition", "flat"] = "per_acquisition"
-    # Deluge's Label plugin lowercases names and allows only [a-z0-9_-.].
+    # A Deluge label or a qBittorrent tag. Deluge's Label plugin lowercases names and allows
+    # only [a-z0-9_-.], so that is the rule for both.
     label: str = Field(default="hermes", pattern=r"^[a-z0-9_\-.]+$")
     poll_seconds: int = Field(default=45, ge=5)
     stall_hours: int = Field(default=48, ge=1)
 
     @model_validator(mode="after")
-    def _consistent(self) -> DelugePolicy:
+    def _consistent(self) -> TorrentsPolicy:
         if self.default_instance is not None and self.default_instance not in self.instances:
             raise ValueError(
-                f"deluge.default_instance {self.default_instance!r} is not in deluge.instances"
+                f"torrents.default_instance {self.default_instance!r} is not in torrents.instances"
             )
         if self.pending_root.rstrip("/") == self.completed_root.rstrip("/"):
-            raise ValueError("deluge.pending_root and deluge.completed_root must differ")
+            raise ValueError("torrents.pending_root and torrents.completed_root must differ")
         return self
 
     def locations(self, acquisition_id: int) -> tuple[str, str]:
-        """(download_location, move_completed_path) for one acquisition's torrent."""
+        """(download path, completed path) for one acquisition's torrent."""
         pending, completed = self.pending_root.rstrip("/"), self.completed_root.rstrip("/")
         if self.layout == "flat":
             return pending, completed
@@ -198,23 +219,29 @@ class PathsPolicy(_Strict):
     """Path prefix mapping between the torrent client's view and the beets pod's view.
 
     Needed whenever the two mount the download share at different points. For example, if
-    Deluge mounts the whole share at /downloads and moves finished torrents to
+    the client mounts the whole share at /downloads and moves finished torrents to
     /downloads/complete, while beets mounts only the complete subtree at /downloads, then
-    Deluge's /downloads/complete/X is beets' /downloads/X. Identical mounts make this a no-op.
+    the client's /downloads/complete/X is beets' /downloads/X. Identical mounts make this a
+    no-op.
     """
 
-    deluge_root: str = "/downloads/complete"
+    client_root: str = "/downloads/complete"
     beets_root: str = "/downloads"
 
-    def to_beets(self, deluge_path: str) -> str:
+    @model_validator(mode="before")
+    @classmethod
+    def _old_names(cls, data: Any) -> Any:
+        return _renamed(data, "deluge_root", "client_root", "paths")
+
+    def to_beets(self, client_path: str) -> str:
         """Rewrite the prefix on path-segment boundaries only."""
-        root = self.deluge_root.rstrip("/")
+        root = self.client_root.rstrip("/")
         target = self.beets_root.rstrip("/")
-        if deluge_path == root:
+        if client_path == root:
             return target
-        if deluge_path.startswith(root + "/"):
-            return target + deluge_path[len(root) :]
-        return deluge_path
+        if client_path.startswith(root + "/"):
+            return target + client_path[len(root) :]
+        return client_path
 
 
 class Policy(_Strict):
@@ -224,11 +251,17 @@ class Policy(_Strict):
     search: SearchPolicy = Field(default_factory=SearchPolicy)
     quality: QualityPolicy = Field(default_factory=QualityPolicy)
     approval: ApprovalPolicy = Field(default_factory=ApprovalPolicy)
-    deluge: DelugePolicy = Field(default_factory=DelugePolicy)
+    torrents: TorrentsPolicy = Field(default_factory=TorrentsPolicy)
     beets: BeetsPolicy = Field(default_factory=BeetsPolicy)
     navidrome: NavidromePolicy = Field(default_factory=NavidromePolicy)
     paths: PathsPolicy = Field(default_factory=PathsPolicy)
     art: ArtPolicy = Field(default_factory=ArtPolicy)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _old_names(cls, data: Any) -> Any:
+        # `torrents` was `deluge` before qBittorrent became a client type (0.12.0).
+        return _renamed(data, "deluge", "torrents", "policy")
 
 
 def load_policy(path: Path) -> Policy:
@@ -256,8 +289,12 @@ class Settings(BaseSettings):
     listenbrainz_token: SecretStr | None = None
     prowlarr_url: str | None = None
     prowlarr_api_key: SecretStr | None = None
-    # One Web UI password used for every configured Deluge instance.
-    deluge_password: SecretStr | None = None
+    # One Web UI password used for every configured torrent client instance. DELUGE_PASSWORD
+    # is its name from before qBittorrent became a client type and is still read.
+    torrent_client_password: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("torrent_client_password", "deluge_password"),
+    )
     navidrome_url: str | None = None
     navidrome_user: str | None = None
     navidrome_password: SecretStr | None = None

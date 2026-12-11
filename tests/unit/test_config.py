@@ -46,30 +46,72 @@ def test_path_mapping_defaults_match_home_cluster() -> None:
     assert paths.to_beets("/downloads/pending/hermes/12") == "/downloads/pending/hermes/12"
 
 
-def test_deluge_layout_locations() -> None:
-    per = Policy.model_validate({"deluge": {"pending_root": "/p/", "completed_root": "/c"}})
-    assert per.deluge.locations(12) == ("/p/12", "/c/12")
+def test_torrents_layout_locations() -> None:
+    per = Policy.model_validate({"torrents": {"pending_root": "/p/", "completed_root": "/c"}})
+    assert per.torrents.locations(12) == ("/p/12", "/c/12")
     flat = Policy.model_validate(
-        {"deluge": {"pending_root": "/p/", "completed_root": "/c", "layout": "flat"}}
+        {"torrents": {"pending_root": "/p/", "completed_root": "/c", "layout": "flat"}}
     )
-    assert flat.deluge.locations(12) == ("/p", "/c")
+    assert flat.torrents.locations(12) == ("/p", "/c")
     with pytest.raises(ValueError):
-        Policy.model_validate({"deluge": {"layout": "nested"}})
+        Policy.model_validate({"torrents": {"layout": "nested"}})
 
 
-def test_deluge_instance_routing() -> None:
+def test_torrent_client_instance_routing() -> None:
     policy = Policy.model_validate(
         {
-            "deluge": {
+            "torrents": {
                 "instances": {
                     "a": {"url": "http://a", "indexers": ["Tracker A"]},
-                    "b": {"url": "http://b", "indexers": ["Tracker B"]},
+                    "b": {"type": "qbittorrent", "url": "http://b", "indexers": ["Tracker B"]},
                 },
                 "default_instance": "a",
             }
         }
     )
-    assert policy.deluge.instance_for("Tracker B") == "b"
-    assert policy.deluge.instance_for("tracker b") == "b"
-    assert policy.deluge.instance_for("SomeOtherTracker") == "a"
-    assert Policy().deluge.instance_for("Tracker B") is None
+    assert policy.torrents.instance_for("Tracker B") == "b"
+    assert policy.torrents.instance_for("tracker b") == "b"
+    assert policy.torrents.instance_for("SomeOtherTracker") == "a"
+    assert Policy().torrents.instance_for("Tracker B") is None
+    assert policy.torrents.instances["a"].type == "deluge"  # the default, as before 0.12.0
+    assert policy.torrents.instances["b"].username == "admin"
+    with pytest.raises(ValueError):
+        Policy.model_validate({"torrents": {"instances": {"x": {"type": "rtorrent", "url": "u"}}}})
+
+
+def test_config_written_before_the_rename_still_loads(tmp_path: Path) -> None:
+    """0.12.0 renamed `deluge` to `torrents` and `paths.deluge_root` to `paths.client_root`:
+    a deployed config with the old names means the same thing, and giving both is an error."""
+    cfg = tmp_path / "old.yaml"
+    cfg.write_text(
+        "deluge:\n"
+        "  instances:\n"
+        "    a: {url: 'http://deluge-a:8112', indexers: ['Tracker A']}\n"
+        "  layout: flat\n"
+        "paths:\n"
+        "  deluge_root: /dl/complete\n",
+        encoding="utf-8",
+    )
+    policy = load_policy(cfg)
+    assert policy.torrents.instances["a"].type == "deluge"
+    assert policy.torrents.layout == "flat"
+    assert policy.paths.client_root == "/dl/complete"
+    with pytest.raises(ValueError, match="not both"):
+        Policy.model_validate({"deluge": {}, "torrents": {}})
+    with pytest.raises(ValueError, match="not both"):
+        Policy.model_validate({"paths": {"deluge_root": "/a", "client_root": "/b"}})
+
+
+def test_the_old_password_variable_is_still_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    from hermes.config import Settings
+
+    monkeypatch.delenv("TORRENT_CLIENT_PASSWORD", raising=False)
+    monkeypatch.setenv("DELUGE_PASSWORD", "old")
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+    assert settings.torrent_client_password is not None
+    assert settings.torrent_client_password.get_secret_value() == "old"
+    monkeypatch.setenv("TORRENT_CLIENT_PASSWORD", "new")
+    monkeypatch.delenv("DELUGE_PASSWORD")
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+    assert settings.torrent_client_password is not None
+    assert settings.torrent_client_password.get_secret_value() == "new"

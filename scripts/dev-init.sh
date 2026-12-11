@@ -5,10 +5,18 @@ cd "$(dirname "$0")/.."
 
 mkdir -p dev/data dev/music dev/beets \
          dev/downloads/pending dev/downloads/complete dev/downloads/torrents \
-         dev/deluge/config dev/prowlarr/config
+         dev/qbittorrent/config/qBittorrent dev/deluge/config dev/prowlarr/config
 
-# Deluge merges a partial core.conf with its defaults on first start: this seeds the
-# pending -> complete layout and the Label plugin, matching production.
+# qBittorrent merges a partial qBittorrent.conf with its defaults on first start: this seeds
+# the pending -> complete layout, POSIX disk I/O (for network storage) and the dev Web UI
+# login admin / "qbittorrent". Hermes sets each of its own torrents' paths anyway.
+if [ ! -f dev/qbittorrent/config/qBittorrent/qBittorrent.conf ]; then
+  cp dev/qbittorrent/qBittorrent.conf.template dev/qbittorrent/config/qBittorrent/qBittorrent.conf
+  echo "seeded dev/qbittorrent/config/qBittorrent/qBittorrent.conf"
+fi
+
+# Deluge (compose profile "deluge") merges a partial core.conf with its defaults on first
+# start: this seeds the pending -> complete layout and the Label plugin.
 if [ ! -f dev/deluge/config/core.conf ]; then
   cp dev/deluge/core.conf.template dev/deluge/config/core.conf
   echo "seeded dev/deluge/config/core.conf"

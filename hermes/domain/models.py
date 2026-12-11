@@ -237,11 +237,12 @@ class GrabAttempt(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     acquisition_id: Mapped[int] = mapped_column(ForeignKey("acquisition.id"), index=True)
     candidate_id: Mapped[int] = mapped_column(ForeignKey("candidate.id"))
-    deluge_instance: Mapped[str] = mapped_column(String(32))  # key into policy.deluge.instances
+    # Key into policy.torrents.instances: the client the torrent was added to.
+    client_instance: Mapped[str] = mapped_column(String(32))
     infohash: Mapped[str] = mapped_column(String(40), index=True)
     torrent_name: Mapped[str | None] = mapped_column(String(512))
     download_location: Mapped[str] = mapped_column(String(1024))
-    completed_location: Mapped[str] = mapped_column(String(1024))  # move_completed_path given
+    completed_location: Mapped[str] = mapped_column(String(1024))  # where it moves when done
     added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     completed_path: Mapped[str | None] = mapped_column(String(1024))
@@ -252,7 +253,8 @@ class GrabAttempt(Base):
     import_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # What the torrent's files look like (audio count, files per directory, CD rip), read
     # once at submit time. Hermes keeps no copy of the torrent file itself: its announce
-    # URL carries the tracker passkey and Deluge already holds the file for seeding.
+    # URL carries the tracker passkey and the torrent client already holds the file for
+    # seeding.
     download_shape: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
 
     acquisition: Mapped[Acquisition] = relationship(back_populates="grab_attempts")

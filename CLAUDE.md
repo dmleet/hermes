@@ -5,7 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 Hermes turns ListenBrainz recommendations and manual album requests into album-level torrent
-acquisitions (Prowlarr search, Deluge download) and hands finished downloads to beets.
+acquisitions (Prowlarr search, qBittorrent or Deluge download) and hands finished downloads
+to beets.
 
 - `docs/plan.md` is the working design: architecture decisions (section 3), domain model and
   state machine (4), per-stage pipeline behaviour (5), milestones and the current status
@@ -36,7 +37,7 @@ uv run hermes request --mbid <release-group-or-release-mbid>
 uv run hermes parse-title "Artist - Album (1997) [Album] [FLAC Lossless / WEB]"
 uv run hermes approve <id>       # human approval (respects dry_run)
 uv run hermes prefer <id> <candidate-id>   # put a candidate in front; the next approval fetches it
-uv run hermes observe            # one observer tick against Deluge
+uv run hermes observe            # one observer tick against the torrent clients
 uv run hermes import-tick        # one importer tick against the beets agent
 uv run hermes discover           # one discovery tick: new ListenBrainz playlists -> signals -> queue
 uv run hermes ingest-playlist <mbid> [--mode ignore]   # one playlist by MBID, as if in extra_playlists
@@ -64,12 +65,13 @@ Images: `docker build -t hermes:dev .` and
 `docker build -f deploy/beets/Dockerfile -t beets-hermes:dev .` (both from the repo root);
 `.github/workflows/images.yml` builds and pushes both on a push to `main`.
 
-Development stack (beets agent, one Deluge, Prowlarr with the PandaCD public indexer,
+Development stack (beets agent, one qBittorrent, Prowlarr with the PandaCD public indexer,
 Hermes with reload; `dry_run` on):
 
 ```
-scripts/dev-init.sh              # creates dev/ dirs, seeds Deluge core.conf + Prowlarr config.xml, copies .env
-docker compose up --build -d     # hermes :8000, beets agent :8338, deluge :8112 (pw "deluge"), prowlarr :9696
+scripts/dev-init.sh              # creates dev/ dirs, seeds qBittorrent.conf, Deluge core.conf + Prowlarr config.xml, copies .env
+docker compose up --build -d     # hermes :8000, beets agent :8338, qbittorrent :8080 (admin / "qbittorrent"), prowlarr :9696
+docker compose --profile deluge up -d   # adds a Deluge on :8112 (pw "deluge") to exercise that client
 uv run python scripts/dev-prowlarr-setup.py                            # adds PandaCD, smoke search
 docker compose exec beets beets-python /scripts/seed-dev-library.py   # CC albums, real MBIDs
 curl -s localhost:8000/healthz
@@ -100,8 +102,10 @@ this stack, not the cluster (docs/plan.md A12).
 - `hermes/integrations/`: one thin async httpx client per external system, each with
   `health()`. No business logic. `torrents.py` is the torrent-client Protocol
   (`TorrentClient`, a neutral `TorrentStatus` with a `Phase`, `CLIENT_ERRORS`) that submit
-  and the observer use; no client's state names reach the services. `deluge.py` implements
-  it: JSON-RPC over `/json` with a login cookie.
+  and the observer use; no client's state names reach the services. `qbittorrent.py`
+  (Web API v2, session cookie, the tag sent with the add) and `deluge.py` (JSON-RPC over
+  `/json` with a login cookie) implement it, chosen per instance by
+  `policy.torrents.instances.<name>.type`.
   `beets.py` is the only path to beets: typed library reads, import jobs and history
   marking, all served by the beets-hermes agent (reads retry on a 503 with `retry: true`,
   sent while an import holds the SQLite lock). `musicbrainz.py` has one shared 1 req/s
@@ -122,9 +126,9 @@ this stack, not the cluster (docs/plan.md A12).
   sample rate), `search.py` (SEARCHING → CANDIDATES_READY | NO_MATCH, every Prowlarr row
   persisted as a Candidate; `search.indexers` narrows the query to named indexers), `approval.py` (the gate: `approval.timid` waits for a human on
   everything, otherwise manual requests self-approve and automated ones need a rule),
-  `submit.py` (torrent via Prowlarr → `hermes.bencode` infohash → routed Deluge with
+  `submit.py` (torrent via Prowlarr → `hermes.bencode` infohash → routed torrent client with
   per-torrent paths and label → GrabAttempt; no torrent bytes leave the function),
-  `observer.py` (`tick()` polls Deluge for active attempts; also the startup reconcile),
+  `observer.py` (`tick()` polls the clients for active attempts; also the startup reconcile),
   `discovery.py` (ListenBrainz playlists → Signals → acquisitions; `research_tick()` for
   retries), `importer.py` (READY_FOR_BEETS → IMPORTING → IMPORTED | IMPORT_NEEDS_REVIEW via
   the agent, release chosen from the download's shape), `pipeline.py` (search then
@@ -137,7 +141,7 @@ this stack, not the cluster (docs/plan.md A12).
   `context.py` (policy + clients + `art_dir`, what
   every stage receives).
 - Observer, importer, discovery, re-search, art and genres run on an in-process APScheduler
-  started in the app lifespan (`policy.deluge.poll_seconds`, `listenbrainz.poll_hours`,
+  started in the app lifespan (`policy.torrents.poll_seconds`, `listenbrainz.poll_hours`,
   daily, five minutes, five minutes), each with one immediate run as the reconcile; a
   manual request also kicks the art job (`kick_art`).
 - `hermes/app.py`: FastAPI factory; `create_app(settings, policy, clients)` takes injected
@@ -179,9 +183,10 @@ a mismatch turns the beets health check red and `start_import` waits, naming the
 The home cluster is defined in a separate flux repo (its local path is in `CLAUDE.local.md`,
 which is gitignored). **Read it for facts; never write to it.** Changes the cluster needs for
 Hermes are drafted under `deploy/` in this repo for the user to port. Facts that shape the
-code: Deluge is three separate instances (one per tracker plus one for the rest) selected per
-tracker via `policy.deluge.instances`; Deluge sees `/downloads/complete/...` where beets sees
-`/downloads/...`; beets runs the linuxserver image with the plugin, the agent is the pod's
+code: the torrent client is three separate Deluge instances (one per tracker plus one for the
+rest) selected per tracker via `policy.torrents.instances`, to be merged into one qBittorrent
+for every tracker (`default_instance`; `deploy/hermes.yaml` is drafted for that); the client
+sees `/downloads/complete/...` where beets sees `/downloads/...`; beets runs the linuxserver image with the plugin, the agent is the pod's
 only process, and Hermes reaches it only via that agent on 8338.
 
 ## Invariants that must survive any change
@@ -192,11 +197,11 @@ only process, and Hermes reaches it only via that agent on 8338.
 - Nothing spends ratio without policy: `dry_run` defaults to true and `approval.timid`
   defaults to true, so by default a human approves every grab. Ratio and token limits are
   the tracker's numbers; blast radius is Prowlarr's per-indexer Grab Limit.
-- Prowlarr is search-only. Hermes fetches the `.torrent` and adds it to Deluge itself.
+- Prowlarr is search-only. Hermes fetches the `.torrent` and adds it to the torrent client itself.
 - Hermes keeps no torrent file and no announce URL, on disk or in the database: a private
   tracker's torrent carries the account passkey in its announce URL. The bytes live only
   inside `submit()`; the download is tracked by infohash; what the importer needs from the
-  file is `GrabAttempt.download_shape`. Deluge holds the file for seeding. What a candidate
+  file is `GrabAttempt.download_shape`. The torrent client holds the file for seeding. What a candidate
   row may carry is a link that is not a credential: Prowlarr's proxied `download_url` (its
   own API key, on a service with no ingress) and `info_url`, the indexer's page for that
   listing, which the UI links the title to so a human can go and look at it.

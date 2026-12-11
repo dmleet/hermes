@@ -4,8 +4,8 @@ Hermes is the messenger app for your music stack. It reads the playlists
 ListenBrainz generates for you (Weekly Exploration by default) and album requests you type
 in, works out which album each track belongs to, checks whether beets already has it,
 searches your trackers through Prowlarr, ranks what it finds against a quality policy, and,
-once a human or a rule approves, hands the torrent to Deluge and the finished download to
-beets. Every step is recorded on the acquisition so you can see why it did what it did.
+once a human or a rule approves, hands the torrent to qBittorrent or Deluge and the finished
+download to beets. Every step is recorded on the acquisition so you can see why it did what it did.
 
 ## Components
 
@@ -28,14 +28,15 @@ beets. Every step is recorded on the acquisition so you can see why it did what 
 - **Prowlarr**: search only. Hermes fetches the `.torrent` itself, computes the infohash
   locally, and never writes the torrent bytes to disk or the database, because on a private
   tracker they carry your passkey.
-- **Deluge**: the torrent client, one or more instances routed per indexer with per-torrent
-  download paths and a label. Hermes adds torrents and polls them; it never pauses, removes
-  or modifies one.
+- **qBittorrent or Deluge**: the torrent client, one instance for everything or several
+  routed per indexer, each with per-torrent download paths and a tag (a label in Deluge).
+  Hermes adds torrents and polls them; it never pauses, removes or modifies one.
 - **Navidrome** (optional): pinged, and asked to rescan once a batch of imports has
   finished; imports wait while it is scanning, so a scan never reads a half-written album.
-- **Development stack** (`docker-compose.yaml`, `dev/`): beets with the plugin, one Deluge,
-  and Prowlarr with PandaCD, a Creative Commons tracker, so the whole path runs locally on
-  legal downloads with no production credentials.
+- **Development stack** (`docker-compose.yaml`, `dev/`): beets with the plugin, one
+  qBittorrent (a Deluge behind the compose profile `deluge`), and Prowlarr with PandaCD, a
+  Creative Commons tracker, so the whole path runs locally on legal downloads with no
+  production credentials.
 
 ## How an album moves
 
@@ -47,8 +48,8 @@ signal (ListenBrainz track or manual request)
   -> rank         parse the tracker title; policy filters; weighted score; sample rate inferred from
                   size and playing time
   -> approve      a human (timid) or an auto-approve rule; dry run records what would happen
-  -> submit       fetch through Prowlarr, add to the Deluge instance routed for that indexer
-  -> observe      poll Deluge until the download finishes and moves; fall back to the next candidate
+  -> submit       fetch through Prowlarr, add to the torrent client routed for that indexer
+  -> observe      poll the client until the download finishes and moves; fall back to the next candidate
                   if it stalls
   -> import       the agent runs beet import with the release Hermes chose from the files' layout;
                   verified by asking the library, never by the exit code
@@ -62,14 +63,14 @@ page.
 ## Running it locally
 
 Two `uv` projects: the Hermes service at the repo root and the beets plugin under
-`beets-hermes/`. A Docker Compose stack provides beets with the plugin, one Deluge, and
+`beets-hermes/`. A Docker Compose stack provides beets with the plugin, one qBittorrent, and
 Prowlarr with PandaCD, a Creative Commons tracker, so the whole path runs on legal
 downloads with no production credentials.
 
 ```
 uv sync
-scripts/dev-init.sh                 # seeds Deluge and Prowlarr config, copies .env
-docker compose up --build -d        # hermes :8000, beets agent :8338, deluge :8112, prowlarr :9696
+scripts/dev-init.sh                 # seeds qBittorrent, Deluge and Prowlarr config, copies .env
+docker compose up --build -d        # hermes :8000, beets agent :8338, qbittorrent :8080, prowlarr :9696
 uv run python scripts/dev-prowlarr-setup.py
 docker compose exec beets beets-python /scripts/seed-dev-library.py
 curl -s localhost:8000/healthz

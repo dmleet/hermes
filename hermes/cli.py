@@ -188,7 +188,7 @@ def art() -> None:
 
 @app.command()
 def observe() -> None:
-    """Run one observer tick: poll Deluge for every active grab attempt."""
+    """Run one observer tick: poll the torrent clients for every active grab attempt."""
     from hermes.services import observer
 
     _, _, engine, clients, ctx = _runtime()

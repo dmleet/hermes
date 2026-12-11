@@ -1,14 +1,14 @@
-"""Submit stage: fetch the .torrent through Prowlarr and add it to the routed Deluge
-(docs/plan.md 5.7). Hermes owns the association: the infohash is computed locally and checked
-against what Deluge reports. The torrent bytes live only in this function: a private
-tracker's torrent carries the account's passkey in its announce URL, Deluge keeps the
-file for seeding, and Hermes tracks the download by infohash alone. What the importer
+"""Submit stage: fetch the .torrent through Prowlarr and add it to the routed torrent
+client (docs/plan.md 5.7). Hermes owns the association: the infohash is computed locally and
+checked against what the client reports. The torrent bytes live only in this function: a
+private tracker's torrent carries the account's passkey in its announce URL, the client keeps
+the file for seeding, and Hermes tracks the download by infohash alone. What the importer
 later needs from the file (how the tracks are laid out) is read here and stored on the
-attempt. A submit interrupted between the Deluge add and the attempt commit is recovered
+attempt. A submit interrupted between the client's add and the attempt commit is recovered
 on the next submit by looking for a torrent at this acquisition's own download path.
 
 Candidates are tried in rank order. A candidate is skipped (with its reason recorded on
-the row) when its indexer maps to no Deluge instance or offers no torrent file. When the
+the row) when its indexer maps to no client instance or offers no torrent file. When the
 torrent fetch itself fails the whole indexer is deferred for this run, since the likely
 cause (tokens exhausted on a "Required" indexer, tracker down) affects every release
 there; the candidates keep their rank for a later retry. No candidate left means FAILED.
@@ -71,10 +71,10 @@ def _candidate_for(acq: Acquisition, infohash: str) -> Candidate | None:
 async def _adopt_existing(
     session: Session, ctx: Context, acq: Acquisition, pending: str, completed: str
 ) -> Acquisition | None:
-    """Recovery for a submit that died between the Deluge add and the attempt commit: a
-    torrent already sitting at this acquisition's directory in any configured Deluge is
+    """Recovery for a submit that died between the client's add and the attempt commit: a
+    torrent already sitting at this acquisition's directory in any configured client is
     adopted as the attempt, provided a candidate's reported infohash identifies it. When
-    none does, the fetch goes ahead: Deluge answers "already in session" for the same
+    none does, the fetch goes ahead: the client reports the same torrent as already added
     torrent and the attempt is recorded against the candidate actually fetched."""
     known = {a.infohash for a in acq.grab_attempts}
     for instance, client in ctx.torrent_clients.items():
@@ -89,7 +89,7 @@ async def _adopt_existing(
             if candidate is None:
                 message = (
                     f"torrent {status.name} ({infohash[:12]}) sits at "
-                    f"{status.save_path or pending} in Deluge {instance} but "
+                    f"{status.save_path or pending} in {ctx.client_label(instance)} but "
                     f"matches no candidate's infohash; not adopted"
                 )
                 if not acq.events or acq.events[-1].message != message:
@@ -102,7 +102,7 @@ async def _adopt_existing(
             attempt = GrabAttempt(
                 acquisition=acq,
                 candidate_id=candidate.id,
-                deluge_instance=instance,
+                client_instance=instance,
                 infohash=infohash,
                 torrent_name=status.name,
                 download_location=pending,
@@ -118,7 +118,7 @@ async def _adopt_existing(
                 session,
                 acq,
                 S.SUBMITTED,
-                f"adopted {attempt.torrent_name} already in Deluge {instance} at "
+                f"adopted {attempt.torrent_name} already in {ctx.client_label(instance)} at "
                 f"{status.save_path or pending} (an earlier submit was "
                 f"interrupted after the add)",
                 data={"attempt_id": attempt.id, "infohash": infohash, "instance": instance},
@@ -149,10 +149,10 @@ async def submit(session: Session, ctx: Context, acq: Acquisition) -> Acquisitio
     deferred: dict[str, str] = {}  # indexer -> why its candidates were left for later
     session.commit()  # release the write lock before the network calls below
 
-    pending, completed = policy.deluge.locations(acq.id)
-    if policy.deluge.layout == "per_acquisition":
+    pending, completed = policy.torrents.locations(acq.id)
+    if policy.torrents.layout == "per_acquisition":
         # In a flat pool the directory is everyone's, so nothing there is ours by location;
-        # an interrupted submit is caught by Deluge's "already in session" below instead.
+        # an interrupted submit is caught by the client's "already added" below instead.
         adopted = await _adopt_existing(session, ctx, acq, pending, completed)
         if adopted is not None:
             return adopted
@@ -174,10 +174,13 @@ async def submit(session: Session, ctx: Context, acq: Acquisition) -> Acquisitio
             session.commit()
             return acq
 
-        instance = policy.deluge.instance_for(candidate.indexer_name)
+        instance = policy.torrents.instance_for(candidate.indexer_name)
         if instance is None or instance not in ctx.torrent_clients:
             _skip(
-                session, acq, candidate, f"no Deluge instance for indexer {candidate.indexer_name}"
+                session,
+                acq,
+                candidate,
+                f"no torrent client instance for indexer {candidate.indexer_name}",
             )
             continue
         if not candidate.download_url:
@@ -217,12 +220,13 @@ async def submit(session: Session, ctx: Context, acq: Acquisition) -> Acquisitio
         }
         client = ctx.client_for(instance)
         try:
-            await client.ensure_label(policy.deluge.label)
+            await client.ensure_label(policy.torrents.label)
             reported = await client.add_torrent(
                 data,
                 filename=f"hermes-{acq.id}.torrent",
                 download_path=pending,
                 completed_path=completed,
+                label=policy.torrents.label,
             )
         except CLIENT_ERRORS as exc:
             # A timed-out add may still have landed: the daemon can accept the torrent and
@@ -234,7 +238,8 @@ async def submit(session: Session, ctx: Context, acq: Acquisition) -> Acquisitio
                     Event(
                         acquisition=acq,
                         level="warning",
-                        message=f"adding to Deluge {instance} failed ({type(exc).__name__}) "
+                        message=f"adding to {ctx.client_label(instance)} failed "
+                        f"({type(exc).__name__}) "
                         "but the torrent is in its session; tracking it",
                     )
                 )
@@ -243,7 +248,7 @@ async def submit(session: Session, ctx: Context, acq: Acquisition) -> Acquisitio
                     session,
                     acq,
                     S.FAILED,
-                    f"Deluge {instance} unavailable: {type(exc).__name__}: {exc}",
+                    f"{ctx.client_label(instance)} unavailable: {type(exc).__name__}: {exc}",
                     data={
                         "retryable": True,
                         "candidate_id": candidate.id,
@@ -254,14 +259,14 @@ async def submit(session: Session, ctx: Context, acq: Acquisition) -> Acquisitio
                 return acq
 
         # Another actor (a second tick, a second click) may have moved this acquisition
-        # while we were talking to Prowlarr and Deluge. Do not double-transition.
+        # while we were talking to Prowlarr and the client. Do not double-transition.
         session.refresh(acq, attribute_names=["state"])
         if acq.state not in (S.CANDIDATES_READY, S.AWAITING_APPROVAL, S.STALLED, S.FAILED):
             session.add(
                 Event(
                     acquisition=acq,
                     level="warning",
-                    message=f"torrent {reported} added to Deluge {instance} but the "
+                    message=f"torrent {reported} added to {ctx.client_label(instance)} but the "
                     f"acquisition is already {acq.state}; leaving it",
                 )
             )
@@ -273,7 +278,7 @@ async def submit(session: Session, ctx: Context, acq: Acquisition) -> Acquisitio
                 Event(
                     acquisition=acq,
                     level="warning",
-                    message=f"Deluge reported hash {reported}, computed {torrent.infohash}",
+                    message=f"{client.kind} reported hash {reported}, computed {torrent.infohash}",
                 )
             )
 
@@ -281,7 +286,7 @@ async def submit(session: Session, ctx: Context, acq: Acquisition) -> Acquisitio
         attempt = GrabAttempt(
             acquisition=acq,
             candidate_id=candidate.id,
-            deluge_instance=instance,
+            client_instance=instance,
             infohash=reported,
             torrent_name=torrent.name,
             download_location=pending,
@@ -298,7 +303,8 @@ async def submit(session: Session, ctx: Context, acq: Acquisition) -> Acquisitio
             session,
             acq,
             S.SUBMITTED,
-            f"added to Deluge {instance}: {torrent.name} ({torrent.total_size / 1e6:.0f} MB, "
+            f"added to {ctx.client_label(instance)}: {torrent.name} "
+            f"({torrent.total_size / 1e6:.0f} MB, "
             f"{torrent.file_count} files) -> {pending}",
             data={
                 "candidate_id": candidate.id,
@@ -311,16 +317,17 @@ async def submit(session: Session, ctx: Context, acq: Acquisition) -> Acquisitio
             },
         )
         session.commit()
-        # Labelling is cosmetic and a network call: after the commit, so a slow Deluge
+        # Labelling is cosmetic and a network call: after the commit, so a slow client
         # never holds the database's write lock.
         try:
-            await client.set_label(reported, policy.deluge.label)
+            await client.set_label(reported, policy.torrents.label)
         except CLIENT_ERRORS as exc:
             session.add(
                 Event(
                     acquisition=acq,
                     level="warning",
-                    message=f"could not label torrent {reported} in Deluge {instance}: {exc}",
+                    message=f"could not label torrent {reported} in "
+                    f"{ctx.client_label(instance)}: {exc}",
                 )
             )
             session.commit()

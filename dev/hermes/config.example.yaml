@@ -1,7 +1,7 @@
 # Hermes policy for the compose stack; scripts/dev-init.sh copies this to config.yaml, which is
 # gitignored so your ListenBrainz name and playlists stay local. Everything not listed keeps the
 # defaults from config.example.yaml. dry_run stays true until a download test is intended; the only
-# tracker is PandaCD (Creative Commons music) and the only Deluge is the local one.
+# tracker is PandaCD (Creative Commons music) and the only torrent client is the local one.
 dry_run: true
 
 # Discovery in dev: no ListenBrainz user (Weekly Exploration recommendations are rarely on
@@ -15,17 +15,19 @@ dry_run: true
 beets:
   agent_url: http://beets:8338
 
-deluge:
+torrents:
   instances:
     dev:
-      url: http://deluge:8112
-      indexers: [PandaCD]   # the Prowlarr indexer name set by scripts/dev-prowlarr-setup.py
-  default_instance: dev
+      type: qbittorrent
+      url: http://qbittorrent:8080
+      # For the Deluge client: `docker compose --profile deluge up -d`, then type: deluge,
+      # url: http://deluge:8112, and TORRENT_CLIENT_PASSWORD=deluge in .env.
+  default_instance: dev     # every indexer, PandaCD included, goes to the one client
   pending_root: /downloads/pending/hermes
   completed_root: /downloads/complete/hermes
   poll_seconds: 10
   stall_hours: 1
 
 paths:
-  deluge_root: /downloads/complete
+  client_root: /downloads/complete
   beets_root: /downloads

@@ -274,7 +274,7 @@ async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acqu
                 data={"retryable": True, "beets_path": beets_path},
             )
         elif exc.response.status_code == 404:
-            message = f"beets cannot see {beets_path} (check paths.deluge_root/beets_root)"
+            message = f"beets cannot see {beets_path} (check paths.client_root/beets_root)"
             if acq.state == S.IMPORT_NEEDS_REVIEW:
                 _note_once(session, acq, message)
             else:

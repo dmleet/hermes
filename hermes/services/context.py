@@ -24,7 +24,7 @@ class Context:
     musicbrainz: MusicBrainzClient
     beets: BeetsClient
     prowlarr: ProwlarrClient | None = None
-    # Keyed by instance name (policy.deluge.instances), the name a GrabAttempt records.
+    # Keyed by instance name (policy.torrents.instances), the name a GrabAttempt records.
     torrent_clients: dict[str, TorrentClient] = field(default_factory=dict)
     navidrome: NavidromeClient | None = None
     listenbrainz: ListenBrainzClient | None = None
@@ -43,3 +43,13 @@ class Context:
             return self.torrent_clients[instance]
         except KeyError as exc:
             raise KeyError(f"torrent client instance {instance!r} is not configured") from exc
+
+    def client_kind(self, instance: str) -> str:
+        """Which client an instance is, for messages, e.g. "qBittorrent"."""
+        client = self.torrent_clients.get(instance)
+        return client.kind if client else "the torrent client"
+
+    def client_label(self, instance: str) -> str:
+        """How events name an instance: its client and its name, e.g. "Deluge a"."""
+        client = self.torrent_clients.get(instance)
+        return f"{client.kind if client else 'torrent client'} {instance}"

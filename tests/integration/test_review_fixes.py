@@ -42,7 +42,7 @@ def _policy(**overrides) -> Policy:
         "approval": {"timid": False},
         "beets": {"agent_url": BEETS},
         "quality": {"max_sample_rate_khz": None},
-        "deluge": {
+        "torrents": {
             "instances": {"dev": {"url": DELUGE, "indexers": ["PandaCD"]}},
             "stall_hours": 2,
         },
@@ -212,7 +212,7 @@ async def test_finished_but_queued_counts_as_done(stack) -> None:
     client = stack.app(_policy())
     body = _request(client)
     stack.deluge.finish(INFOHASH)
-    stack.deluge.torrents[INFOHASH]["state"] = "Queued"  # over the seeding slot limit
+    stack.deluge.queue(INFOHASH)  # over the seeding slot limit
     await stack.tick()
     assert stack.get(body["id"])["state"] == "READY_FOR_BEETS"
 
@@ -406,21 +406,21 @@ def test_punctuation_only_titles_match_themselves() -> None:
 # -- config validation --------------------------------------------------------------------------
 
 
-def test_policy_validators_reject_unsafe_deluge_settings() -> None:
+def test_policy_validators_reject_unsafe_torrent_client_settings() -> None:
     from pydantic import ValidationError
 
     with pytest.raises(ValidationError, match="default_instance"):
-        Policy.model_validate({"deluge": {"default_instance": "nope"}})
+        Policy.model_validate({"torrents": {"default_instance": "nope"}})
     with pytest.raises(ValidationError, match="must differ"):
-        Policy.model_validate({"deluge": {"pending_root": "/d/x", "completed_root": "/d/x/"}})
+        Policy.model_validate({"torrents": {"pending_root": "/d/x", "completed_root": "/d/x/"}})
     with pytest.raises(ValidationError):
-        Policy.model_validate({"deluge": {"label": "Hermes Label"}})
+        Policy.model_validate({"torrents": {"label": "Hermes Label"}})
 
 
 def test_path_mapping_respects_segment_boundaries() -> None:
     from hermes.config import PathsPolicy
 
-    paths = PathsPolicy(deluge_root="/downloads/complete/", beets_root="/downloads")
+    paths = PathsPolicy(client_root="/downloads/complete/", beets_root="/downloads")
     assert paths.to_beets("/downloads/complete/hermes/12") == "/downloads/hermes/12"
     assert paths.to_beets("/downloads/completed/x") == "/downloads/completed/x"
     assert paths.to_beets("/downloads/complete") == "/downloads"

@@ -1,0 +1,16 @@
+[BitTorrent]
+Session\DefaultSavePath=/downloads/complete
+Session\TempPath=/downloads/pending
+Session\TempPathEnabled=true
+Session\DiskIOType=Posix
+Session\Port=6881
+
+[LegalNotice]
+Accepted=true
+
+[WebUI]
+Address=*
+Port=8080
+ServerDomains=*
+Username=admin
+Password_PBKDF2="@ByteArray(t3aTas4YEpHuMUV5HHUBCw==:zv1CIeSqR3f3mtQTYSHNlcJeGT7/SC0cYXkJXJbOOq2X0emZpHKA1WMOXYJejkFFqiDr2q9duQqtp9uyNS/snw==)"

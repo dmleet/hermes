@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
+from dataclasses import dataclass
+from email.parser import BytesParser
+from email.policy import HTTP
 from typing import Any
+from urllib.parse import parse_qs
 
 import httpx
 import respx
@@ -12,21 +17,143 @@ import respx
 from hermes.bencode import decode, encode
 
 
-class FakeDeluge:
-    """Enough of the Deluge Web JSON-RPC surface for Hermes: login, plugins, add, labels,
-    and a status table tests mutate to simulate progress."""
+@dataclass
+class FakeTorrent:
+    """A torrent as the fakes hold it, in no client's words. ``state`` is one of
+    downloading, seeding, queued, error; ``path`` is the directory its files are in now."""
 
-    def __init__(self, router: respx.Router, url: str, *, plugins: list[str] | None = None) -> None:
-        self.torrents: dict[str, dict[str, Any]] = {}
+    name: str
+    path: str
+    download_path: str
+    completed_path: str
+    total_wanted: int
+    total_done: int = 0
+    state: str = "downloading"
+    complete: bool = False
+    label: str = ""
+    num_seeds: int = 1
+
+
+class _AlreadyAdded(Exception):
+    pass
+
+
+class FakeTorrentClient:
+    """The torrent table and test helpers both fake clients share; each subclass answers
+    its client's API from it."""
+
+    type: str  # the policy's instance type
+    kind: str  # what Hermes's events call it
+
+    def __init__(self, router: respx.Router, url: str) -> None:
+        self.url = url
+        self.torrents: dict[str, FakeTorrent] = {}
         self.labels: set[str] = set()
-        self.added: list[dict[str, Any]] = []
-        self.plugins = plugins if plugins is not None else ["Label"]
+        self.added: list[dict[str, Any]] = []  # hash, filename, download_path, completed_path
         self.hidden: set[str] = set()
         self.fail_add: str | None = None
         self.lose_add_reply = False  # the add lands but its answer times out
+        self.unreachable = False
+
+    def _check_reachable(self, request: httpx.Request) -> None:
+        if self.unreachable:
+            raise httpx.ConnectError("down", request=request)
+
+    def _add(self, data: bytes, filename: str, download_path: str, completed_path: str) -> str:
+        if self.fail_add:
+            raise RuntimeError(self.fail_add)
+        meta = decode(data)
+        info = meta[b"info"]
+        infohash = hashlib.sha1(encode(info)).hexdigest()
+        if infohash in self.torrents:
+            raise _AlreadyAdded(infohash)
+        total = sum(f[b"length"] for f in info.get(b"files", [])) or info.get(b"length", 0)
+        self.torrents[infohash] = FakeTorrent(
+            name=info[b"name"].decode(),
+            path=download_path,
+            download_path=download_path,
+            completed_path=completed_path,
+            total_wanted=total,
+        )
+        self.added.append(
+            {
+                "hash": infohash,
+                "filename": filename,
+                "download_path": download_path,
+                "completed_path": completed_path,
+            }
+        )
+        return infohash
+
+    def _visible(self, ids: list[str] | None = None) -> dict[str, FakeTorrent]:
+        return {
+            h: t
+            for h, t in self.torrents.items()
+            if h not in self.hidden and (ids is None or h in ids)
+        }
+
+    # -- helpers for tests ----------------------------------------------------
+    def put(
+        self,
+        infohash: str,
+        *,
+        path: str,
+        completed_path: str | None = None,
+        name: str = "gettysburg_shurtagal_librivox",
+        total_wanted: int = 10,
+        complete: bool = False,
+    ) -> None:
+        """A torrent the client already holds, not added through Hermes."""
+        self.torrents[infohash] = FakeTorrent(
+            name=name,
+            path=path,
+            download_path=path,
+            completed_path=completed_path or path,
+            total_wanted=total_wanted,
+            total_done=total_wanted if complete else 0,
+            state="seeding" if complete else "downloading",
+            complete=complete,
+        )
+
+    def progress(self, infohash: str, done: int) -> None:
+        self.torrents[infohash].total_done = done
+
+    def finish(self, infohash: str, *, moved: bool = True) -> None:
+        t = self.torrents[infohash]
+        t.total_done, t.complete, t.state = t.total_wanted, True, "seeding"
+        if moved:
+            t.path = t.completed_path
+
+    def error(self, infohash: str) -> None:
+        self.torrents[infohash].state = "error"
+
+    def remove(self, infohash: str) -> None:
+        del self.torrents[infohash]
+
+    def hide(self, infohash: str, hidden: bool = True) -> None:
+        """Leave the torrent out of status replies (a daemon still loading its session)."""
+        (self.hidden.add if hidden else self.hidden.discard)(infohash)
+
+    def queue(self, infohash: str) -> None:
+        """The client holds the torrent back (its active-download or seeding limit)."""
+        self.torrents[infohash].state = "queued"
+
+
+class FakeDeluge(FakeTorrentClient):
+    """Enough of the Deluge Web JSON-RPC surface for Hermes: login, plugins, add, labels,
+    and statuses."""
+
+    type = "deluge"
+    kind = "Deluge"
+    _STATES = {"downloading": "Downloading", "seeding": "Seeding", "queued": "Queued"}
+
+    def __init__(self, router: respx.Router, url: str, *, plugins: list[str] | None = None) -> None:
+        super().__init__(router, url)
+        self.plugins = plugins if plugins is not None else ["Label"]
         router.post(f"{url}/json").mock(side_effect=self._handle)
 
     def _handle(self, request: httpx.Request) -> httpx.Response:
+        self._check_reachable(request)
         body = json.loads(request.content)
         method, params = body["method"], body["params"]
         try:
@@ -40,6 +167,20 @@ class FakeDeluge:
                 200, json={"id": body["id"], "result": None, "error": {"message": str(exc)}}
             )
         return httpx.Response(200, json={"id": body["id"], "result": result, "error": None})
+
+    def _render(self, t: FakeTorrent) -> dict[str, Any]:
+        return {
+            "name": t.name,
+            "state": "Error" if t.state == "error" else self._STATES[t.state],
+            "is_finished": t.complete,
+            "save_path": t.path,
+            "download_location": t.path,
+            "move_completed_path": t.completed_path,
+            "total_done": t.total_done,
+            "total_wanted": t.total_wanted,
+            "num_seeds": t.num_seeds,
+            "label": t.label,
+        }
 
     def _dispatch(self, method: str, params: list[Any]) -> Any:
         if method == "auth.login":
@@ -56,81 +197,161 @@ class FakeDeluge:
             self.labels.add(params[0])
             return None
         if method == "label.set_torrent":
-            self.torrents[params[0]]["label"] = params[1]
+            self.torrents[params[0]].label = params[1]
             return None
         if method == "core.add_torrent_file":
-            if self.fail_add:
-                raise RuntimeError(self.fail_add)
-            import base64
-
-            data = base64.b64decode(params[1])
-            meta = decode(data)
-            infohash = hashlib.sha1(encode(meta[b"info"])).hexdigest()
-            if infohash in self.torrents:
-                raise RuntimeError(f"Torrent already in session ({infohash}).")
-            info = meta[b"info"]
-            total = sum(f[b"length"] for f in info.get(b"files", [])) or info.get(b"length", 0)
             options = params[2]
-            self.torrents[infohash] = {
-                "name": info[b"name"].decode(),
-                "state": "Downloading",
-                "progress": 0.0,
-                "is_finished": False,
-                "save_path": options["download_location"],
-                "move_completed_path": options.get("move_completed_path"),
-                "move_completed": options.get("move_completed", False),
-                "total_done": 0,
-                "total_wanted": total,
-                "num_seeds": 1,
-                "num_peers": 0,
-                "download_payload_rate": 0,
-                "label": "",
-            }
-            self.added.append({"hash": infohash, "options": options, "filename": params[0]})
-            return infohash
+            assert options["move_completed"] is True and options["add_paused"] is False
+            try:
+                return self._add(
+                    base64.b64decode(params[1]),
+                    params[0],
+                    options["download_location"],
+                    options["move_completed_path"],
+                )
+            except _AlreadyAdded as exc:
+                raise RuntimeError(f"Torrent already in session ({exc}).") from exc
         if method == "core.get_torrents_status":
             filters = dict(params[0]) if isinstance(params[0], dict) else {}
             ids = filters.pop("id", None)
-            keys = params[1]
-
-            def value(t: dict[str, Any], k: str) -> Any:
-                return t.get("save_path") if k == "download_location" else t.get(k)
-
             out = {}
-            for h, t in self.torrents.items():
-                if h in self.hidden or (ids is not None and h not in ids):
+            for h, t in self._visible(ids).items():
+                row = self._render(t)
+                if any(row.get(k) != v for k, v in filters.items()):
                     continue
-                if any(value(t, k) != v for k, v in filters.items()):
-                    continue
-                out[h] = {k: value(t, k) for k in keys}
+                out[h] = {k: row.get(k) for k in params[1]}
             return out
         raise RuntimeError(f"unknown method {method}")
 
-    # -- helpers for tests ----------------------------------------------------
-    def progress(self, infohash: str, done: int) -> None:
-        t = self.torrents[infohash]
-        t["total_done"] = done
-        t["progress"] = 100.0 * done / max(t["total_wanted"], 1)
 
-    def finish(self, infohash: str, *, moved: bool = True) -> None:
-        t = self.torrents[infohash]
-        t.update(total_done=t["total_wanted"], progress=100.0, is_finished=True, state="Seeding")
-        if moved:
-            t["save_path"] = t["move_completed_path"]
+class FakeQbittorrent(FakeTorrentClient):
+    """Enough of the qBittorrent Web API (5.x) for Hermes, answering as the real one did
+    when probed: 204 login with a port-named cookie, 403 without it, a JSON add summary,
+    409 for a duplicate, ``save_path`` the final directory even while downloading."""
 
-    def error(self, infohash: str) -> None:
-        self.torrents[infohash]["state"] = "Error"
+    type = "qbittorrent"
+    kind = "qBittorrent"
+    COOKIE = "QBT_SID_8080"
 
-    def remove(self, infohash: str) -> None:
-        del self.torrents[infohash]
+    def __init__(self, router: respx.Router, url: str) -> None:
+        super().__init__(router, url)
+        self.sid = "sid-1"
+        self.logins = 0
+        # qBittorrent adds asynchronously: until the session has it (here: until the next
+        # status read), addTags answers 200 and changes nothing, as the real one does.
+        self.arriving: set[str] = set()
+        router.route(url__startswith=f"{url}/api/v2/").mock(side_effect=self._handle)
 
-    def hide(self, infohash: str, hidden: bool = True) -> None:
-        """Leave the torrent out of status replies (a daemon still loading its session)."""
-        (self.hidden.add if hidden else self.hidden.discard)(infohash)
+    def expire_session(self) -> None:
+        self.sid = f"sid-{int(self.sid.split('-')[1]) + 1}"
 
-    def queue(self, infohash: str) -> None:
-        """Deluge holds the torrent back (its active-download limit): no bytes, Queued."""
-        self.torrents[infohash]["state"] = "Queued"
+    def _form(self, request: httpx.Request) -> tuple[dict[str, str], dict[str, tuple[str, bytes]]]:
+        ctype = request.headers.get("content-type", "")
+        if ctype.startswith("multipart/form-data"):
+            msg = BytesParser(policy=HTTP).parsebytes(
+                b"Content-Type: " + ctype.encode() + b"\r\n\r\n" + request.content
+            )
+            fields: dict[str, str] = {}
+            files: dict[str, tuple[str, bytes]] = {}
+            for part in msg.iter_parts():
+                name = part.get_param("name", header="content-disposition")
+                payload = part.get_payload(decode=True) or b""
+                if part.get_filename():
+                    files[str(name)] = (str(part.get_filename()), payload)
+                else:
+                    fields[str(name)] = payload.decode()
+            return fields, files
+        return {k: v[0] for k, v in parse_qs(request.content.decode()).items()}, {}
+
+    def _render(self, h: str, t: FakeTorrent) -> dict[str, Any]:
+        if t.state == "error":
+            state = "error"
+        elif t.state == "queued":
+            state = "queuedUP" if t.complete else "queuedDL"
+        elif t.complete:
+            state = "stalledUP"
+        else:
+            state = "downloading" if t.total_done else "stalledDL"
+        return {
+            "hash": h,
+            "name": t.name,
+            "state": state,
+            "progress": 1.0 if t.complete else min(t.total_done / max(t.total_wanted, 1), 0.99),
+            "completed": t.total_done,
+            "size": t.total_wanted,
+            "amount_left": max(t.total_wanted - t.total_done, 0),
+            "save_path": t.completed_path,
+            "download_path": t.download_path,
+            "content_path": f"{t.path.rstrip('/')}/{t.name}",
+            "num_seeds": t.num_seeds,
+            "tags": t.label,
+            "auto_tmm": False,
+        }
+
+    def _handle(self, request: httpx.Request) -> httpx.Response:
+        self._check_reachable(request)
+        path = request.url.path.removeprefix("/api/v2/")
+        if path == "auth/login":
+            fields, _ = self._form(request)
+            if fields.get("username") == "admin" and fields.get("password") == "pw":
+                self.logins += 1
+                return httpx.Response(
+                    204, headers={"set-cookie": f"{self.COOKIE}={self.sid}; path=/"}
+                )
+            return httpx.Response(401, text="Unauthorized")
+        if f"{self.COOKIE}={self.sid}" not in request.headers.get("cookie", ""):
+            return httpx.Response(403, text="Forbidden")
+        if path == "app/version":
+            return httpx.Response(200, text="v5.3.1")
+        if path == "app/webapiVersion":
+            return httpx.Response(200, text="2.16.2")
+        if path == "torrents/createTags":
+            self.labels.add(self._form(request)[0]["tags"])
+            return httpx.Response(200)
+        if path == "torrents/addTags":
+            fields, _ = self._form(request)
+            for h in fields["hashes"].split("|"):
+                if h in self.torrents and h not in self.arriving:
+                    self.torrents[h].label = fields["tags"]
+            return httpx.Response(200)
+        if path == "torrents/info":
+            self.arriving.clear()
+            hashes = request.url.params.get("hashes")
+            ids = hashes.split("|") if hashes else None
+            return httpx.Response(
+                200, json=[self._render(h, t) for h, t in self._visible(ids).items()]
+            )
+        if path == "torrents/add":
+            fields, files = self._form(request)
+            assert fields["autoTMM"] == "false" and fields["contentLayout"] == "Original"
+            assert fields["useDownloadPath"] == "true" and fields["stopped"] == "false"
+            filename, data = files["torrents"]
+            try:
+                infohash = self._add(data, filename, fields["downloadPath"], fields["savepath"])
+            except _AlreadyAdded:
+                return httpx.Response(409, text="Conflict")
+            except RuntimeError as exc:
+                return httpx.Response(415, text=f"Error: {exc}")
+            self.torrents[infohash].label = fields.get("tags", "")
+            self.arriving.add(infohash)
+            if self.lose_add_reply:
+                raise httpx.ReadTimeout("timed out", request=request)
+            return httpx.Response(
+                200,
+                json={
+                    "added_torrent_ids": [infohash],
+                    "failure_count": 0,
+                    "pending_count": 0,
+                    "success_count": 1,
+                },
+            )
+        return httpx.Response(404, text="Not Found")
+
+
+TORRENT_CLIENT_FAKES: dict[str, type[FakeTorrentClient]] = {
+    "deluge": FakeDeluge,
+    "qbittorrent": FakeQbittorrent,
+}
 
 
 class FakeBeetsAgent:

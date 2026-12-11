@@ -46,7 +46,7 @@ templates.env.globals["job_problems"] = lambda request: job_problems(
     getattr(request.app.state, "job_status", {})
 )
 
-# The queue's order: rows a person has to act on first, then what Hermes, Deluge and
+# The queue's order: rows a person has to act on first, then what Hermes, the torrent client and
 # beets are working on in pipeline order (read top to bottom it is a progress board), then
 # the states waiting on a schedule or passing through between stages.
 STATE_ORDER = [
@@ -67,9 +67,10 @@ STATE_ORDER = [
     S.DISCOVERED,
 ]
 # The queue's filters group states by who has the ball (docs/ui-plan.md 3.2). "In
-# flight": Hermes, Deluge or beets are working on it, so the page is worth reloading on its
-# own. "Needs you": only a person can move it; the header badge counts these. FAILED is a
-# person's decision too (retry, search again or cancel), so it is in "needs you" rather
+# flight": Hermes, the torrent client or beets are working on it, so the page is worth
+# reloading on its own. "Needs you": only a person can move it; the header badge counts
+# these. FAILED is a person's decision too (retry, search again or cancel), so it is in
+# "needs you" rather
 # than sorted to the bottom. NO_MATCH waits on the re-search schedule and has its own
 # chip; the rest are between-stage states that last seconds and only show under "all".
 LIVE_STATES = {S.SEARCHING, S.SUBMITTED, S.DOWNLOADING, S.READY_FOR_BEETS, S.IMPORTING}
@@ -207,13 +208,13 @@ def _page(request: Request, session: Session, nav: str, **extra: Any) -> dict[st
 
 def _approval_preview(ctx: Context, acq: Acquisition) -> dict[str, Any] | None:
     """What Approve would do: the candidate it fetches and where the torrent would go, so
-    the one screen that spends ratio says so before the click. A routing miss (no Deluge
+    the one screen that spends ratio says so before the click. A routing miss (no client
     instance for the indexer) is shown here rather than discovered at submit time."""
     top = next_candidate(acq)
     if top is None:
         return None
-    deluge = ctx.policy.deluge
-    instance = deluge.instance_for(top.indexer_name)
+    torrents = ctx.policy.torrents
+    instance = torrents.instance_for(top.indexer_name)
     return {
         "candidate": top,
         "parsed": top.parsed_quality.get("parsed") or {},
@@ -221,8 +222,9 @@ def _approval_preview(ctx: Context, acq: Acquisition) -> dict[str, Any] | None:
         "instance": instance,
         "routed": instance is not None and instance in ctx.torrent_clients,
         "fetchable": bool(top.download_url),
-        "pending": deluge.locations(acq.id)[0],
-        "label": deluge.label,
+        "client": ctx.client_kind(instance) if instance else None,
+        "pending": torrents.locations(acq.id)[0],
+        "label": torrents.label,
     }
 
 
@@ -234,7 +236,7 @@ def _state_phrase(state: str) -> str:
         S.SEARCHING: "searching",
         S.CANDIDATES_READY: "deciding",
         S.NO_MATCH: "no match yet",
-        S.SUBMITTED: "sent to Deluge",
+        S.SUBMITTED: "sent to the torrent client",
         S.DOWNLOADING: "downloading",
         S.STALLED: "stalled",
         S.READY_FOR_BEETS: "waiting for beets",
@@ -736,7 +738,9 @@ async def ui_approve(
             "approve again to grab."
         )
     elif acq.state == "SUBMITTED":
-        notice = f"Approved #{acq.id} and sent to Deluge."
+        attempt = next((g for g in acq.grab_attempts if g.id == acq.active_grab_id), None)
+        to = ctx.client_kind(attempt.client_instance) if attempt else "the torrent client"
+        notice = f"Approved #{acq.id} and sent to {to}."
     else:
         notice = f"Approved #{acq.id}; now {state_label(acq.state)}."
     return _finish(request, session, acq, key, notice)

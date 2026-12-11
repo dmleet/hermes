@@ -1,12 +1,17 @@
 # Hermes Deployment. Single replica, Recreate strategy: SQLite lives on an RWO PVC and two
 # pods must never hold it at once. Values below match the home cluster (flux repo,
-# clusters/home/{beets,deluge}). Fill in the Secret, then:
+# clusters/home/beets), with the torrent client as planned: one qBittorrent for every tracker
+# in place of the three Deluge instances. Fill in the Secret, then:
 #   kubectl apply -f deploy/hermes.yaml
 #
 # Cross-namespace notes:
 #   - beets runs in namespace `beets` and needs a Service (see deploy/beets/service.yaml).
-#   - Deluge runs three instances in namespace `deluge`; each has its own Service.
-#   - Secrets are per-namespace: copy the Deluge web password into Secret/hermes below.
+#   - qBittorrent's Web UI is reached through its Service (namespace and name below are
+#     placeholders until it exists).
+#   - Secrets are per-namespace: copy the Web UI password into Secret/hermes below.
+#   - Switching from Deluge: first let nothing be in flight (no SUBMITTED or DOWNLOADING
+#     row; with approval.timid on, approve nothing for a day), then roll this config. A
+#     finished grab only keeps the old instance's name as history.
 ---
 apiVersion: v1
 kind: Namespace
@@ -44,23 +49,21 @@ data:
       user: ""                    # TODO: ListenBrainz user name
     beets:
       agent_url: http://beets-web.beets.svc.cluster.local:8338
-    deluge:
+    torrents:
       instances:
-        a:
-          url: http://deluge-a-service.deluge.svc.cluster.local:8112
-          indexers: ["Tracker A"]     # TODO: exact Prowlarr indexer name
-        b:
-          url: http://deluge-b-service.deluge.svc.cluster.local:8112
-          indexers: ["Tracker B"]    # TODO: exact Prowlarr indexer name
-      default_instance: null      # unmapped indexers are refused rather than guessed
-      # Flat: torrents land in the pool beside every other download, which several Deluge
-      # instances share for cross-seeding. The default (per_acquisition) would put each
-      # under <root>/hermes/<acquisition id> instead.
+        qbit:
+          type: qbittorrent
+          url: http://qbittorrent.qbittorrent.svc.cluster.local:8080   # TODO: the real Service
+          username: admin
+      default_instance: qbit      # one client for every tracker: every indexer lands here
+      # Flat: torrents land in the pool beside every other download, which the cross-seeding
+      # tool works on. The default (per_acquisition) would put each under
+      # <root>/hermes/<acquisition id> instead.
       pending_root: /downloads/pending
       completed_root: /downloads/complete
       layout: flat
     paths:
-      deluge_root: /downloads/complete
+      client_root: /downloads/complete
       beets_root: /downloads
 ---
 apiVersion: v1
@@ -73,7 +76,7 @@ stringData:
   LISTENBRAINZ_TOKEN: ""
   PROWLARR_URL: ""                # TODO: e.g. http://prowlarr.prowlarr.svc.cluster.local:9696
   PROWLARR_API_KEY: ""
-  DELUGE_PASSWORD: ""             # same value as Secret/deluge-web-password in namespace deluge
+  TORRENT_CLIENT_PASSWORD: ""     # qBittorrent's Web UI password (DELUGE_PASSWORD is still read)
   NAVIDROME_URL: ""
   NAVIDROME_USER: ""
   NAVIDROME_PASSWORD: ""
@@ -132,7 +135,7 @@ spec:
               drop: [ALL]
           # /livez only checks the process and its database. /healthz calls every
           # dependency (each with a 30 s timeout, against the probe's 1 s): a Prowlarr down
-          # or a Deluge hung on a mount failed every probe, and after failureThreshold ×
+          # or a torrent client hung on a mount failed every probe, and after failureThreshold ×
           # period the pod left the Service and the UI was unreachable. /healthz is for
           # people; the queue page shows a failing job.
           readinessProbe:

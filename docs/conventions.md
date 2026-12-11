@@ -19,11 +19,22 @@ add a regression test in `tests/integration/test_review_fixes.py`.
 - Any code path that ends in `submit()` must be gated by `dry_run` and `approval.timid`
   (`decide`, `approve`, and the observer fallback are the three today).
 - Never delete a `Candidate` a `GrabAttempt` references; supersede it (`rank=None`).
-- A submit can die between the Deluge add and the attempt commit: `submit()` first looks
+- A submit can die between the client's add and the attempt commit: `submit()` first looks
   for a torrent at the acquisition's own download path and adopts it (`_adopt_existing`).
-  That path is per acquisition under `deluge.layout: per_acquisition`, which is what makes
+  That path is per acquisition under `torrents.layout: per_acquisition`, which is what makes
   a torrent attributable without a file; under `flat` the directory is shared, adoption
-  is skipped, and the recovery is Deluge's "already in session" reply on the re-add.
+  is skipped, and the recovery is the client reporting the torrent as already added on the
+  re-add (Deluge's "already in session", qBittorrent's 409), which both clients adopt.
+- The torrent client sits behind `integrations/torrents.py`. Services see a `TorrentStatus`
+  (a `Phase`, `complete`, byte counts, where the files are now), never a client's state
+  names; a new client maps its states in its own module and runs the parametrised
+  submit/observer suite (`tests/integration/test_acquire.py`, one run per fake in
+  `tests/fakes.TORRENT_CLIENT_FAKES`). Facts from probing qBittorrent 5.3 that the code
+  relies on: `save_path` is the final directory from the moment of the add (where the files
+  are now is `content_path`'s directory); it adds asynchronously and answers 200 to
+  `addTags` for a hash it does not hold yet, so the tag goes on with the add; every add sets
+  `autoTMM=false`, `contentLayout=Original` and the download path, whatever the client's
+  defaults.
 - beets adds the album to its library before copying files: an import is only done when the
   agent job exited 0 with no error and the album path is under `beets.library_root`.
 - Discovery never marks a track failed for a dependency being down: `_process` raises
@@ -203,8 +214,8 @@ add a regression test in `tests/integration/test_review_fixes.py`.
   policy rejects: a human pick overrides the policy for that request).
 - Every page, error pages included, carries the mode badges from `_mode()` (dry run or live,
   timid or auto-approve).
-- The approval page states what Approve fetches and where Deluge puts it
-  (`_approval_preview`, built from `submit.next_candidate` and `policy.deluge.instance_for`)
+- The approval page states what Approve fetches and where the torrent client puts it
+  (`_approval_preview`, built from `submit.next_candidate` and `policy.torrents.instance_for`)
   and shows a routing miss before the click; a dry-run approval stays visible afterwards
   (`approved_by`, "Approve again").
 - Failed requests: "Retry request" only when the FAILED event carried `retryable: true`
@@ -256,8 +267,8 @@ add a regression test in `tests/integration/test_review_fixes.py`.
 - On Windows/Git Bash, SQLite URLs must be relative or use a `C:/...` path, never `/c/...`.
 - When passing container paths to `docker run -e` from Git Bash, prefix the command with
   `MSYS_NO_PATHCONV=1` or `/app/...` gets rewritten to a `C:/Program Files/Git/...` path.
-- Never publish Deluge's UDP port in compose, and expect UDP tracker announces from the
-  Deluge container to be flaky under Docker Desktop's userspace network stack (every torrent
+- Never publish the torrent client's UDP port in compose, and expect UDP tracker announces
+  from the client's container to be flaky under Docker Desktop's userspace network stack (every torrent
   shows "tracker status: timed out" while the same announce from a plain socket in the
   container succeeds). Switching Docker Desktop to kernel networking for UDP (Settings >
   Resources > Network) is the fix; a torrent that did get one good announce still downloads.

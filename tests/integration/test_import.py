@@ -1,5 +1,5 @@
 """M4: READY_FOR_BEETS -> IMPORTING -> IMPORTED | IMPORT_NEEDS_REVIEW through the fake agent,
-with the download produced by the M3 flow against the fake Deluge."""
+with the download produced by the M3 flow against the fake torrent client (Deluge)."""
 
 from __future__ import annotations
 
@@ -70,8 +70,8 @@ def _policy() -> Policy:
             "approval": {"timid": False},
             "beets": {"agent_url": BEETS, "import_timeout_seconds": 600},
             "quality": {"max_sample_rate_khz": None},
-            "deluge": {"instances": {"dev": {"url": DELUGE, "indexers": ["PandaCD"]}}},
-            "paths": {"deluge_root": "/downloads/complete", "beets_root": "/downloads"},
+            "torrents": {"instances": {"dev": {"url": DELUGE, "indexers": ["PandaCD"]}}},
+            "paths": {"client_root": "/downloads/complete", "beets_root": "/downloads"},
         }
     )
 
@@ -162,7 +162,7 @@ def stack(respx_mock: respx.Router, settings: Settings):
             self.client.__enter__()
 
         async def download(self) -> int:
-            """Request The Slip, let the fake Deluge finish it, observe to READY_FOR_BEETS."""
+            """Request The Slip, let the fake client finish it, observe to READY_FOR_BEETS."""
             body = self.client.post(
                 "/api/requests", json={"artist": "Nine Inch Nails", "title": "The Slip"}
             ).json()
@@ -214,7 +214,7 @@ def stack(respx_mock: respx.Router, settings: Settings):
                     GrabAttempt(
                         acquisition=twin,
                         candidate_id=attempt.candidate_id,
-                        deluge_instance=attempt.deluge_instance,
+                        client_instance=attempt.client_instance,
                         infohash="1" * 40,
                         download_location=attempt.download_location,
                         completed_location=attempt.completed_location,

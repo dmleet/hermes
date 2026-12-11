@@ -297,7 +297,7 @@ def test_approval_page_previews_the_grab_and_shows_dry_run_approval(
     page = _html(client, location).text
     assert "Approve will fetch</h2>" in page and "Dry run is on: approving records" in page
     # The target card: what the click fetches and where it goes, as a list, not prose.
-    assert "<dt>Quality</dt><dd>FLAC" in page and "<dt>Deluge</dt>" in page
+    assert "<dt>Quality</dt><dd>FLAC" in page and "<dt>Torrent client</dt>" in page
     assert "Approved by" not in page and ">Approve (dry run)<" in page
     # Mode badges are on every page, error pages included.
     assert "dry run: nothing is grabbed" in page and "timid: every grab" in page

@@ -138,7 +138,45 @@ def test_unconfigured_optional_services_are_skipped(
     # Instances are configured in the policy but no password was given: that is a
     # misconfiguration, not "not configured", and the health page must say so.
     assert body["ok"] is False
-    assert "DELUGE_PASSWORD" in body["checks"]["deluge"]["detail"]
+    assert "TORRENT_CLIENT_PASSWORD" in body["checks"]["deluge:a"]["detail"]
+    assert body["checks"]["deluge:b"]["ok"] is False
+
+
+def test_qbittorrent_instance_health(respx_mock: respx.Router, settings: Settings) -> None:
+    """A qBittorrent instance logs in and reports its version; one that bypasses
+    authentication needs no password at all."""
+    from tests.fakes import FakeQbittorrent
+
+    _all_healthy(respx_mock)
+    fake = FakeQbittorrent(respx_mock, "http://qbt.test")
+    policy = Policy.model_validate(
+        {
+            "beets": {"agent_url": "http://beets.test:8338"},
+            "torrents": {
+                "instances": {"all": {"type": "qbittorrent", "url": "http://qbt.test"}},
+                "default_instance": "all",
+            },
+        }
+    )
+    app = create_app(
+        settings=settings,
+        policy=policy,
+        clients=Clients.from_config(settings, policy),
+        scheduler=False,
+    )
+    with TestClient(app) as c:
+        body = c.get("/healthz").json()
+    check = body["checks"]["qbittorrent:all"]
+    assert check["ok"] is True and check["version"] == "v5.3.1" and fake.logins == 1
+
+    no_password = settings.model_copy(update={"torrent_client_password": None})
+    clients = Clients.from_config(no_password, policy)
+    assert "qbittorrent:all" not in clients.torrent_client_problems
+    app = create_app(settings=no_password, policy=policy, clients=clients, scheduler=False)
+    with TestClient(app) as c:
+        check = c.get("/healthz").json()["checks"]["qbittorrent:all"]
+    # The fake insists on a session, as qBittorrent does without a bypass: red, and named.
+    assert check["ok"] is False and "403" in check["detail"]
 
 
 def test_agent_api_mismatch_is_unhealthy(respx_mock: respx.Router, client: TestClient) -> None:

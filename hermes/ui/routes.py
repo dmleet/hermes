@@ -219,7 +219,7 @@ def _approval_preview(ctx: Context, acq: Acquisition) -> dict[str, Any] | None:
         "parsed": top.parsed_quality.get("parsed") or {},
         "estimate": top.parsed_quality.get("estimate"),
         "instance": instance,
-        "routed": instance is not None and instance in ctx.deluge,
+        "routed": instance is not None and instance in ctx.torrent_clients,
         "fetchable": bool(top.download_url),
         "pending": deluge.locations(acq.id)[0],
         "label": deluge.label,

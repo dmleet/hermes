@@ -98,7 +98,10 @@ this stack, not the cluster (docs/plan.md A12).
 - `hermes/db/`: SQLAlchemy 2 engine (SQLite WAL) and Alembic migrations. A test diffs
   `upgrade head` against the models, so a model change without a migration fails CI.
 - `hermes/integrations/`: one thin async httpx client per external system, each with
-  `health()`. No business logic. Deluge is JSON-RPC over `/json` with a login cookie.
+  `health()`. No business logic. `torrents.py` is the torrent-client Protocol
+  (`TorrentClient`, a neutral `TorrentStatus` with a `Phase`, `CLIENT_ERRORS`) that submit
+  and the observer use; no client's state names reach the services. `deluge.py` implements
+  it: JSON-RPC over `/json` with a login cookie.
   `beets.py` is the only path to beets: typed library reads, import jobs and history
   marking, all served by the beets-hermes agent (reads retry on a 503 with `retry: true`,
   sent while an import holds the SQLite lock). `musicbrainz.py` has one shared 1 req/s

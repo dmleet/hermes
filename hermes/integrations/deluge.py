@@ -1,4 +1,5 @@
-"""Deluge Web UI JSON-RPC client (``/json``). Session cookie is kept on the httpx client."""
+"""Deluge Web UI JSON-RPC client (``/json``), one implementation of
+``integrations.torrents.TorrentClient``. Session cookie is kept on the httpx client."""
 
 from __future__ import annotations
 
@@ -11,30 +12,55 @@ import httpx
 
 from hermes.bencode import decode, encode
 from hermes.integrations import HealthResult
+from hermes.integrations.torrents import Phase, TorrentClientError, TorrentStatus
 
+# In Deluge 2 `save_path` is the torrent's `download_location` under its older name: the
+# directory its files are in now, which the completed move changes.
 STATUS_KEYS = [
     "name",
     "state",
-    "progress",
     "is_finished",
     "save_path",
-    "move_completed_path",
-    "move_completed",
     "total_done",
     "total_wanted",
     "num_seeds",
-    "num_peers",
-    "download_payload_rate",
-    "label",
 ]
 
+# Deluge's torrent states. A finished torrent reports Seeding, but also Queued (over the
+# seeding slot limit) or Paused (stop at ratio); is_finished tells those apart.
+_PHASES = {
+    "Downloading": Phase.ACTIVE,
+    "Seeding": Phase.ACTIVE,
+    "Queued": Phase.WAITING,
+    "Paused": Phase.WAITING,
+    "Checking": Phase.BUSY,
+    "Allocating": Phase.BUSY,
+    "Moving": Phase.BUSY,
+    "Error": Phase.ERROR,
+}
 
-class DelugeError(Exception):
+
+class DelugeError(TorrentClientError):
     pass
 
 
 def _info_bytes(torrent: bytes) -> bytes:
     return encode(decode(torrent)[b"info"])
+
+
+def _status(raw: dict[str, Any]) -> TorrentStatus:
+    name = str(raw.get("name") or "")
+    save_path = str(raw.get("save_path") or "")
+    return TorrentStatus(
+        name=name,
+        phase=_PHASES.get(str(raw.get("state") or ""), Phase.WAITING),
+        complete=bool(raw.get("is_finished")),
+        total_done=int(raw.get("total_done") or 0),
+        total_wanted=int(raw.get("total_wanted") or 0),
+        save_path=save_path,
+        content_path=f"{save_path.rstrip('/')}/{name}",
+        num_seeds=int(raw.get("num_seeds") or 0),
+    )
 
 
 class DelugeClient:
@@ -83,8 +109,18 @@ class DelugeClient:
 
     # -- torrent operations -------------------------------------------------------
 
-    async def add_torrent(self, filename: str, data: bytes, options: dict[str, Any]) -> str:
-        """Add a .torrent; returns its infohash. If Deluge already has it, adopt it."""
+    async def add_torrent(
+        self, data: bytes, *, filename: str, download_path: str, completed_path: str
+    ) -> str:
+        """Add a .torrent; returns its infohash. If Deluge already has it, adopt it. The
+        pending -> completed move is set per torrent, so Deluge's global setting does not
+        matter."""
+        options = {
+            "download_location": download_path,
+            "move_completed": True,
+            "move_completed_path": completed_path,
+            "add_paused": False,
+        }
         try:
             result = await self.call(
                 "core.add_torrent_file", filename, base64.b64encode(data).decode(), options
@@ -105,28 +141,24 @@ class DelugeClient:
     async def set_label(self, infohash: str, label: str) -> None:
         await self.call("label.set_torrent", infohash, label)
 
-    async def find_at(self, locations: list[str]) -> dict[str, dict[str, Any]]:
+    async def find_at(self, locations: list[str]) -> dict[str, TorrentStatus]:
         """Torrents whose download location is one of ``locations`` (Hermes gives every
         acquisition its own directory, so this attributes a torrent to an acquisition
         without a torrent file). Keyed by infohash."""
-        found: dict[str, dict[str, Any]] = {}
+        found: dict[str, TorrentStatus] = {}
         for location in locations:
             result = await self.call(
-                "core.get_torrents_status",
-                {"download_location": location},
-                ["name", "download_location", "save_path", "total_wanted"],
+                "core.get_torrents_status", {"download_location": location}, STATUS_KEYS
             )
             for k, v in (result or {}).items():
-                found[str(k).lower()] = v
+                found[str(k).lower()] = _status(v)
         return found
 
-    async def torrents_status(
-        self, infohashes: list[str], keys: list[str]
-    ) -> dict[str, dict[str, Any]]:
+    async def statuses(self, infohashes: list[str]) -> dict[str, TorrentStatus]:
         if not infohashes:
             return {}
-        result = await self.call("core.get_torrents_status", {"id": infohashes}, keys)
-        return {str(k).lower(): v for k, v in (result or {}).items()}
+        result = await self.call("core.get_torrents_status", {"id": infohashes}, STATUS_KEYS)
+        return {str(k).lower(): _status(v) for k, v in (result or {}).items()}
 
     async def health(self) -> HealthResult:
         try:

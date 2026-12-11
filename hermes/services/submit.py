@@ -23,7 +23,7 @@ from hermes.bencode import BencodeError, TorrentInfo
 from hermes.domain.models import Acquisition, Candidate, Event, GrabAttempt, GrabOutcome, utcnow
 from hermes.domain.state import AcquisitionState as S
 from hermes.domain.state import transition
-from hermes.integrations.deluge import DelugeClient, DelugeError
+from hermes.integrations.torrents import CLIENT_ERRORS, TorrentClient
 from hermes.services.context import Context
 from hermes.services.ranking import torrent_rate_verdict
 
@@ -77,10 +77,10 @@ async def _adopt_existing(
     none does, the fetch goes ahead: Deluge answers "already in session" for the same
     torrent and the attempt is recorded against the candidate actually fetched."""
     known = {a.infohash for a in acq.grab_attempts}
-    for instance, deluge in ctx.deluge.items():
+    for instance, client in ctx.torrent_clients.items():
         try:
-            found = await deluge.find_at([pending, completed])
-        except (httpx.HTTPError, DelugeError):
+            found = await client.find_at([pending, completed])
+        except CLIENT_ERRORS:
             continue  # an unreachable instance is the submit's problem, not the adoption's
         for infohash, status in found.items():
             if infohash in known:
@@ -88,8 +88,8 @@ async def _adopt_existing(
             candidate = _candidate_for(acq, infohash)
             if candidate is None:
                 message = (
-                    f"torrent {status.get('name')} ({infohash[:12]}) sits at "
-                    f"{status.get('download_location') or pending} in Deluge {instance} but "
+                    f"torrent {status.name} ({infohash[:12]}) sits at "
+                    f"{status.save_path or pending} in Deluge {instance} but "
                     f"matches no candidate's infohash; not adopted"
                 )
                 if not acq.events or acq.events[-1].message != message:
@@ -104,7 +104,7 @@ async def _adopt_existing(
                 candidate_id=candidate.id,
                 deluge_instance=instance,
                 infohash=infohash,
-                torrent_name=str(status.get("name") or ""),
+                torrent_name=status.name,
                 download_location=pending,
                 completed_location=completed,
                 last_progress_at=utcnow(),
@@ -119,7 +119,7 @@ async def _adopt_existing(
                 acq,
                 S.SUBMITTED,
                 f"adopted {attempt.torrent_name} already in Deluge {instance} at "
-                f"{status.get('download_location') or pending} (an earlier submit was "
+                f"{status.save_path or pending} (an earlier submit was "
                 f"interrupted after the add)",
                 data={"attempt_id": attempt.id, "infohash": infohash, "instance": instance},
                 level="warning",
@@ -129,13 +129,13 @@ async def _adopt_existing(
     return None
 
 
-async def _in_session(deluge: DelugeClient, infohash: str) -> bool:
-    """Whether Deluge holds the torrent (after an add whose answer was lost)."""
+async def _in_session(client: TorrentClient, infohash: str) -> bool:
+    """Whether the client holds the torrent (after an add whose answer was lost)."""
     try:
-        statuses = await deluge.torrents_status([infohash], ["name"])
-    except (httpx.HTTPError, DelugeError):
+        statuses = await client.statuses([infohash])
+    except CLIENT_ERRORS:
         return False
-    return infohash.lower() in {h.lower() for h in statuses}
+    return infohash.lower() in statuses
 
 
 async def submit(session: Session, ctx: Context, acq: Acquisition) -> Acquisition:
@@ -175,7 +175,7 @@ async def submit(session: Session, ctx: Context, acq: Acquisition) -> Acquisitio
             return acq
 
         instance = policy.deluge.instance_for(candidate.indexer_name)
-        if instance is None or instance not in ctx.deluge:
+        if instance is None or instance not in ctx.torrent_clients:
             _skip(
                 session, acq, candidate, f"no Deluge instance for indexer {candidate.indexer_name}"
             )
@@ -215,24 +215,20 @@ async def submit(session: Session, ctx: Context, acq: Acquisition) -> Acquisitio
             "layout": torrent.audio_layout(),
             "cd_rip": torrent.looks_like_cd_rip,
         }
-        deluge = ctx.deluge_for(instance)
+        client = ctx.client_for(instance)
         try:
-            await deluge.ensure_label(policy.deluge.label)
-            reported = await deluge.add_torrent(
-                f"hermes-{acq.id}.torrent",
+            await client.ensure_label(policy.deluge.label)
+            reported = await client.add_torrent(
                 data,
-                {
-                    "download_location": pending,
-                    "move_completed": True,
-                    "move_completed_path": completed,
-                    "add_paused": False,
-                },
+                filename=f"hermes-{acq.id}.torrent",
+                download_path=pending,
+                completed_path=completed,
             )
-        except (httpx.HTTPError, DelugeError) as exc:
+        except CLIENT_ERRORS as exc:
             # A timed-out add may still have landed: the daemon can accept the torrent and
             # answer too late. Failing it would leave a download Hermes does not track, and
             # the retry could grab a second torrent for the same album.
-            if await _in_session(deluge, torrent.infohash):
+            if await _in_session(client, torrent.infohash):
                 reported = torrent.infohash
                 session.add(
                     Event(
@@ -318,8 +314,8 @@ async def submit(session: Session, ctx: Context, acq: Acquisition) -> Acquisitio
         # Labelling is cosmetic and a network call: after the commit, so a slow Deluge
         # never holds the database's write lock.
         try:
-            await deluge.set_label(reported, policy.deluge.label)
-        except (httpx.HTTPError, DelugeError) as exc:
+            await client.set_label(reported, policy.deluge.label)
+        except CLIENT_ERRORS as exc:
             session.add(
                 Event(
                     acquisition=acq,

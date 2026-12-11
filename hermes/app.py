@@ -32,6 +32,7 @@ from hermes.integrations.listenbrainz import ListenBrainzClient
 from hermes.integrations.musicbrainz import MusicBrainzClient
 from hermes.integrations.navidrome import NavidromeClient
 from hermes.integrations.prowlarr import ProwlarrClient
+from hermes.integrations.torrents import TorrentClient
 from hermes.job_status import JobStatus, job_problems
 from hermes.services import art, discovery, genres, importer, observer
 from hermes.services.context import Context
@@ -46,7 +47,7 @@ log = logging.getLogger("hermes")
 @dataclass
 class Clients:
     prowlarr: ProwlarrClient | None
-    deluge: dict[str, DelugeClient]  # keyed by policy.deluge.instances name
+    torrent_clients: dict[str, TorrentClient]  # keyed by policy.deluge.instances name
     beets: BeetsClient
     musicbrainz: MusicBrainzClient
     navidrome: NavidromeClient | None = None
@@ -61,10 +62,10 @@ class Clients:
             prowlarr = ProwlarrClient(
                 settings.prowlarr_url, settings.prowlarr_api_key.get_secret_value()
             )
-        deluge: dict[str, DelugeClient] = {}
+        torrent_clients: dict[str, TorrentClient] = {}
         if settings.deluge_password:
             password = settings.deluge_password.get_secret_value()
-            deluge = {
+            torrent_clients = {
                 name: DelugeClient(inst.url, password, name=f"deluge:{name}")
                 for name, inst in policy.deluge.instances.items()
             }
@@ -84,7 +85,7 @@ class Clients:
             )
         return cls(
             prowlarr=prowlarr,
-            deluge=deluge,
+            torrent_clients=torrent_clients,
             beets=BeetsClient(policy.beets.agent_url),
             musicbrainz=MusicBrainzClient(settings.musicbrainz_contact),
             navidrome=navidrome,
@@ -99,7 +100,7 @@ class Clients:
             musicbrainz=self.musicbrainz,
             beets=self.beets,
             prowlarr=self.prowlarr,
-            deluge=self.deluge,
+            torrent_clients=self.torrent_clients,
             navidrome=self.navidrome,
             listenbrainz=self.listenbrainz,
             coverart=self.coverart,
@@ -109,7 +110,7 @@ class Clients:
     async def aclose(self) -> None:
         for client in (
             self.prowlarr,
-            *self.deluge.values(),
+            *self.torrent_clients.values(),
             self.beets,
             self.musicbrainz,
             self.navidrome,
@@ -120,7 +121,7 @@ class Clients:
                 await client.aclose()
 
     async def health(self) -> list[HealthResult]:
-        deluge_checks = [d.health() for d in self.deluge.values()]
+        deluge_checks = [c.health() for c in self.torrent_clients.values()]
         if not deluge_checks:
             deluge_checks = [
                 _ready(

@@ -1,4 +1,4 @@
-"""Observer stage: watch active grab attempts in Deluge (docs/plan.md 5.8).
+"""Observer stage: watch active grab attempts in the torrent client (docs/plan.md 5.8).
 
 One ``tick`` polls every instance that has active attempts and moves acquisitions:
 
@@ -18,14 +18,13 @@ from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from hermes.domain.models import Acquisition, Event, GrabAttempt, GrabOutcome, utcnow
 from hermes.domain.state import AcquisitionState as S
 from hermes.domain.state import transition
-from hermes.integrations.deluge import STATUS_KEYS, DelugeError
+from hermes.integrations.torrents import CLIENT_ERRORS, Phase, TorrentStatus
 from hermes.services.context import Context
 from hermes.services.submit import submit
 
@@ -47,10 +46,6 @@ def active_attempts(session: Session) -> list[GrabAttempt]:
         .where(GrabAttempt.outcome == GrabOutcome.ACTIVE, Acquisition.state.in_(ACTIVE_STATES))
     ).all()
     return list(rows)
-
-
-def _completed_path(status: dict[str, Any]) -> str:
-    return f"{str(status['save_path']).rstrip('/')}/{status['name']}"
 
 
 def _aware(dt: datetime) -> datetime:
@@ -111,7 +106,7 @@ async def observe_attempt(
     session: Session,
     ctx: Context,
     attempt: GrabAttempt,
-    status: dict[str, Any] | None,
+    status: TorrentStatus | None,
     now: datetime,
 ) -> None:
     acq = attempt.acquisition
@@ -138,18 +133,17 @@ async def observe_attempt(
         return
     _missing_since.pop(attempt.id, None)
 
-    state = str(status.get("state") or "")
-    total_done = int(status.get("total_done") or 0)
+    total_done = status.total_done
     if total_done > (attempt.last_total_done or 0):
         attempt.last_total_done = total_done
         attempt.last_progress_at = now
 
-    if state == "Error":
+    if status.phase == Phase.ERROR:
         if _trouble_for(_error_since, attempt.id, now) < TROUBLE_GRACE:
             _note_once(
                 session,
                 acq,
-                f"Deluge reports an error for {status.get('name')}; giving it {TROUBLE_GRACE} "
+                f"Deluge reports an error for {status.name}; giving it {TROUBLE_GRACE} "
                 "to recover (a storage blip clears on a recheck)",
                 level="warning",
             )
@@ -157,25 +151,24 @@ async def observe_attempt(
             return
         _error_since.pop(attempt.id, None)
         attempt.outcome = GrabOutcome.FAILED
-        await _fallback(session, ctx, acq, f"Deluge reports an error for {status.get('name')}")
+        await _fallback(session, ctx, acq, f"Deluge reports an error for {status.name}")
         return
     _error_since.pop(attempt.id, None)
 
-    if acq.state == S.SUBMITTED and (total_done > 0 or state in ("Downloading", "Seeding")):
+    if acq.state == S.SUBMITTED and (total_done > 0 or status.phase == Phase.ACTIVE):
         transition(
             session,
             acq,
             S.DOWNLOADING,
-            f"downloading: {status.get('name')}",
-            data={"total_done": total_done, "total_wanted": status.get("total_wanted")},
+            f"downloading: {status.name}",
+            data={"total_done": total_done, "total_wanted": status.total_wanted},
         )
         session.commit()
 
-    # Deluge reports a finished torrent as Seeding, but also as Queued (over the seeding
-    # slot limit) or Paused (stop-at-ratio). All of those are done; Moving/Checking/Error
-    # are not.
-    finished = bool(status.get("is_finished")) and state not in ("Moving", "Checking", "Error")
-    moved = str(status.get("save_path", "")).rstrip("/") == attempt.completed_location.rstrip("/")
+    # A complete torrent is done whether it seeds, waits in a queue or is paused; one the
+    # client is still checking or moving is not.
+    finished = status.complete and status.phase not in (Phase.BUSY, Phase.ERROR)
+    moved = status.save_path.rstrip("/") == attempt.completed_location.rstrip("/")
     if finished and not moved:
         # Deluge moves on the finished alert; an adopted torrent that was already complete
         # never gets that alert and stays where it is. Give the move a grace period, then
@@ -186,7 +179,7 @@ async def observe_attempt(
                 session,
                 acq,
                 f"finished; waiting for Deluge to move to {attempt.completed_location}",
-                data={"save_path": status.get("save_path")},
+                data={"save_path": status.save_path},
             )
             session.commit()
             return
@@ -195,14 +188,14 @@ async def observe_attempt(
                 acquisition=acq,
                 level="warning",
                 message=f"Deluge did not move the torrent; using its actual location "
-                f"{status.get('save_path')}",
+                f"{status.save_path}",
             )
         )
         moved = True
     if finished and moved:
         attempt.outcome = GrabOutcome.COMPLETED
         attempt.completed_at = now
-        attempt.completed_path = _completed_path(status)
+        attempt.completed_path = status.content_path
         if acq.state == S.SUBMITTED:  # finished within one poll interval
             transition(session, acq, S.DOWNLOADING, "downloading (completed before first poll)")
         transition(
@@ -231,7 +224,7 @@ async def observe_attempt(
             ctx,
             acq,
             f"no progress for {ctx.policy.deluge.stall_hours}h "
-            f"({total_done / 1e6:.0f} MB done, {status.get('num_seeds')} seeds)",
+            f"({total_done / 1e6:.0f} MB done, {status.num_seeds} seeds)",
         )
 
 
@@ -244,13 +237,13 @@ async def tick(session: Session, ctx: Context, now: datetime | None = None) -> d
         by_instance[attempt.deluge_instance].append(attempt)
 
     for instance, attempts in by_instance.items():
-        client = ctx.deluge.get(instance)
+        client = ctx.torrent_clients.get(instance)
         if client is None:
             counts["unconfigured_instance"] += len(attempts)
             continue
         try:
-            statuses = await client.torrents_status([a.infohash for a in attempts], STATUS_KEYS)
-        except (httpx.HTTPError, DelugeError):
+            statuses = await client.statuses([a.infohash for a in attempts])
+        except CLIENT_ERRORS:
             counts["unreachable"] += len(attempts)
             continue  # transient; try again next tick, never fail acquisitions for this
         for attempt in attempts:

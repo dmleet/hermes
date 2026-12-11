@@ -11,11 +11,11 @@ from pathlib import Path
 from hermes.config import Policy
 from hermes.integrations.beets import BeetsClient
 from hermes.integrations.coverart import CoverArtClient
-from hermes.integrations.deluge import DelugeClient
 from hermes.integrations.listenbrainz import ListenBrainzClient
 from hermes.integrations.musicbrainz import MusicBrainzClient
 from hermes.integrations.navidrome import NavidromeClient
 from hermes.integrations.prowlarr import ProwlarrClient
+from hermes.integrations.torrents import TorrentClient
 
 
 @dataclass
@@ -24,7 +24,8 @@ class Context:
     musicbrainz: MusicBrainzClient
     beets: BeetsClient
     prowlarr: ProwlarrClient | None = None
-    deluge: dict[str, DelugeClient] = field(default_factory=dict)
+    # Keyed by instance name (policy.deluge.instances), the name a GrabAttempt records.
+    torrent_clients: dict[str, TorrentClient] = field(default_factory=dict)
     navidrome: NavidromeClient | None = None
     listenbrainz: ListenBrainzClient | None = None
     coverart: CoverArtClient | None = None
@@ -37,8 +38,8 @@ class Context:
     # never ends holds imports only so long (importer.SCAN_HOLD_LIMIT).
     navidrome_scanning_since: datetime | None = None
 
-    def deluge_for(self, instance: str) -> DelugeClient:
+    def client_for(self, instance: str) -> TorrentClient:
         try:
-            return self.deluge[instance]
+            return self.torrent_clients[instance]
         except KeyError as exc:
-            raise KeyError(f"Deluge instance {instance!r} is not configured") from exc
+            raise KeyError(f"torrent client instance {instance!r} is not configured") from exc

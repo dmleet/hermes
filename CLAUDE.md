@@ -158,7 +158,11 @@ this stack, not the cluster (docs/plan.md A12).
   weights of the uploader's edition and id tags; first refusing files whose MusicBrainz
   release-group tags all name another group), and `POST /history` for beets' incremental
   history. Hermes talks to beets **only** through this agent; it never opens `library.db`
-  and does not use the `web` plugin.
+  and does not use the `web` plugin. `beetsplug/_hermes_backports.py` patches beets when
+  the plugin loads (every `beet` process listing `hermes`): today fetchart's
+  `cover_format` conversion, which deleted the original image from the folder being
+  imported. Each backport is pinned to the image's beets release and a fingerprint of the
+  code it relies on, and `tests/test_backports.py` fails the image build on any other.
 
 ## Versions, images and compatibility
 

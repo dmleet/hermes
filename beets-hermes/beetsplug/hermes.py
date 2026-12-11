@@ -36,6 +36,11 @@ from beets.plugins import BeetsPlugin
 from beets.ui import Subcommand
 from beets.util import displayable_path
 
+from beetsplug import _hermes_backports
+
+# Before anything runs: every `beet` process that loads this plugin gets the backports.
+_hermes_backports.apply()
+
 # The HTTP contract between Hermes and this agent. Bump when a route, its request body or
 # its response shape changes in a way an older Hermes would misread; Hermes refuses to
 # import against an agent whose agent_api differs from the one it was built for.
@@ -178,6 +183,11 @@ def config_problems() -> list[str]:
         problems.append("import.hardlink is true: hardlinked imports share the seeded inode")
     if _flag("delete", problems):
         problems.append("import.delete is true: beets would delete the seeded files after copying")
+    if not _hermes_backports.applied():
+        problems.append(
+            "the fetchart backport is not applied: converting a cover to cover_format would "
+            "delete the original from the download folder"
+        )
     return problems
 
 

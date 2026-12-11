@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "beets-hermes"
-version = "0.13.0"
+version = "0.13.1"
 description = "beets plugin exposing an HTTP agent that runs `beet import` jobs for Hermes"
 readme = "README.md"
 license = "MIT"
@@ -16,7 +16,10 @@ dependencies = ["beets>=2.0"]
 hermes-agent = "beetsplug.hermes:main"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+    "pillow>=12.3.0",
+    "pytest>=8",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["beetsplug"]

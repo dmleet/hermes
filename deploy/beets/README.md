@@ -45,6 +45,11 @@ docker run --rm --user 1000:1000 --entrypoint sh beets-hermes:dev -c \
   'mkdir -p /tmp/b && printf "plugins: hermes\n" > /tmp/b/config.yaml && BEETSDIR=/tmp/b hermes-agent --help'
 ```
 
+The plugin also patches beets when it loads (`beetsplug/_hermes_backports.py`): fetchart's
+`cover_format` conversion deleted the original image from the download folder. The backport
+is pinned to the image's beets release, so a Dependabot bump of the base image fails the
+plugin tests until it is re-checked against the new beets (or deleted, once beets is fixed).
+
 Import duration: replaygain (ffmpeg, r128 on FLAC), fetchart, embedart and lastgenre all run
 on import, so expect minutes per album. Hermes' `beets.import_timeout_seconds` defaults to 30
 minutes.

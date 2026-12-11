@@ -38,6 +38,14 @@ add a regression test in `tests/integration/test_review_fixes.py`.
   client lacks creates it with no save path (`createCategory` answers 409 both for an
   existing name and an invalid one), so Hermes never creates or edits a category: changing
   a category's path moves every automatically managed torrent in it.
+- Copy mode is not enough to keep beets out of the download folder: a plugin can write to
+  the import source on its own. fetchart did (2026-12-11, acquisition 89): converting a
+  PNG cover within `maxwidth` to `cover_format: JPEG` wrote the JPEG beside it and deleted
+  the PNG, and the torrent went to missingFiles. The image carries a backport
+  (`beetsplug/_hermes_backports.py`, convert a temporary copy) pinned to its beets release;
+  a beets update fails `tests/test_backports.py` until the backport is re-checked against
+  the new code, or deleted once beets is fixed. Before enabling another plugin that touches
+  files at import, check what it does to the source path.
 - beets adds the album to its library before copying files: an import is only done when the
   agent job exited 0 with no error and the album path is under `beets.library_root`.
 - Discovery never marks a track failed for a dependency being down: `_process` raises

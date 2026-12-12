@@ -234,6 +234,7 @@ async def _identify_browser_add(
         session.commit()
         return None, found.how
     target = upsert_target(session, rg, None)
+    session.info[NEW_TARGET] = True
     outcome, other = claim(session, acq, target, found.how, utcnow())
     album = f"{rg.artist_name} - {rg.title}"
     if outcome == "claimed":
@@ -568,6 +569,7 @@ async def poll_import(
                 rg = None
             if rg is not None:
                 target = joining = upsert_target(session, rg, None)
+                session.info[NEW_TARGET] = True
                 settle_after_import(session, acq, target)
         elif len(groups) > 1:
             session.add(
@@ -772,6 +774,12 @@ async def _guarded(session: Session, acq: Acquisition, work: Awaitable[Acquisiti
         return False
 
 
+# Set on the session when a browser add learns its album during the tick: the tick then
+# reports ``new_targets`` and the app runs the art job at once, since a browser row has no
+# target (and so no art) until its import, which can finish within a minute.
+NEW_TARGET = "hermes.importer.new_target"
+
+
 async def tick(session: Session, ctx: Context, now: datetime | None = None) -> dict[str, int]:
     """Start imports for downloads that are ready; poll the ones in progress; when the queue
     has drained, ask Navidrome to scan."""
@@ -804,4 +812,6 @@ async def _tick(session: Session, ctx: Context, now: datetime) -> dict[str, int]
     outcome = await request_scan_if_idle(session, ctx)
     if outcome:
         counts[outcome] += 1
+    if session.info.pop(NEW_TARGET, False):
+        counts["new_targets"] += 1
     return dict(counts)

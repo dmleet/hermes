@@ -39,8 +39,10 @@ def requested_label(acq: Acquisition) -> str | None:
     signal = acq.signal
     if signal is None:
         return None
-    if signal.requested_artist or signal.requested_title:
-        return f"{signal.requested_artist or '?'} - {signal.requested_title or '?'}"
+    if signal.requested_artist:
+        return f"{signal.requested_artist} - {signal.requested_title or '?'}"
+    if signal.requested_title:  # a browser add: the torrent's name, which carries the artist
+        return signal.requested_title
     if signal.requested_mbid:
         return f"MBID {signal.requested_mbid}"
     if signal.recording_mbid:

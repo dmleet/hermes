@@ -319,7 +319,10 @@ def kick_art(app: FastAPI) -> None:
 
 
 def _job(
-    app: FastAPI, job_id: str, tick: Callable[[Session, Context], Awaitable[dict[str, int]]]
+    app: FastAPI,
+    job_id: str,
+    tick: Callable[[Session, Context], Awaitable[dict[str, int]]],
+    then: Callable[[dict[str, int]], None] | None = None,
 ) -> Callable[[], Awaitable[None]]:
     async def run() -> None:
         status: JobStatus | None = app.state.job_status.get(job_id)
@@ -336,6 +339,8 @@ def _job(
             status.last_ok, status.failing_since = datetime.now(UTC), None
         if counts:
             log.info("%s: %s", job_id, counts)
+        if then is not None:
+            then(counts)
 
     return run
 
@@ -344,7 +349,12 @@ def _start_scheduler(app: FastAPI) -> AsyncIOScheduler:
     """In-process jobs (docs/plan.md A6). The observer tick doubles as the startup reconcile."""
 
     observe_job = _job(app, "observe", observer.tick)
-    import_job = _job(app, "import", importer.tick)
+    import_job = _job(
+        app,
+        "import",
+        importer.tick,
+        then=lambda counts: kick_art(app) if counts.get("new_targets") else None,
+    )
     discover_job = _job(app, "discover", discovery.tick)
     art_job = _job(app, "art", art.tick)
     genres_job = _job(app, "genres", genres.tick)

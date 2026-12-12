@@ -208,3 +208,21 @@ def test_disabled_and_no_scheduler(settings: Settings) -> None:
 async def test_coverart_health_is_never_red() -> None:
     result = await CoverArtClient("t@example.com").health()
     assert result.ok and result.name == "coverart"
+
+
+async def test_a_job_hands_its_counts_on(client: TestClient) -> None:
+    """The import job kicks art through this when a browser add learned its album; a tick
+    that fails hands nothing on."""
+    from hermes.app import _job
+
+    seen: list[dict[str, int]] = []
+
+    async def ok(session: object, ctx: object) -> dict[str, int]:
+        return {"new_targets": 1}
+
+    async def boom(session: object, ctx: object) -> dict[str, int]:
+        raise RuntimeError("tick failed")
+
+    await _job(client.app, "x", ok, then=seen.append)()  # type: ignore[arg-type]
+    await _job(client.app, "y", boom, then=seen.append)()  # type: ignore[arg-type]
+    assert seen == [{"new_targets": 1}]

@@ -15,6 +15,7 @@ import respx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from hermes.api.schemas import requested_label
 from hermes.config import Policy
 from hermes.domain.models import (
     Acquisition,
@@ -267,7 +268,8 @@ async def test_files_tagged_with_one_group_import_pinned_then_leave_the_inbox(
         "release_group_ids": {SLIP_RG: 10},
         "albums": [{"artist": "Nine Inch Nails", "album": "The Slip", "files": 10}],
     }
-    await importer.tick(env.session, env.ctx)
+    counts = await importer.tick(env.session, env.ctx)
+    assert counts["new_targets"] == 1  # the app runs the art job now, not in five minutes
     acq = _browser_acq(env.session)
     assert acq.state == S.IMPORTING, [e.message for e in acq.events]
     assert acq.album_target is not None and acq.album_target.release_group_mbid == SLIP_RG
@@ -277,7 +279,8 @@ async def test_files_tagged_with_one_group_import_pinned_then_leave_the_inbox(
     env.mb_search.calls.reset()
 
     env.agent.finish("job1", imported_album=_album())
-    await importer.tick(env.session, env.ctx)
+    counts = await importer.tick(env.session, env.ctx)
+    assert "new_targets" not in counts  # already known
     assert _browser_acq(env.session).state == S.IMPORTED
     assert env.qbt.torrents[HASH].category == "hermes-in"
     counts = await observer.tick(env.session, env.ctx)
@@ -306,10 +309,12 @@ async def test_an_unidentified_album_is_imported_unpinned_and_named_after(
     await importer.tick(env.session, env.ctx)
     acq = _browser_acq(env.session)
     assert acq.state == S.IMPORTING and acq.album_target is None
+    assert requested_label(acq) == NAME  # the torrent's name alone, no "? - "
     (job,) = env.agent.submitted
     assert job["search_id"] is None and job["release_group_id"] is None
     env.agent.finish("job1", imported_album=_album(OTHER_RG))
-    await importer.tick(env.session, env.ctx)
+    counts = await importer.tick(env.session, env.ctx)
+    assert counts["new_targets"] == 1
     acq = _browser_acq(env.session)
     assert acq.state == S.IMPORTED
     assert acq.album_target is not None and acq.album_target.release_group_mbid == OTHER_RG

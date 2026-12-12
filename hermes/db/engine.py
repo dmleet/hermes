@@ -30,3 +30,15 @@ def make_engine(url: str) -> Engine:
 
 def make_session_factory(engine: Engine) -> sessionmaker[Session]:
     return sessionmaker(bind=engine, expire_on_commit=False)
+
+
+def begin_write(session: Session) -> None:
+    """Start a transaction holding SQLite's write lock from its first statement, for a
+    check-then-insert another process must not interleave with (the inbox take-over: the
+    server's tick and a CLI ``hermes observe`` would both see a torrent as new). pysqlite
+    otherwise begins only before the first write, after the check has read. Any pending
+    work is committed first. A no-op on other databases."""
+    session.commit()
+    connection = session.connection()
+    if connection.dialect.name == "sqlite":
+        connection.exec_driver_sql("BEGIN IMMEDIATE")

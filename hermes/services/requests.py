@@ -200,6 +200,7 @@ def can_retry_request(acq: Acquisition) -> bool:
     was asked. A "no such album" verdict cannot: the fix is a different spelling or an MBID."""
     return (
         acq.state == S.FAILED
+        and acq.origin != Origin.BROWSER  # nothing was asked by name; its torrent is the ask
         and acq.album_target is None
         and acq.signal is not None
         and failure_retryable(acq)

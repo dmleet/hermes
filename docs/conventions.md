@@ -38,6 +38,21 @@ add a regression test in `tests/integration/test_review_fixes.py`.
   client lacks creates it with no save path (`createCategory` answers 409 both for an
   existing name and an invalid one), so Hermes never creates or edits a category: changing
   a category's path moves every automatically managed torrent in it.
+- The inbox (`services/inbox.py`) relies on more of 5.3's behaviour, probed 2026-12-12: a
+  torrent's row has `has_metadata` (false for a magnet still fetching its file list, whose
+  `torrents/files` is empty) and `root_path`, empty when its files have no root folder (then
+  `content_path` is the save path itself, so the importer would hand beets the whole pool:
+  such a torrent is turned away). An add naming only a category stays in manual mode when
+  the client's default mode is manual and lands in the default save path, not the
+  category's. `setCategory` moves an automatically managed torrent to the new category's
+  save path (and, while downloading, its download path), and leaves a manual one where it
+  is; a missing category answers 409. An empty category save path resolves to
+  `<default save path>/<category>`. The row also carries `tracker` and `magnet_uri`, both
+  with the passkey: `InboxTorrent` copies named fields only, and nothing else of a row is
+  kept.
+- Check-then-insert across processes takes SQLite's write lock before the check
+  (`db.engine.begin_write`, `BEGIN IMMEDIATE`): pysqlite otherwise begins only at the
+  first write, after the read. The inbox take-over is the user.
 - Copy mode is not enough to keep beets out of the download folder: a plugin can write to
   the import source on its own. fetchart did (2026-12-11, acquisition 89): converting a
   PNG cover within `maxwidth` to `cover_format: JPEG` wrote the JPEG beside it and deleted

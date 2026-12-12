@@ -8,6 +8,10 @@ One ``tick`` polls every instance that has active attempts and moves acquisition
     SUBMITTED   -> STALLED          no first byte for stall_hours (queued or paused)
     any         -> FAILED           torrent gone from its client, or in error, for TROUBLE_GRACE
 
+A browser add (origin ``browser``, taken over from the inbox first, ``services.inbox``) has
+no other candidate: a stall or an error is a warning on its page and it is watched until it
+finishes or leaves the client.
+
 The same function is the startup reconcile: it trusts the client, never memory.
 """
 
@@ -21,10 +25,11 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from hermes.domain.models import Acquisition, Event, GrabAttempt, GrabOutcome, utcnow
+from hermes.domain.models import Acquisition, Event, GrabAttempt, GrabOutcome, Origin, utcnow
 from hermes.domain.state import AcquisitionState as S
 from hermes.domain.state import transition
 from hermes.integrations.torrents import CLIENT_ERRORS, Phase, TorrentStatus
+from hermes.services import inbox
 from hermes.services.context import Context
 from hermes.services.submit import submit
 
@@ -60,10 +65,20 @@ def _note_once(session: Session, acq: Acquisition, message: str, **kw: Any) -> N
     session.add(Event(acquisition=acq, message=message, **kw))
 
 
-async def _fallback(session: Session, ctx: Context, acq: Acquisition, reason: str) -> None:
+async def _fallback(session: Session, ctx: Context, acq: Acquisition, reason: str) -> bool:
     """After a stalled or broken attempt: fall back to the next candidate, but only when the
     policy would have allowed that grab without a human. Otherwise wait in STALLED for an
-    approval, which is exactly what a grab is."""
+    approval, which is exactly what a grab is. A browser add has no other candidate: it
+    keeps being watched, with the reason on its page. Returns whether it fell back."""
+    if acq.origin == Origin.BROWSER:
+        _note_once(
+            session,
+            acq,
+            f"{reason}; still watching (a browser add has no other candidate to fall back to)",
+            level="warning",
+        )
+        session.commit()
+        return False
     transition(session, acq, S.STALLED, reason, level="warning")
     session.commit()
     policy = ctx.policy
@@ -75,7 +90,7 @@ async def _fallback(session: Session, ctx: Context, acq: Acquisition, reason: st
             )
         )
         session.commit()
-        return
+        return True
     try:
         await submit(session, ctx, acq)
     except Exception as exc:  # noqa: BLE001 - never leave it stranded in STALLED
@@ -88,6 +103,7 @@ async def _fallback(session: Session, ctx: Context, acq: Acquisition, reason: st
             data={"retryable": True},
         )
         session.commit()
+    return True
 
 
 # When each attempt was first seen missing from its client, or in error, in this process. A
@@ -151,9 +167,9 @@ async def observe_attempt(
             )
             session.commit()
             return
-        _error_since.pop(attempt.id, None)
-        attempt.outcome = GrabOutcome.FAILED
-        await _fallback(session, ctx, acq, f"{kind} reports an error for {status.name}")
+        if await _fallback(session, ctx, acq, f"{kind} reports an error for {status.name}"):
+            _error_since.pop(attempt.id, None)
+            attempt.outcome = GrabOutcome.FAILED
         return
     _error_since.pop(attempt.id, None)
 
@@ -219,21 +235,29 @@ async def observe_attempt(
     last = _aware(attempt.last_progress_at or attempt.added_at)
     # SUBMITTED too: a torrent the client keeps queued (its active-download limit) or paused
     # never gets a first byte, and without this it would wait there for good.
-    if acq.state in (S.SUBMITTED, S.DOWNLOADING) and _aware(now) - last > stall_after:
+    stalled = acq.state in (S.SUBMITTED, S.DOWNLOADING) and _aware(now) - last > stall_after
+    if stalled and await _fallback(
+        session,
+        ctx,
+        acq,
+        f"no progress for {ctx.policy.torrents.stall_hours}h "
+        f"({total_done / 1e6:.0f} MB done, {status.num_seeds} seeds)",
+    ):
         attempt.outcome = GrabOutcome.STALLED
-        await _fallback(
-            session,
-            ctx,
-            acq,
-            f"no progress for {ctx.policy.torrents.stall_hours}h "
-            f"({total_done / 1e6:.0f} MB done, {status.num_seeds} seeds)",
-        )
 
 
 async def tick(session: Session, ctx: Context, now: datetime | None = None) -> dict[str, int]:
     """Poll the torrent clients for every active attempt. Returns counts for logging/tests."""
     now = now or utcnow()
     counts: dict[str, int] = defaultdict(int)
+    # First the inbox, so a torrent taken over now is observed in this same tick.
+    try:
+        for key, n in (await inbox.tick(session, ctx, now)).items():
+            counts[f"inbox_{key}"] += n
+    except Exception:  # noqa: BLE001 - the inbox must never stop the watch on downloads
+        log.exception("inbox pass failed")
+        session.rollback()
+        counts["inbox_errors"] += 1
     by_instance: dict[str, list[GrabAttempt]] = defaultdict(list)
     for attempt in active_attempts(session):
         by_instance[attempt.client_instance].append(attempt)

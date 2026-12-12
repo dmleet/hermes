@@ -145,12 +145,7 @@ class TorrentInfo:
     def audio_layout(self) -> list[int]:
         """Audio files per directory, in directory order: a two-disc rip in CD1/ and CD2/
         reads [18, 18], which is the shape of a two-medium release."""
-        per_dir: dict[str, int] = {}
-        for p in self.paths:
-            if p.rsplit(".", 1)[-1].lower() in AUDIO_EXTENSIONS:
-                folder = p.rsplit("/", 1)[0] if "/" in p else ""
-                per_dir[folder] = per_dir.get(folder, 0) + 1
-        return [per_dir[k] for k in sorted(per_dir)]
+        return audio_layout(self.paths)
 
     def audio_sizes(self) -> list[int]:
         """Sizes of the audio files in path order (a track listing's order)."""
@@ -163,4 +158,24 @@ class TorrentInfo:
     @property
     def looks_like_cd_rip(self) -> bool:
         """A ripper's log or a cue sheet travels with CD rips and nothing else."""
-        return any(p.rsplit(".", 1)[-1].lower() in ("log", "cue") for p in self.paths)
+        return looks_like_cd_rip(self.paths)
+
+
+def is_audio(path: str) -> bool:
+    return path.rsplit(".", 1)[-1].lower() in AUDIO_EXTENSIONS
+
+
+def audio_layout(paths: list[str]) -> list[int]:
+    """Audio files per directory, in directory order (see ``TorrentInfo.audio_layout``);
+    shared with the inbox, which has a client's file list rather than a torrent file."""
+    per_dir: dict[str, int] = {}
+    for p in paths:
+        if is_audio(p):
+            folder = p.rsplit("/", 1)[0] if "/" in p else ""
+            per_dir[folder] = per_dir.get(folder, 0) + 1
+    return [per_dir[k] for k in sorted(per_dir)]
+
+
+def looks_like_cd_rip(paths: list[str]) -> bool:
+    """A ripper's log or a cue sheet travels with CD rips and nothing else."""
+    return any(p.rsplit(".", 1)[-1].lower() in ("log", "cue") for p in paths)

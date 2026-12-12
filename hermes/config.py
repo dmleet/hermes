@@ -156,21 +156,35 @@ class TorrentClientInstance(_Strict):
     # it). Hermes still sets both paths itself with automatic management off, and never
     # edits a category: an add creates a missing one with no save path. Unset: none.
     category: str | None = None
+    # qBittorrent only, and only beside `category`: a second category, e.g. "hermes-in",
+    # whose save path is the same folder as `category`'s. A human adds torrents to it (a
+    # browser extension can set a category but not a tag); Hermes takes each over as an
+    # acquisition and moves it to `category` when the acquisition ends, only where that
+    # cannot relocate files. Unset: no inbox.
+    inbox_category: str | None = None
 
     @model_validator(mode="after")
     def _category(self) -> TorrentClientInstance:
-        if self.category is not None:
-            name = self.category.strip()
+        for key in ("category", "inbox_category"):
+            value = getattr(self, key)
+            if value is None:
+                continue
+            name = value.strip()
             if self.type != "qbittorrent":
                 raise ValueError(
-                    "category is a qBittorrent setting; for Deluge, torrents.label is the label"
+                    f"{key} is a qBittorrent setting; for Deluge, torrents.label is the label"
                 )
             if not name or name.startswith("/") or name.endswith("/") or "//" in name:
                 raise ValueError(
-                    f"category {self.category!r} is not a qBittorrent category name "
+                    f"{key} {value!r} is not a qBittorrent category name "
                     "(subcategories are a/b; no leading, trailing or doubled slash)"
                 )
-            self.category = name
+            setattr(self, key, name)
+        if self.inbox_category is not None:
+            if self.category is None:
+                raise ValueError("inbox_category needs category: a torrent leaves the inbox for it")
+            if self.inbox_category == self.category:
+                raise ValueError("inbox_category must differ from category")
         return self
 
 

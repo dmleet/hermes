@@ -103,7 +103,8 @@ this stack, not the cluster (docs/plan.md A12).
   `health()`. No business logic. `torrents.py` is the torrent-client Protocol
   (`TorrentClient`, a neutral `TorrentStatus` with a `Phase`, `CLIENT_ERRORS`) that submit
   and the observer use; no client's state names reach the services. `qbittorrent.py`
-  (Web API v2, session cookie, the tag and any configured category sent with the add) and `deluge.py` (JSON-RPC over
+  (Web API v2, session cookie, the tag and any configured category sent with the add; also
+  the `InboxClient` calls: list a category, files, category paths, set a category) and `deluge.py` (JSON-RPC over
   `/json` with a login cookie) implement it, chosen per instance by
   `policy.torrents.instances.<name>.type`.
   `beets.py` is the only path to beets: typed library reads, import jobs and history
@@ -128,7 +129,13 @@ this stack, not the cluster (docs/plan.md A12).
   everything, otherwise manual requests self-approve and automated ones need a rule),
   `submit.py` (torrent via Prowlarr → `hermes.bencode` infohash → routed torrent client with
   per-torrent paths and label → GrabAttempt; no torrent bytes leave the function),
-  `observer.py` (`tick()` polls the clients for active attempts; also the startup reconcile),
+  `observer.py` (`tick()` polls the clients for active attempts; also the startup reconcile;
+  runs `inbox.py` first), `inbox.py` (browser adds: torrents a human put in the qBittorrent
+  instance's `inbox_category` are taken over as origin `browser` acquisitions in SUBMITTED,
+  with a stand-in candidate, or turned away; moved to `category` when done, never where
+  that would relocate files), `identify.py` (a browser add's album, decided at import:
+  the files' tags via the agent, then names, else beets decides unpinned; the
+  one-acquisition-per-album clash settled then),
   `discovery.py` (ListenBrainz playlists → Signals → acquisitions; `research_tick()` for
   retries), `importer.py` (READY_FOR_BEETS → IMPORTING → IMPORTED | IMPORT_NEEDS_REVIEW via
   the agent, release chosen from the download's shape), `pipeline.py` (search then
@@ -156,8 +163,9 @@ this stack, not the cluster (docs/plan.md A12).
   objects (never query strings), a job runner that shells out to `beet import` (when the
   release id is given, with an overlay config that clears `match.preferred` and the
   weights of the uploader's edition and id tags; first refusing files whose MusicBrainz
-  release-group tags all name another group), and `POST /history` for beets' incremental
-  history. Hermes talks to beets **only** through this agent; it never opens `library.db`
+  release-group tags all name another group; an unpinned import gets the safety block
+  alone), `POST /inspect` (the files' own tags, counted, for identifying a browser add), and
+  `POST /history` for beets' incremental history. Hermes talks to beets **only** through this agent; it never opens `library.db`
   and does not use the `web` plugin. `beetsplug/_hermes_backports.py` patches beets when
   the plugin loads (every `beet` process listing `hermes`): today fetchart's
   `cover_format` conversion, which deleted the original image from the folder being

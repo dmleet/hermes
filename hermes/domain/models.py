@@ -36,6 +36,7 @@ class Base(DeclarativeBase):
 class SignalKind(enum.StrEnum):
     LISTENBRAINZ = "listenbrainz"
     MANUAL = "manual"
+    BROWSER = "browser"  # a torrent a human added to the client's inbox category
 
 
 class ResolutionStatus(enum.StrEnum):
@@ -56,6 +57,9 @@ class LibraryStatus(enum.StrEnum):
 class Origin(enum.StrEnum):
     AUTO = "auto"
     MANUAL = "manual"
+    # Taken over from the torrent client's inbox category: a human chose the torrent, so the
+    # acquisition starts at the download and the album is identified at import.
+    BROWSER = "browser"
 
 
 class GrabOutcome(enum.StrEnum):

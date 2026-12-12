@@ -249,3 +249,57 @@ async def test_health_reports_where_the_category_saves(respx_mock: respx.Router)
     client = QbittorrentClient(URL, "admin", "pw", category="music")
     assert (await client.health()).detail == "ok"
     await client.aclose()
+
+
+async def test_the_inbox_reads_only_what_it_names(respx_mock: respx.Router) -> None:
+    fake = FakeQbittorrent(respx_mock, URL)
+    fake.categories = {"music": "/pool", "hermes-in": "/pool"}
+    fake.browser_add("aa" * 20, name="Album", save_path="/pool")
+    fake.browser_add("bb" * 20, name="Magnet", save_path="/pool", has_metadata=False)
+    fake.browser_add("cc" * 20, name="Loose", save_path="/pool", root=False)
+    fake.put("dd" * 20, path="/elsewhere")  # not in the inbox
+    client = QbittorrentClient(URL, "admin", "pw")
+    rows = {t.infohash: t for t in await client.inbox("hermes-in")}
+    assert set(rows) == {"aa" * 20, "bb" * 20, "cc" * 20}
+    album = rows["aa" * 20]
+    assert album.root_path == "/pool/Album" and album.auto_tmm and album.has_metadata
+    assert not rows["bb" * 20].has_metadata and rows["cc" * 20].root_path == ""
+    # the passkey-carrying fields never reach the dataclass
+    assert "SECRETPASSKEY" not in repr(rows)
+    files = await client.files("aa" * 20)
+    assert files[0].path == "Album/01 Track.flac" and files[0].wanted
+    await client.aclose()
+
+
+async def test_category_save_paths_resolve_as_qbittorrent_does(respx_mock: respx.Router) -> None:
+    """Probed on 5.3: an empty category path is <default save path>/<category>, a relative
+    one is under the default save path."""
+    fake = FakeQbittorrent(respx_mock, URL)
+    fake.default_save_path = "/downloads/complete"
+    fake.categories = {"music": "/pool/", "empty": "", "rel": "sub/dir"}
+    client = QbittorrentClient(URL, "admin", "pw")
+    assert await client.category_save_paths() == {
+        "music": "/pool",
+        "empty": "/downloads/complete/empty",
+        "rel": "/downloads/complete/sub/dir",
+    }
+    fake.browser_add("aa" * 20, name="Album", save_path="/pool", auto_tmm=False)
+    with pytest.raises(QbittorrentError, match="409"):
+        await client.set_category("aa" * 20, "missing")  # never created by Hermes
+    await client.set_category("aa" * 20, "music")
+    assert fake.torrents["aa" * 20].category == "music"
+    await client.aclose()
+
+
+async def test_health_names_an_inbox_saving_elsewhere(respx_mock: respx.Router) -> None:
+    fake = FakeQbittorrent(respx_mock, URL)
+    fake.categories = {"music": "/pool", "hermes-in": "/pool"}
+    client = QbittorrentClient(URL, "admin", "pw", category="music", inbox_category="hermes-in")
+    same = await client.health()
+    assert same.ok and same.detail == "ok" and same.data["inbox_save_path"] == "/pool"
+    fake.categories["hermes-in"] = ""
+    other = await client.health()
+    assert other.ok and "/downloads/complete/hermes-in" in other.detail
+    del fake.categories["hermes-in"]
+    assert "does not exist" in (await client.health()).detail
+    await client.aclose()

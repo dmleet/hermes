@@ -20,6 +20,7 @@
     <a class="chip {{ 'on' if not origin_filter else '' }}" href="{{ link(origin='', page=1) }}">any origin</a>
     <a class="chip {{ 'on' if origin_filter == 'manual' else '' }}" href="{{ link(origin='manual', page=1) }}">requested</a>
     <a class="chip {{ 'on' if origin_filter == 'auto' else '' }}" href="{{ link(origin='auto', page=1) }}">discovered</a>
+    <a class="chip {{ 'on' if origin_filter == 'browser' else '' }}" href="{{ link(origin='browser', page=1) }}">browser</a>
   </span>
 </p>
 {% if done %}
@@ -36,7 +37,7 @@
       {% set genre_names = t | genres %}
       {% if genre_names %}<span class="stack genres">{% for g in genre_names %}<span class="unit">{{ g }}</span>{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
       <span class="stack">
-        <span class="m-only"><span class="state {{ a.state }}">{{ a.state | label }}</span> · </span><span class="unit">{% if a.origin == "auto" %}discovered{% if a.signal and a.signal.source_playlist_name %} in {{ a.signal.source_playlist_name | playlist }}{% endif %}{% else %}requested{% endif %}</span>
+        <span class="m-only"><span class="state {{ a.state }}">{{ a.state | label }}</span> · </span><span class="unit">{% if a.origin == "auto" %}discovered{% if a.signal and a.signal.source_playlist_name %} in {{ a.signal.source_playlist_name | playlist }}{% endif %}{% elif a.origin == "browser" %}browser add{% else %}requested{% endif %}</span>
       </span>
     </td>
     <td class="opt"><span class="state {{ a.state }}">{{ a.state | label }}</span></td>

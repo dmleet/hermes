@@ -70,7 +70,9 @@ def test_healthz_shape(agent):
     assert body["ok"] is True and body["config_ok"] is True
     assert body["config_problems"] == [] and body["worker_busy"] is False
     assert isinstance(body["beets_version"], str) and body["beets_version"]
-    assert body["agent_api"] == 2 and isinstance(body["agent_version"], str)
+    assert body["agent_api"] == 3 and isinstance(body["agent_version"], str)
+    # beets' own ignore patterns, so Hermes counts only the audio beets would import
+    assert isinstance(body["ignore"], list) and ".*" in body["ignore"]
 
 
 def test_unsafe_config_rejects_import(agent):
@@ -204,9 +206,12 @@ def test_command_terminates_options_and_import_log_is_exposed(agent):
     assert " -- " in args_line and args_line.endswith(str(album))
     assert "import_log_tail" in job
     # Without a release id beets searches, and the overlay would drop the fields that
-    # order its candidates: an unpinned import runs on the user's config alone.
-    assert " -c " not in args_line
+    # order its candidates: an unpinned import runs on the user's config plus the safety
+    # block alone (copy, never move or delete, skip an unsure match).
+    assert f" -c {store.safety_overlay} import " in args_line
     assert "preferred:" in store.overlay.read_text() and "media: []" in store.overlay.read_text()
+    safety = store.safety_overlay.read_text()
+    assert "quiet_fallback: skip" in safety and "match:" not in safety
 
 
 def test_a_pinned_import_runs_with_the_overlay(agent):
@@ -382,3 +387,46 @@ def test_the_overlay_restates_the_import_safety_settings(tmp_path):
     assert config_problems() == []
     assert config["import"]["quiet_fallback"].get() == "skip"
     assert isinstance(config, confuse.Configuration)
+
+
+def test_the_safety_overlay_alone_restates_the_import_safety_settings(tmp_path):
+    from beetsplug.hermes import SAFETY_OVERLAY, config_problems
+
+    config.clear()
+    config.read(user=False, defaults=True)
+    config["import"]["copy"] = False
+    config["import"]["delete"] = True
+    config["import"]["quiet_fallback"] = "asis"
+    overlay = tmp_path / "safety.yaml"
+    overlay.write_text(SAFETY_OVERLAY)
+    config.set_file(overlay)
+    assert config_problems() == []
+    assert config["import"]["quiet_fallback"].get() == "skip"
+    assert config["match"]["distance_weights"]["album"].get() != 0.0  # weights untouched
+
+
+def test_inspect_counts_the_files_tags_the_way_beets_walks(agent):
+    from mediafile import MediaFile
+
+    base, _, tmp_path = agent
+    config["ignore"] = [".*", "*.mp3"]
+    album = tmp_path / "Artist - Album (2001) [FLAC]"
+    (album / "CD1").mkdir(parents=True)
+    _flac(album / "CD1" / "01.flac", "rg-1")
+    _flac(album / "CD1" / "02.flac", "rg-1")
+    _flac(album / "03.flac", None)
+    for f in ("CD1/01.flac", "CD1/02.flac", "03.flac"):
+        tags = MediaFile(str(album / f))
+        tags.albumartist, tags.album = "Artist", "Album"
+        tags.save()
+    (album / "skip.mp3").write_bytes(b"ignored by beets' patterns")
+    (album / "cover.jpg").write_bytes(b"not audio")
+    status, body = call(f"{base}/inspect", "POST", {"path": str(album)})
+    assert status == 200
+    assert body == {
+        "files": 3,
+        "release_group_ids": {"rg-1": 2},
+        "albums": [{"artist": "Artist", "album": "Album", "files": 3}],
+    }
+    assert call(f"{base}/inspect", "POST", {"path": str(tmp_path / "nope")})[0] == 404
+    assert call(f"{base}/inspect", "POST", {})[0] == 400

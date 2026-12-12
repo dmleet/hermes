@@ -96,6 +96,26 @@ def test_a_category_is_a_qbittorrent_setting() -> None:
             Policy.model_validate(instance(type="qbittorrent", category=bad))
 
 
+def test_an_inbox_category_sits_beside_a_category_on_qbittorrent() -> None:
+    def instance(**kw: object) -> dict[str, object]:
+        return {"torrents": {"instances": {"q": {"url": "http://q", **kw}}}}
+
+    q = Policy.model_validate(
+        instance(type="qbittorrent", category="music", inbox_category=" hermes-in ")
+    ).torrents.instances["q"]
+    assert q.inbox_category == "hermes-in"
+    with pytest.raises(ValidationError, match="inbox_category needs category"):
+        Policy.model_validate(instance(type="qbittorrent", inbox_category="hermes-in"))
+    with pytest.raises(ValidationError, match="must differ"):
+        Policy.model_validate(
+            instance(type="qbittorrent", category="music", inbox_category="music")
+        )
+    with pytest.raises(ValidationError, match="qBittorrent setting"):
+        Policy.model_validate(instance(inbox_category="hermes-in"))  # a Deluge instance
+    with pytest.raises(ValidationError, match="not a qBittorrent category name"):
+        Policy.model_validate(instance(type="qbittorrent", category="music", inbox_category="/x"))
+
+
 def test_config_written_before_the_rename_still_loads(tmp_path: Path) -> None:
     """0.12.0 renamed `deluge` to `torrents` and `paths.deluge_root` to `paths.client_root`:
     a deployed config with the old names means the same thing, and giving both is an error."""

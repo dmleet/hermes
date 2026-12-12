@@ -34,6 +34,7 @@ from hermes.domain.models import (
     GrabAttempt,
     GrabOutcome,
     LibraryStatus,
+    Origin,
     utcnow,
 )
 from hermes.domain.state import AcquisitionState as S
@@ -41,6 +42,8 @@ from hermes.domain.state import transition
 from hermes.integrations.musicbrainz import NotFound, ReleaseGroup
 from hermes.integrations.navidrome import NavidromeError
 from hermes.services.context import Context
+from hermes.services.identify import claim, identify, settle_after_import
+from hermes.services.requests import upsert_target
 
 log = logging.getLogger("hermes.importer")
 
@@ -192,6 +195,14 @@ async def choose_search_id(
     return ranked[0]
 
 
+def _pinned_group(acq: Acquisition) -> str | None:
+    """The release group the running import was pinned to, from its IMPORTING event."""
+    for event in reversed(acq.events):
+        if event.data.get("to") == S.IMPORTING:
+            return event.data.get("release_group_mbid") or None
+    return None
+
+
 def _note_once(session: Session, acq: Acquisition, message: str, level: str = "warning") -> None:
     """Add an event unless the last one already says the same thing (poll loops)."""
     if acq.events and acq.events[-1].message == message:
@@ -199,12 +210,71 @@ def _note_once(session: Session, acq: Acquisition, message: str, level: str = "w
     session.add(Event(acquisition=acq, level=level, message=message))
 
 
+async def _identify_browser_add(
+    session: Session, ctx: Context, acq: Acquisition, attempt: GrabAttempt, beets_path: str
+) -> tuple[AlbumTarget | None, str] | None:
+    """The album to pin a browser add's import to (None: beets decides), and how it was
+    found; or None when the import must wait or a human must decide (noted on the row)."""
+    session.commit()  # no write lock across the agent and MusicBrainz calls
+    name = attempt.torrent_name or ""
+    try:
+        found = await identify(ctx, name, beets_path)
+    except httpx.HTTPError as exc:
+        _note_once(
+            session,
+            acq,
+            f"cannot identify the album yet ({type(exc).__name__} from the beets agent or "
+            "MusicBrainz); the import waits",
+        )
+        session.commit()
+        return None
+    rg = found.release_group
+    if rg is None:
+        _note_once(session, acq, f"album not identified ({found.how}); beets decides", level="info")
+        session.commit()
+        return None, found.how
+    target = upsert_target(session, rg, None)
+    outcome, other = claim(session, acq, target, found.how, utcnow())
+    album = f"{rg.artist_name} - {rg.title}"
+    if outcome == "claimed":
+        _note_once(session, acq, f"identified as {album} by {found.how}", level="info")
+        session.commit()
+        return target, found.how
+    assert other is not None
+    if outcome == "wait":
+        _note_once(
+            session,
+            acq,
+            f"identified as {album}; acquisition #{other.id} for it is {other.state} and may "
+            "be mid-search or mid-submit, so the import waits a tick",
+            level="info",
+        )
+        session.commit()
+        return None
+    session.refresh(acq, attribute_names=["state"])
+    if acq.state == S.READY_FOR_BEETS:
+        transition(
+            session,
+            acq,
+            S.IMPORT_NEEDS_REVIEW,
+            f"identified as {album} by {found.how}, but acquisition #{other.id} is already "
+            f"{other.state} for it; retry to import this copy anyway, or cancel it",
+            data={"rival": other.id, "release_group_mbid": rg.id},
+            level="warning",
+        )
+        session.commit()
+        return None
+    # A human's retry from review: import this copy; the target joins once it is imported.
+    return target, found.how
+
+
 async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acquisition:
     if acq.state not in (S.READY_FOR_BEETS, S.IMPORT_NEEDS_REVIEW):
         raise ValueError(f"cannot import from state {acq.state}")
     attempt = completed_attempt(acq)
     target = acq.album_target
-    if attempt is None or target is None:
+    browser = acq.origin == Origin.BROWSER
+    if attempt is None or (target is None and not browser):
         transition(session, acq, S.FAILED, "no completed download to import")
         session.commit()
         return acq
@@ -225,25 +295,38 @@ async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acqu
         hint_year = parsed.get("remaster_year") or parsed.get("year")
         parsed_media = parsed.get("media")
     shape = download_shape(attempt, parsed_media)
+    # A browser add's album is identified now, from its files (services.identify). It may
+    # import past a busy rival on a human's retry, holding the target only once imported.
+    pin = target
+    identified_by: str | None = None
+    if browser and target is None:
+        decided = await _identify_browser_add(session, ctx, acq, attempt, beets_path)
+        if decided is None:
+            return acq
+        pin, identified_by = decided
+        target = acq.album_target
+    search_id: str | None = None
     # Without a pinned release beets would search, and the import overlay (which drops the
     # fields that order candidates) would not apply: a MusicBrainz outage waits for the
-    # next tick instead, and a group with nothing to pick goes to a human.
-    try:
-        search_id = await choose_search_id(ctx, target, hint_year, shape)
-    except httpx.HTTPError as exc:
-        _note_once(
-            session,
-            acq,
-            f"MusicBrainz unavailable ({type(exc).__name__}); the import waits until it can "
-            "pin the release",
-        )
-        session.commit()
-        return acq
-    except NotFound:
-        search_id = None
-    if search_id is None:
+    # next tick instead, and a group with nothing to pick goes to a human. The exception is
+    # a browser add nothing identified: beets decides, under the safety overlay alone.
+    if pin is not None:
+        try:
+            search_id = await choose_search_id(ctx, pin, hint_year, shape)
+        except httpx.HTTPError as exc:
+            _note_once(
+                session,
+                acq,
+                f"MusicBrainz unavailable ({type(exc).__name__}); the import waits until it "
+                "can pin the release",
+            )
+            session.commit()
+            return acq
+        except NotFound:
+            search_id = None
+    if pin is not None and search_id is None:
         message = (
-            f"no release to pin in MusicBrainz release group {target.release_group_mbid} "
+            f"no release to pin in MusicBrainz release group {pin.release_group_mbid} "
             "(merged or emptied?); import by hand"
         )
         session.refresh(acq, attribute_names=["state"])
@@ -261,7 +344,7 @@ async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acqu
 
     try:
         job_id = await ctx.beets.submit_import(
-            beets_path, acq.id, search_id, target.release_group_mbid
+            beets_path, acq.id, search_id, pin.release_group_mbid if pin else None
         )
     except httpx.HTTPStatusError as exc:
         body = exc.response.text[:300]
@@ -319,6 +402,10 @@ async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acqu
             "job_id": job_id,
             "beets_path": beets_path,
             "search_id": search_id,
+            # The group the import is pinned to, when the acquisition does not hold it (a
+            # browser add imported past a busy rival): poll_import checks against it.
+            "release_group_mbid": pin.release_group_mbid if pin else None,
+            "identified_by": identified_by,
             **shape.as_dict(),
         },
     )
@@ -429,7 +516,7 @@ async def poll_import(
     # group means beets did not import what was asked (a hand import of the wrong album,
     # or a free search). Say so rather than mark the album owned.
     target = acq.album_target
-    wanted_group = target.release_group_mbid if target is not None else None
+    wanted_group = target.release_group_mbid if target is not None else _pinned_group(acq)
     foreign = [
         a
         for a in albums
@@ -467,6 +554,30 @@ async def poll_import(
         session.commit()
         return acq
 
+    joining: AlbumTarget | None = None
+    if target is None and acq.origin == Origin.BROWSER:
+        # beets chose the album (unpinned), or a human imported past a busy rival: the
+        # target is the group beets imported, once it is one group.
+        groups = {a.mb_releasegroupid for a in albums if a.mb_releasegroupid}
+        if len(groups) == 1:
+            try:
+                rg = await ctx.musicbrainz.release_group(groups.pop())
+            except httpx.HTTPError:
+                return acq  # MusicBrainz is away; the job's result keeps until next tick
+            except NotFound:
+                rg = None
+            if rg is not None:
+                target = joining = upsert_target(session, rg, None)
+                settle_after_import(session, acq, target)
+        elif len(groups) > 1:
+            session.add(
+                Event(
+                    acquisition=acq,
+                    level="warning",
+                    message=f"beets imported albums from {len(groups)} release groups; "
+                    "no album is recorded for this acquisition",
+                )
+            )
     if target is not None:
         target.library_status = LibraryStatus.OWNED
         target.library_checked_at = now
@@ -480,13 +591,21 @@ async def poll_import(
         }
         for a in albums
     ]
-    transition(
-        session,
-        acq,
-        S.IMPORTED,
-        f"imported: {summary[0]['album']} ({summary[0]['items']} items) at {summary[0]['path']}",
-        data={"job_id": attempt.import_job_id, "albums": summary},
-    )
+    # A browser add joins its target in the same UPDATE that makes it IMPORTED (terminal):
+    # flushed alone, the target would collide with a rival still active for the album.
+    with session.no_autoflush:
+        if joining is not None:
+            acq.album_target = joining
+            if acq.signal is not None:
+                acq.signal.album_target = joining
+        transition(
+            session,
+            acq,
+            S.IMPORTED,
+            f"imported: {summary[0]['album']} ({summary[0]['items']} items) at "
+            f"{summary[0]['path']}",
+            data={"job_id": attempt.import_job_id, "albums": summary},
+        )
     session.commit()
 
     # Hermes imports run with -I and never record themselves in beets' incremental history;

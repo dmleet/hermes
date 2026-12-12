@@ -33,6 +33,11 @@ class FakeTorrent:
     label: str = ""
     category: str = ""  # qBittorrent only
     num_seeds: int = 1
+    # qBittorrent only, for torrents a human added (the inbox): automatic management, the
+    # file list (path under the save path, size, priority), metadata still to come.
+    auto_tmm: bool = False
+    files: list[tuple[str, int, int]] | None = None
+    has_metadata: bool = True
 
 
 class _AlreadyAdded(Exception):
@@ -244,10 +249,48 @@ class FakeQbittorrent(FakeTorrentClient):
         # Category name -> save path. An add with a category it lacks creates it with no
         # save path, as 5.3 does.
         self.categories: dict[str, str] = {}
+        self.default_save_path = "/downloads/complete"
         router.route(url__startswith=f"{url}/api/v2/").mock(side_effect=self._handle)
 
     def expire_session(self) -> None:
         self.sid = f"sid-{int(self.sid.split('-')[1]) + 1}"
+
+    def browser_add(
+        self,
+        infohash: str,
+        *,
+        name: str = "Nine Inch Nails - The Slip (2008) [FLAC]",
+        category: str = "hermes-in",
+        save_path: str = "/downloads/complete/music",
+        files: list[tuple[str, int, int]] | None = None,
+        root: bool = True,
+        auto_tmm: bool = True,
+        complete: bool = False,
+        has_metadata: bool = True,
+    ) -> None:
+        """A torrent a human added (a browser extension: bytes and a category only). With
+        ``root=False`` its files sit loose in the save path, as with contentLayout
+        NoSubfolder, and the client reports the save path as its content path."""
+        if files is None:
+            files = [(f"{name}/{n:02d} Track.flac", 30_000_000, 1) for n in range(1, 11)]
+            files += [(f"{name}/cover.jpg", 300_000, 1), (f"{name}/rip.log", 4_000, 1)]
+        total = sum(size for _, size, prio in files if prio)
+        self.torrents[infohash] = FakeTorrent(
+            name=name,
+            path=save_path,
+            download_path="",
+            completed_path=save_path,
+            total_wanted=total,
+            total_done=total if complete else 0,
+            state="seeding" if complete else "downloading",
+            complete=complete,
+            category=category,
+            auto_tmm=auto_tmm,
+            files=files if has_metadata else [],
+            has_metadata=has_metadata,
+        )
+        if not root:
+            self.torrents[infohash].name = ""  # rendered with no root folder below
 
     def _form(self, request: httpx.Request) -> tuple[dict[str, str], dict[str, tuple[str, bytes]]]:
         ctype = request.headers.get("content-type", "")
@@ -276,9 +319,12 @@ class FakeQbittorrent(FakeTorrentClient):
             state = "stalledUP"
         else:
             state = "downloading" if t.total_done else "stalledDL"
+        loose = t.files is not None and t.has_metadata and not t.name
+        if not t.has_metadata:
+            state = "metaDL"
         return {
             "hash": h,
-            "name": t.name,
+            "name": t.name or "Loose",
             "state": state,
             "progress": 1.0 if t.complete else min(t.total_done / max(t.total_wanted, 1), 0.99),
             "completed": t.total_done,
@@ -286,11 +332,16 @@ class FakeQbittorrent(FakeTorrentClient):
             "amount_left": max(t.total_wanted - t.total_done, 0),
             "save_path": t.completed_path,
             "download_path": t.download_path,
-            "content_path": f"{t.path.rstrip('/')}/{t.name}",
+            "content_path": t.path if loose else f"{t.path.rstrip('/')}/{t.name}",
+            "root_path": "" if loose or not t.has_metadata else f"{t.path.rstrip('/')}/{t.name}",
+            "has_metadata": t.has_metadata,
             "num_seeds": t.num_seeds,
             "tags": t.label,
             "category": t.category,
-            "auto_tmm": False,
+            "auto_tmm": t.auto_tmm,
+            # What the real row carries and Hermes must never keep: the passkey.
+            "tracker": "https://tracker.example/SECRETPASSKEY/announce",
+            "magnet_uri": f"magnet:?xt=urn:btih:{h}&tr=tracker.example%2FSECRETPASSKEY",
         }
 
     def _handle(self, request: httpx.Request) -> httpx.Response:
@@ -331,9 +382,41 @@ class FakeQbittorrent(FakeTorrentClient):
             self.arriving.clear()
             hashes = request.url.params.get("hashes")
             ids = hashes.split("|") if hashes else None
+            category = request.url.params.get("category")
             return httpx.Response(
-                200, json=[self._render(h, t) for h, t in self._visible(ids).items()]
+                200,
+                json=[
+                    self._render(h, t)
+                    for h, t in self._visible(ids).items()
+                    if category is None or t.category == category
+                ],
             )
+        if path == "torrents/files":
+            t = self.torrents.get(request.url.params["hash"])
+            if t is None:
+                return httpx.Response(404, text="Not Found")
+            return httpx.Response(
+                200,
+                json=[
+                    {"index": i, "name": name, "size": size, "priority": prio, "progress": 0}
+                    for i, (name, size, prio) in enumerate(t.files or [])
+                ],
+            )
+        if path == "app/preferences":
+            return httpx.Response(200, json={"save_path": self.default_save_path})
+        if path == "torrents/setCategory":
+            fields, _ = self._form(request)
+            if fields["category"] not in self.categories:
+                return httpx.Response(409, text="Conflict")
+            for h in fields["hashes"].split("|"):
+                t = self.torrents[h]
+                t.category = fields["category"]
+                if t.auto_tmm:  # an automatically managed torrent follows its category
+                    target = self.categories[t.category] or (
+                        f"{self.default_save_path}/{t.category}"
+                    )
+                    t.path = t.completed_path = target
+            return httpx.Response(200)
         if path == "torrents/add":
             fields, files = self._form(request)
             assert fields["autoTMM"] == "false" and fields["contentLayout"] == "Original"
@@ -380,12 +463,17 @@ class FakeBeetsAgent:
         self.library: dict[str, list[dict[str, Any]]] = {}  # acquisition id -> albums
         self.missing_paths: set[str] = set()
         self.history: list[str] = []  # folders recorded in beets' incremental history
-        self.agent_api = 2
+        self.agent_api = 3
         self.history_down = False
+        self.ignore: list[str] | None = [".*", "*.mp3"]
+        # path -> what POST /inspect answers for it (the files' own tags)
+        self.tags: dict[str, dict[str, Any]] = {}
+        self.inspected: list[str] = []
         self.next_job = 1
         router.get(f"{url}/healthz").mock(side_effect=self._health)
         router.post(f"{url}/import").mock(side_effect=self._import)
         router.post(f"{url}/history").mock(side_effect=self._history)
+        router.post(f"{url}/inspect").mock(side_effect=self._inspect)
         router.get(url__regex=rf"{url}/jobs/(?P<job>[^/]+)$").mock(side_effect=self._job)
         router.get(url__regex=rf"{url}/library/acquisition/(?P<acq>[^/]+)$").mock(
             side_effect=self._acquisition
@@ -404,7 +492,17 @@ class FakeBeetsAgent:
                 "config_ok": ok,
                 "config_problems": self.config_problems,
                 "worker_busy": False,
+                "ignore": self.ignore,
             },
+        )
+
+    def _inspect(self, request: httpx.Request) -> httpx.Response:
+        path = json.loads(request.content)["path"]
+        self.inspected.append(path)
+        if path in self.missing_paths:
+            return httpx.Response(404, json={"error": f"path does not exist: {path}"})
+        return httpx.Response(
+            200, json=self.tags.get(path, {"files": 0, "release_group_ids": {}, "albums": []})
         )
 
     def _import(self, request: httpx.Request) -> httpx.Response:

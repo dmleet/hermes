@@ -16,7 +16,13 @@ import httpx
 
 from hermes.bencode import decode, encode
 from hermes.integrations import HealthResult
-from hermes.integrations.torrents import Phase, TorrentClientError, TorrentStatus
+from hermes.integrations.torrents import (
+    InboxTorrent,
+    Phase,
+    TorrentClientError,
+    TorrentFile,
+    TorrentStatus,
+)
 
 # qBittorrent's torrent states (5.x renamed paused* to stopped*; both are listed). A torrent
 # with no peers is "stalled", which is still transferring as far as Hermes cares.
@@ -47,6 +53,10 @@ _PHASES = {
 
 class QbittorrentError(TorrentClientError):
     pass
+
+
+# A magnet still fetching its file list (`has_metadata` says so too, on 5.x).
+_META_STATES = {"metaDL", "forcedMetaDL"}
 
 
 def _infohash(torrent: bytes) -> str:
@@ -89,14 +99,17 @@ class QbittorrentClient:
         name: str = "qbittorrent",
         category: str | None = None,
         category_path: str | None = None,
+        inbox_category: str | None = None,
         timeout: float = 30.0,
     ) -> None:
         """``category`` goes on every add; ``category_path`` is the save path the health
         check expects that category to have (the completed root in the flat layout), or
-        None when there is nothing to compare."""
+        None when there is nothing to compare. ``inbox_category`` is only for the health
+        check, which compares its save path with ``category``'s."""
         self.name = name
         self._category = category
         self._category_path = category_path
+        self._inbox_category = inbox_category
         self._http = httpx.AsyncClient(base_url=base_url.rstrip("/"), timeout=timeout)
         self._username = username
         self._password = password
@@ -215,6 +228,65 @@ class QbittorrentClient:
                 found[str(row["hash"]).lower()] = status
         return found
 
+    # -- the inbox (docs/plan.md, 2026-12-12) -------------------------------------
+
+    async def inbox(self, category: str) -> list[InboxTorrent]:
+        """The torrents in ``category``. Only the fields named here leave this method: a
+        row also carries `tracker` and `magnet_uri`, which hold the account's passkey."""
+        out = []
+        for row in await self._info({"category": category}):
+            has_metadata = row.get("has_metadata")
+            if has_metadata is None:  # before 5.x
+                has_metadata = str(row.get("state") or "") not in _META_STATES
+            out.append(
+                InboxTorrent(
+                    infohash=str(row["hash"]).lower(),
+                    name=str(row.get("name") or ""),
+                    save_path=str(row.get("save_path") or ""),
+                    download_path=str(row.get("download_path") or ""),
+                    root_path=str(row.get("root_path") or ""),
+                    auto_tmm=bool(row.get("auto_tmm")),
+                    has_metadata=bool(has_metadata),
+                    complete=float(row.get("progress") or 0) >= 1.0,
+                    total_done=int(row.get("completed") or 0),
+                    total_wanted=int(row.get("size") or 0),
+                )
+            )
+        return out
+
+    async def files(self, infohash: str) -> list[TorrentFile]:
+        resp = await self._ok("GET", "torrents/files", params={"hash": infohash.lower()})
+        return [
+            TorrentFile(
+                path=str(f.get("name") or ""),
+                size=int(f.get("size") or 0),
+                wanted=int(f.get("priority") or 0) > 0,
+            )
+            for f in resp.json() or []
+        ]
+
+    async def category_save_paths(self) -> dict[str, str]:
+        """Probed on 5.3: an automatically managed torrent in a category with an empty save
+        path sits in ``<default save path>/<category>``; a relative one is resolved
+        against the default save path the same way."""
+        categories = (await self._ok("GET", "torrents/categories")).json() or {}
+        default = str((await self._ok("GET", "app/preferences")).json().get("save_path") or "")
+        out = {}
+        for name, cat in categories.items():
+            path = str(cat.get("savePath") or "")
+            if not path:
+                path = posixpath.join(default, name)
+            elif not path.startswith("/"):
+                path = posixpath.join(default, path)
+            out[str(name)] = posixpath.normpath(path)
+        return out
+
+    async def set_category(self, infohash: str, category: str) -> None:
+        """409 when the category does not exist: Hermes never creates one."""
+        await self._ok(
+            "POST", "torrents/setCategory", data={"hashes": infohash.lower(), "category": category}
+        )
+
     async def health(self) -> HealthResult:
         try:
             await self.login()
@@ -224,6 +296,8 @@ class QbittorrentClient:
             detail = "ok"
             if self._category:
                 detail = await self._check_category(data)
+            if self._inbox_category:
+                detail = await self._check_inbox(data, detail)
         except (httpx.HTTPError, QbittorrentError) as exc:
             return HealthResult(self.name, ok=False, detail=str(exc))
         return HealthResult(self.name, ok=True, detail=detail, data=data)
@@ -248,3 +322,22 @@ class QbittorrentClient:
             f"ok, but category {name!r} has {where}, not {expected}: a torrent switched to "
             "automatic management would be moved there"
         )
+
+    async def _check_inbox(self, data: dict[str, Any], detail: str) -> str:
+        """The inbox's save path must be ``category``'s: a torrent leaves the inbox for
+        ``category``, and an automatically managed one would otherwise move. Still healthy
+        when it differs (Hermes then refuses each such move and leaves the torrent where
+        it is), but said."""
+        inbox, category = str(self._inbox_category), str(self._category)
+        paths = await self.category_save_paths()
+        data["inbox_category"] = inbox
+        if inbox not in paths:
+            return f"{detail}; inbox category {inbox!r} does not exist in qBittorrent"
+        data["inbox_save_path"] = paths[inbox]
+        if paths[inbox] != paths.get(category):
+            return (
+                f"{detail}; inbox category {inbox!r} saves to {paths[inbox]}, not "
+                f"{category!r}'s {paths.get(category, '(no such category)')}: automatically "
+                "managed torrents stay in the inbox rather than move"
+            )
+        return detail

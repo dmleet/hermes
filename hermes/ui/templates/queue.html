@@ -14,6 +14,7 @@
     <a class="chip {{ 'on' if not origin_filter else '' }}" href="{{ link(origin='') }}">any origin</a>
     <a class="chip {{ 'on' if origin_filter == 'manual' else '' }}" href="{{ link(origin='manual') }}">requested</a>
     <a class="chip {{ 'on' if origin_filter == 'auto' else '' }}" href="{{ link(origin='auto') }}">discovered</a>
+    <a class="chip {{ 'on' if origin_filter == 'browser' else '' }}" href="{{ link(origin='browser') }}">browser</a>
   </span>
 </p>
 {% if state_line %}<p class="muted">{{ state_line }}</p>{% endif %}

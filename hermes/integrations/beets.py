@@ -46,10 +46,18 @@ class LibraryAlbum(BaseModel):
     quality: QualitySummary
 
 
+class FileTags(BaseModel):
+    """The agent's ``POST /inspect`` answer: the tags the files carry, counted."""
+
+    files: int = 0  # audio files beets would import
+    release_group_ids: dict[str, int] = {}  # mb_releasegroupid -> files carrying it
+    albums: list[dict[str, Any]] = []  # [{"artist", "album", "files"}], most files first
+
+
 # The agent API this Hermes speaks (AGENT_API in beetsplug/hermes.py). Both images are built
 # from one commit and share a version, but a cluster can still pair an old agent with a new
 # Hermes: the health check turns red and imports wait until the pair matches.
-REQUIRED_AGENT_API = 2
+REQUIRED_AGENT_API = 3
 
 
 class BeetsClient:
@@ -103,6 +111,9 @@ class BeetsClient:
                 "config_ok": config_ok,
                 "config_problems": problems,
                 "worker_busy": body.get("worker_busy"),
+                # beets' own `ignore` patterns: the inbox counts only the audio files beets
+                # would import (3+; absent from an older agent).
+                "ignore": body.get("ignore"),
             },
         )
 
@@ -168,6 +179,14 @@ class BeetsClient:
         resp = await self._http.post("/history", json={"path": path})
         resp.raise_for_status()
         return int(resp.json().get("recorded") or 0)
+
+    async def inspect(self, path: str) -> FileTags:
+        """What the files under ``path`` say about themselves, read by the agent with
+        beets' own walk (its ``ignore`` patterns apply). Used to identify an album Hermes
+        did not search for (a browser add) before importing it."""
+        resp = await self._http.post("/inspect", json={"path": path})
+        resp.raise_for_status()
+        return FileTags.model_validate(resp.json())
 
     async def job(self, job_id: str) -> dict[str, Any]:
         resp = await self._http.get(f"/jobs/{job_id}")

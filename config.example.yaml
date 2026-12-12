@@ -59,11 +59,14 @@ torrents:
   # without a password Hermes does not log in, for a qBittorrent that bypasses
   # authentication for Hermes's subnet. A qBittorrent instance may also set `category`,
   # e.g. music, which every Hermes torrent is added with (the label stays a tag beside it;
-  # the paths are still Hermes's own, and Hermes never edits a category). Empty here
-  # (defaults); see deploy/hermes.yaml.
+  # the paths are still Hermes's own, and Hermes never edits a category). Beside it,
+  # `inbox_category`, e.g. hermes-in: a category with the same save path that a human adds
+  # torrents to (from a browser extension, say); Hermes takes each one over as an
+  # acquisition, identifies the album at import, and moves the torrent to `category` when
+  # the acquisition ends. Empty here (defaults); see deploy/hermes.yaml.
   # (Before 0.12.0 this section was called `deluge`; that name is still read.)
   instances: {}
-  #  all: {type: qbittorrent, url: http://qbittorrent:8080, category: music}
+  #  all: {type: qbittorrent, url: http://qbittorrent:8080, category: music, inbox_category: hermes-in}
   #  a: {url: http://deluge-a-service.deluge.svc.cluster.local:8112, indexers: ["Tracker A"]}
   default_instance: null
   pending_root: /downloads/pending/hermes     # where it downloads (plus /<acq-id> unless flat)

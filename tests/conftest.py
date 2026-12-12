@@ -57,8 +57,9 @@ def session(settings: Settings) -> Iterator[Session]:
 def _observer_memory() -> Iterator[None]:
     """The observer remembers per process when a torrent went missing or into Error; attempt
     ids restart with every test database, so that memory must not carry over."""
-    from hermes.services import observer
+    from hermes.services import inbox, observer
 
     yield
     observer._missing_since.clear()
     observer._error_since.clear()
+    inbox._reported.clear()

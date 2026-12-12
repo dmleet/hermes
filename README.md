@@ -56,6 +56,12 @@ signal (ListenBrainz track or manual request)
                   verified by asking the library, never by the exit code
 ```
 
+A torrent can also start at the download: one a human adds to qBittorrent's inbox category
+(`torrents.instances.<name>.inbox_category`, e.g. from a browser extension that posts to the
+Web UI) is taken over, watched like any download, identified at import from the files' own
+tags (then the album tags, then the torrent's name; failing those, beets decides), and moved
+to the instance's `category` when its acquisition ends.
+
 States and the transitions between them live in one module, `hermes/domain/state.py`, and
 every transition writes an event. The web UI is a queue and a per-acquisition page built
 from those events, with the mode badges (dry run or live, timid or auto-approve) on every

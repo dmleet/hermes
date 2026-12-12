@@ -45,7 +45,9 @@ _hermes_backports.apply()
 # its response shape changes in a way an older Hermes would misread; Hermes refuses to
 # import against an agent whose agent_api differs from the one it was built for.
 # 2: POST /import takes release_group_id; a job may finish refused, without running beets.
-AGENT_API = 2
+# 3: POST /inspect (the files' own tags, for an album Hermes did not search for); /healthz
+#    reports beets' `ignore` patterns; every import runs with the safety overlay.
+AGENT_API = 3
 
 
 def _plugin_version() -> str:
@@ -209,16 +211,29 @@ def config_problems() -> list[str]:
 # keep a token weight rather than none: beets also uses these weights to assign files to
 # tracks, and at zero a two-disc edition with the same titles on both discs (stereo and
 # mono, say) had every file put on the other disc. At 0.01 they break that tie and cost
-# a correct import well under a point. Only a pinned import uses this file (`_command`):
-# without a release id beets searches, and these fields are what order its candidates.
-# Manual imports do not use it either and keep the preferences and weights. The `import`
-# block restates the settings that keep seeded files untouched and an unsure match out
-# of the library: `config_problems` reads the config the agent loaded at start, and an
-# edit made while it runs would otherwise reach `beet import` unchecked.
+# a correct import well under a point. Only a pinned import uses the match block
+# (`_command`): without a release id beets searches, and these fields are what order its
+# candidates. Manual imports do not use it either and keep the preferences and weights.
+# The `import` block (SAFETY_OVERLAY, alone for an unpinned import) restates the settings
+# that keep seeded files untouched and an unsure match out of the library:
+# `config_problems` reads the config the agent loaded at start, and an edit made while it
+# runs would otherwise reach `beet import` unchecked.
+SAFETY_OVERLAY = """\
+# Written by hermes-agent at start; do not edit. Every Hermes import runs with `beet -c`
+# this file or the full overlay: seeded files stay untouched, an unsure match is skipped.
+import:
+  copy: yes
+  move: no
+  link: no
+  hardlink: no
+  delete: no
+  quiet_fallback: skip
+"""
+
 IMPORT_OVERLAY = """\
-# Written by hermes-agent at start; do not edit. Hermes imports run with `beet -c` this
-# file: the release id is already chosen, so candidate preferences only cost confidence,
-# and edition, disc and id tags describe the uploader's tagging, not the audio.
+# Written by hermes-agent at start; do not edit. Pinned Hermes imports run with `beet -c`
+# this file: the release id is already chosen, so candidate preferences only cost
+# confidence, and edition, disc and id tags describe the uploader's tagging, not the audio.
 import:
   copy: yes
   move: no
@@ -267,6 +282,8 @@ class JobStore:
         self.jobs_dir.mkdir(parents=True, exist_ok=True)
         self.overlay = self.jobs_dir / "import-overlay.yaml"
         self.overlay.write_text(IMPORT_OVERLAY, encoding="utf-8")
+        self.safety_overlay = self.jobs_dir / "import-safety.yaml"
+        self.safety_overlay.write_text(SAFETY_OVERLAY, encoding="utf-8")
         self._load()
         threading.Thread(target=self._worker, name="hermes-import-worker", daemon=True).start()
 
@@ -390,10 +407,10 @@ class JobStore:
     def _command(self, job: dict[str, Any]) -> list[str]:
         # -I (noincremental): the user's config has `incremental: yes`, which would make a
         # retried import of the same path a silent no-op.
-        # The overlay only with a release id: it drops the fields that order candidates.
+        # The full overlay only with a release id: it drops the fields that order
+        # candidates. Without one (a browser add nothing identified), the safety block alone.
         cmd = [*self.beet_command]
-        if job["search_id"]:
-            cmd += ["-c", str(self.overlay)]
+        cmd += ["-c", str(self.overlay if job["search_id"] else self.safety_overlay)]
         cmd += ["import", "-q", "-I", "--set", f"hermes_acquisition={job['acquisition_id']}"]
         if job["search_id"]:
             cmd += ["--search-id", job["search_id"]]
@@ -471,6 +488,7 @@ class AgentHandler(BaseHTTPRequestHandler):
                     "config_ok": not problems,
                     "config_problems": problems,
                     "worker_busy": store.busy,
+                    "ignore": ignore_patterns(),
                 },
             )
         elif path == "/jobs":
@@ -513,6 +531,8 @@ class AgentHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         if self.path == "/history":
             return self._mark_history()
+        if self.path == "/inspect":
+            return self._inspect()
         if self.path != "/import":
             return self._json(404, {"error": "not found"})
         try:
@@ -548,6 +568,22 @@ class AgentHandler(BaseHTTPRequestHandler):
             return self._json(404, {"error": f"path is not a directory: {path}"})
         recorded = record_in_history(path)
         return self._json(200, {"recorded": len(recorded), "paths": recorded})
+
+    def _inspect(self) -> None:
+        """What the files under a path say about themselves (Hermes identifies a browser
+        add from them before importing it). Read-only: tags are read, nothing written."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)) or b"{}"))
+            path = str(body["path"])
+        except (ValueError, KeyError, TypeError) as exc:
+            return self._json(400, {"error": f"bad request: {exc}"})
+        if not Path(path).exists():
+            return self._json(404, {"error": f"path does not exist: {path}"})
+        try:
+            found = inspect_files(path)
+        except Exception as exc:  # noqa: BLE001 - a broken file tree must not kill the handler
+            return self._json(500, {"error": f"{type(exc).__name__}: {exc}"})
+        return self._json(200, found)
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         # http.server passes printf-style args; the beets logger formats with str.format.
@@ -587,6 +623,49 @@ def release_group_refusal(path: str, release_group_id: str | None) -> str | None
             f"not the target's {release_group_id}"
         )
     return None
+
+
+def ignore_patterns() -> list[str] | None:
+    """beets' `ignore` patterns (files and directories skipped while walking an import)."""
+    try:
+        return [str(p) for p in config["ignore"].as_str_seq()]
+    except confuse.ConfigError:
+        return None
+
+
+def inspect_files(path: str) -> dict[str, Any]:
+    """The tags of the audio files beets would import from ``path`` (its own walk, so its
+    `ignore` patterns apply), counted: how many files, which MusicBrainz release groups
+    they name, and which album artist and album they claim, most files first."""
+    from collections import Counter
+
+    from beets.importer.tasks import albums_in_dir
+    from beets.library import Item
+    from beets.util import bytestring_path
+
+    files = 0
+    groups: Counter[str] = Counter()
+    albums: Counter[tuple[str, str]] = Counter()
+    for _, paths in albums_in_dir(bytestring_path(path)):
+        for file in paths:
+            try:
+                item = Item.from_path(file)
+            except Exception:  # noqa: BLE001 - not audio, or unreadable: beets would skip it
+                continue
+            files += 1
+            if item.mb_releasegroupid:
+                groups[item.mb_releasegroupid] += 1
+            artist = item.albumartist or item.artist
+            if artist and item.album:
+                albums[(artist, item.album)] += 1
+    return {
+        "files": files,
+        "release_group_ids": dict(groups),
+        "albums": [
+            {"artist": artist, "album": album, "files": n}
+            for (artist, album), n in albums.most_common()
+        ],
+    }
 
 
 def record_in_history(path: str) -> list[list[str]]:

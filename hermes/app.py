@@ -80,6 +80,7 @@ class Clients:
                     category=inst.category,
                     # One path every torrent completes into only in the flat layout.
                     category_path=torrents.completed_root if torrents.layout == "flat" else None,
+                    inbox_category=inst.inbox_category,
                 )
             elif password is None:
                 problems[check] = "TORRENT_CLIENT_PASSWORD is not set (Deluge always needs one)"

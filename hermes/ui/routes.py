@@ -296,6 +296,9 @@ def _discovery_line(session: Any) -> str | None:
 # --- the queue's filter and order, shared by the queue page and the detail page's walk ---
 
 
+ORIGINS = ("manual", "auto", "browser")
+
+
 def _filters(request: Request) -> tuple[str, str]:
     """The queue filter from the query string: a group name, an exact state, or an origin.
     Anything else is dropped rather than carried into a walk that matches nothing. Exact
@@ -306,12 +309,12 @@ def _filters(request: Request) -> tuple[str, str]:
     if state not in GROUPS and state not in {s.value for s in S}:
         state = ""
     origin = q.get("origin") or ""
-    return state, origin if origin in ("manual", "auto") else ""
+    return state, origin if origin in ORIGINS else ""
 
 
 def _active_filter(state_filter: str, origin_filter: str) -> Any:
     conds: list[Any] = [Acquisition.state.not_in(_TERMINAL)]
-    if origin_filter in ("manual", "auto"):
+    if origin_filter in ORIGINS:
         conds.append(Acquisition.origin == origin_filter)
     if state_filter in GROUPS:
         conds.append(Acquisition.state.in_([s.value for s in GROUPS[state_filter]]))
@@ -324,7 +327,7 @@ def _in_filter(acq: Acquisition, state_filter: str, origin_filter: str) -> bool:
     """The Python side of `_active_filter`, for the row just acted on."""
     if acq.state in TERMINAL:
         return False
-    if origin_filter in ("manual", "auto") and acq.origin != origin_filter:
+    if origin_filter in ORIGINS and acq.origin != origin_filter:
         return False
     if state_filter in GROUPS:
         return acq.state in GROUPS[state_filter]
@@ -600,7 +603,7 @@ def history(request: Request, session: DbSession) -> HTMLResponse:
         page = 1
 
     conds: list[Any] = [Acquisition.state.in_(_TERMINAL)]
-    if origin_filter in ("manual", "auto"):
+    if origin_filter in ORIGINS:
         conds.append(Acquisition.origin == origin_filter)
     if search:
         like = f"%{search}%"

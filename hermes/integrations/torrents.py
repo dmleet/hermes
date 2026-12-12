@@ -44,6 +44,48 @@ class TorrentStatus:
     num_seeds: int
 
 
+@dataclass(frozen=True)
+class TorrentFile:
+    path: str  # relative to the save path, the torrent's root folder first when it has one
+    size: int
+    wanted: bool  # False when a human deselected it in the client
+
+
+@dataclass(frozen=True)
+class InboxTorrent:
+    """A torrent a human put in the inbox category, as the take-over needs it. Built from
+    the client's row by name; nothing else of the row is kept (it carries the tracker URL
+    and a magnet link, both with the account's passkey)."""
+
+    infohash: str
+    name: str
+    save_path: str  # where it ends up (its final directory)
+    download_path: str  # where it downloads first, or "" when it downloads in place
+    root_path: str  # its root folder, or "" when its files sit loose (no root folder)
+    auto_tmm: bool  # automatically managed: a category change moves its files
+    has_metadata: bool  # False for a magnet that has not fetched its file list yet
+    complete: bool
+    total_done: int
+    total_wanted: int
+
+
+class InboxClient(Protocol):
+    """What the inbox needs beyond ``TorrentClient``: qBittorrent only, chosen by
+    ``inbox_category`` (the config rejects it on any other client)."""
+
+    async def inbox(self, category: str) -> list[InboxTorrent]: ...
+
+    async def files(self, infohash: str) -> list[TorrentFile]: ...
+
+    async def category_save_paths(self) -> dict[str, str]:
+        """Each category's save path, resolved the way the client resolves it for an
+        automatically managed torrent: empty means ``<default save path>/<name>``, and a
+        relative path is under the default save path."""
+        ...
+
+    async def set_category(self, infohash: str, category: str) -> None: ...
+
+
 class TorrentClient(Protocol):
     name: str  # the health check's name, e.g. "deluge:a"
     kind: str  # what events call it, e.g. "Deluge"

@@ -110,23 +110,32 @@ async def identify(ctx: Context, torrent_name: str, beets_path: str) -> Identifi
             )
         except NotFound:
             pass  # merged or deleted since the files were tagged: fall through to names
-    if tags.albums and (len(tags.albums) == 1 or tags.albums[0]["files"] * 2 > tags.files):
-        claimed = tags.albums[0]
-        rg: ReleaseGroup | None = await _by_name(ctx, str(claimed["artist"]), str(claimed["album"]))
-        if rg is not None:
-            claim_text = f"{claimed['artist']} - {claimed['album']}"
-            return Identified(rg, f"the files' album tags ({claim_text})")
-    parsed = parse_title(torrent_name)
-    if parsed.artist and parsed.album:
-        rg = await _by_name(ctx, parsed.artist, parsed.album)
-        if rg is not None:
-            return Identified(rg, f"the torrent's name ({parsed.artist} - {parsed.album})")
     reasons = []
     if len(groups) > 1:
         reasons.append(f"the files name {len(groups)} release groups")
     elif not groups:
         reasons.append("no release-group tags")
-    reasons.append("no confident match by the files' album tags or the torrent's name")
+    if tags.albums and (len(tags.albums) == 1 or tags.albums[0]["files"] * 2 > tags.files):
+        claimed = tags.albums[0]
+        rg: ReleaseGroup | None = await _by_name(ctx, str(claimed["artist"]), str(claimed["album"]))
+        claim_text = f"{claimed['artist']} - {claimed['album']}"
+        if rg is not None:
+            return Identified(rg, f"the files' album tags ({claim_text})")
+        reasons.append(f"no confident match for the files' album tags ({claim_text})")
+    elif tags.albums:
+        reasons.append(f"the files' album tags disagree ({len(tags.albums)} albums)")
+    else:
+        reasons.append("no album tags")
+    parsed = parse_title(torrent_name)
+    if parsed.artist and parsed.album:
+        rg = await _by_name(ctx, parsed.artist, parsed.album)
+        if rg is not None:
+            return Identified(rg, f"the torrent's name ({parsed.artist} - {parsed.album})")
+        reasons.append(
+            f"no confident match for the torrent's name ({parsed.artist} - {parsed.album})"
+        )
+    else:
+        reasons.append("the torrent's name is not 'Artist - Album'")
     return Identified(None, "; ".join(reasons))
 
 

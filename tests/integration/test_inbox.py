@@ -310,6 +310,12 @@ async def test_an_unidentified_album_is_imported_unpinned_and_named_after(
     acq = _browser_acq(env.session)
     assert acq.state == S.IMPORTING and acq.album_target is None
     assert requested_label(acq) == NAME  # the torrent's name alone, no "? - "
+    # The note says what each step had to go on, so a miss can be told apart from no tags.
+    assert any(
+        "no album tags; no confident match for the torrent's name (Nine Inch Nails - The Slip)"
+        in e.message
+        for e in acq.events
+    ), [e.message for e in acq.events]
     (job,) = env.agent.submitted
     assert job["search_id"] is None and job["release_group_id"] is None
     env.agent.finish("job1", imported_album=_album(OTHER_RG))

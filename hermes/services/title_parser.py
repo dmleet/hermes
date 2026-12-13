@@ -82,7 +82,9 @@ EDITION_WORDS = (
     "stereo",
 )
 
-_BRACKET_TAIL = re.compile(r"\s*\[((?:[^\[\]]|\([^()]*\))*)\]\s*$")
+# A trailing [group], or a {group}: some uploaders put the edition or source in braces,
+# e.g. "Herbie Hancock - Head Hunters (1973) [FLAC] {2016 AP}".
+_BRACKET_TAIL = re.compile(r"\s*(?:\[((?:[^\[\]]|\([^()]*\))*)\]|\{([^{}]*)\})\s*$")
 _YEAR = re.compile(r"^\d{4}$")
 _HEAD = re.compile(r"^(?P<artist>.+?)\s+-\s+(?P<album>.+?)(?:\s*\((?P<year>\d{4})\))?\s*$")
 _LOG = re.compile(r"^log(?:\s*\(\s*(?P<score>-?\d+)\s*%\s*\))?$", re.IGNORECASE)
@@ -129,7 +131,7 @@ def _peel_brackets(title: str) -> tuple[str, list[str]]:
         m = _BRACKET_TAIL.search(rest)
         if not m:
             break
-        groups.insert(0, m.group(1).strip())
+        groups.insert(0, (m.group(1) if m.group(1) is not None else m.group(2)).strip())
         rest = rest[: m.start()].rstrip()
     return rest, groups
 

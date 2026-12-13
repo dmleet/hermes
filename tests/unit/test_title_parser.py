@@ -110,6 +110,17 @@ CURATED = {
     "Nine Inch Nails - The Slip [2008] [Opus 128 (VBR)]": dict(
         format="Opus", encoding_detail="128 (VBR)"
     ),
+    # The edition in braces, as a browser add's torrent was named: peeled like a bracket.
+    "Herbie Hancock - Head Hunters (1973) [FLAC] {2016 AP}": dict(
+        artist="Herbie Hancock",
+        album="Head Hunters",
+        year=1973,
+        format="FLAC",
+        remaster_title="2016 AP",
+    ),
+    "Artist - Album {Remaster 2016} [FLAC Lossless / CD]": dict(
+        album="Album", remaster_title="Remaster", remaster_year=2016, media="CD"
+    ),
 }
 
 

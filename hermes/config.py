@@ -147,8 +147,9 @@ class TorrentClientInstance(_Strict):
     type: TorrentClientType = "deluge"
     url: str  # the Web UI, e.g. http://deluge:8112 or http://qbittorrent:8080
     # qBittorrent's Web UI user (Deluge has only a password). The password comes from
-    # TORRENT_CLIENT_PASSWORD; without one, Hermes does not log in, for a qBittorrent
-    # that bypasses authentication for Hermes's subnet.
+    # TORRENT_CLIENT_PASSWORD. QBITTORRENT_API_KEY (qBittorrent 5.2 and later), when set,
+    # is used instead and the user and password are not. With neither, Hermes does not log
+    # in, for a qBittorrent that bypasses authentication for Hermes's subnet.
     username: str = "admin"
     indexers: list[str] = Field(default_factory=list)  # Prowlarr indexer names routed here
     # qBittorrent only: the category every Hermes torrent is added with, e.g. "music" for a
@@ -330,6 +331,9 @@ class Settings(BaseSettings):
         default=None,
         validation_alias=AliasChoices("torrent_client_password", "deluge_password"),
     )
+    # qBittorrent's Web API key (5.2 and later; Preferences > WebUI > API Key), sent as a
+    # bearer token to every qBittorrent instance in place of the user and password.
+    qbittorrent_api_key: SecretStr | None = None
     navidrome_url: str | None = None
     navidrome_user: str | None = None
     navidrome_password: SecretStr | None = None

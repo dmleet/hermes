@@ -85,7 +85,11 @@ stringData:
   LISTENBRAINZ_TOKEN: ""
   PROWLARR_URL: ""                # TODO: e.g. http://prowlarr.prowlarr.svc.cluster.local:9696
   PROWLARR_API_KEY: ""
-  TORRENT_CLIENT_PASSWORD: ""     # qBittorrent's Web UI password (DELUGE_PASSWORD is still read)
+  # qBittorrent's Web API key (5.2+, Preferences > WebUI > API Key): used in place of the
+  # Web UI user and password. qBittorrent holds one key, so this is the same value as the
+  # one other tools already use, and regenerating it breaks them all.
+  QBITTORRENT_API_KEY: ""
+  TORRENT_CLIENT_PASSWORD: ""     # only without an API key, or for Deluge (DELUGE_PASSWORD is still read)
   NAVIDROME_URL: ""
   NAVIDROME_USER: ""
   NAVIDROME_PASSWORD: ""

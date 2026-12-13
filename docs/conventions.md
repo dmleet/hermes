@@ -50,6 +50,16 @@ add a regression test in `tests/integration/test_review_fixes.py`.
   `<default save path>/<category>`. The row also carries `tracker` and `magnet_uri`, both
   with the passkey: `InboxTorrent` copies named fields only, and nothing else of a row is
   kept.
+- The API key (`QBITTORRENT_API_KEY`), probed on 5.3.1 on 2026-12-13: `POST
+  app/rotateAPIKey` makes one (`qbt_` plus 28 characters; also `web_ui_api_key` in
+  `app/preferences`). `Authorization: Bearer <key>` works on every route Hermes uses, reads
+  and writes, and the scheme is not case-sensitive. A wrong, malformed or rotated key is
+  403 "Forbidden", the same answer as no credentials, and 403 on `auth/login` and
+  `auth/logout` too. Repeated wrong keys do not ban the address (the right key and a
+  password login still worked after eight). The key can rotate itself, so any tool holding
+  it can lock the others out; Hermes never calls that route. Separately, qBittorrent
+  refuses a login (401) when the `Host` port is not its Web UI port: a probe container
+  mapped to another host port needs `WEBUI_PORT` set to that port.
 - Check-then-insert across processes takes SQLite's write lock before the check
   (`db.engine.begin_write`, `BEGIN IMMEDIATE`): pysqlite otherwise begins only at the
   first write, after the read. The inbox take-over is the user.

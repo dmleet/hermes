@@ -103,6 +103,8 @@ services:
       HERMES_DATA_DIR: /data
       # The dev qBittorrent's password; with the deluge profile, set it to "deluge" in .env.
       TORRENT_CLIENT_PASSWORD: ${TORRENT_CLIENT_PASSWORD:-qbittorrent}
+      # Optional: an API key generated in the dev qBittorrent's Web UI, used instead.
+      QBITTORRENT_API_KEY: ${QBITTORRENT_API_KEY:-}
       # In-network addresses override whatever .env says (which targets the host CLI).
       PROWLARR_URL: http://prowlarr:9696
       PROWLARR_API_KEY: ${PROWLARR_API_KEY:?run scripts/dev-init.sh}

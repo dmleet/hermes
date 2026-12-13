@@ -8,6 +8,7 @@ import httpx
 import pytest
 import respx
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
 from hermes.app import Clients, create_app
 from hermes.config import Policy, Settings
@@ -177,6 +178,19 @@ def test_qbittorrent_instance_health(respx_mock: respx.Router, settings: Setting
         check = c.get("/healthz").json()["checks"]["qbittorrent:all"]
     # The fake insists on a session, as qBittorrent does without a bypass: red, and named.
     assert check["ok"] is False and "403" in check["detail"]
+
+    # QBITTORRENT_API_KEY reaches the client and is used in place of the password.
+    with_key = settings.model_copy(update={"qbittorrent_api_key": SecretStr(str(fake.api_key))})
+    app = create_app(
+        settings=with_key,
+        policy=policy,
+        clients=Clients.from_config(with_key, policy),
+        scheduler=False,
+    )
+    logins = fake.logins
+    with TestClient(app) as c:
+        check = c.get("/healthz").json()["checks"]["qbittorrent:all"]
+    assert check["ok"] is True and check["auth"] == "api key" and fake.logins == logins
 
 
 def test_qbittorrent_category_is_checked_against_the_flat_root(

@@ -1,5 +1,6 @@
 """qBittorrent Web API client (``/api/v2``), one implementation of
-``integrations.torrents.TorrentClient``. The session cookie is kept on the httpx client.
+``integrations.torrents.TorrentClient``. The session cookie is kept on the httpx client, or
+an API key (5.2 and later) goes on every request instead.
 
 Read against qBittorrent 5.3 (Web API 2.16) and written to accept the older replies too:
 login answers 204 (older: 200 "Ok."; a refusal is 401, older 200 "Fails."), an add answers
@@ -100,27 +101,44 @@ class QbittorrentClient:
         category: str | None = None,
         category_path: str | None = None,
         inbox_category: str | None = None,
+        api_key: str | None = None,
         timeout: float = 30.0,
     ) -> None:
         """``category`` goes on every add; ``category_path`` is the save path the health
         check expects that category to have (the completed root in the flat layout), or
         None when there is nothing to compare. ``inbox_category`` is only for the health
-        check, which compares its save path with ``category``'s."""
+        check, which compares its save path with ``category``'s.
+
+        ``api_key`` (qBittorrent 5.2 and later) replaces the user and password: it goes on
+        every request as a bearer token, so there is no session to keep or renew, and the
+        auth endpoints, which refuse a key, are never called."""
         self.name = name
         self._category = category
         self._category_path = category_path
         self._inbox_category = inbox_category
-        self._http = httpx.AsyncClient(base_url=base_url.rstrip("/"), timeout=timeout)
+        headers = {"Authorization": f"Bearer {api_key}"} if api_key else None
+        self._http = httpx.AsyncClient(
+            base_url=base_url.rstrip("/"), timeout=timeout, headers=headers
+        )
+        self._api_key = api_key
         self._username = username
-        self._password = password
+        self._password = None if api_key else password
         self._authenticated = False
+
+    @property
+    def _auth(self) -> str:
+        if self._api_key:
+            return "api key"
+        return "password" if self._password is not None else "none"
 
     async def aclose(self) -> None:
         await self._http.aclose()
 
     async def login(self) -> None:
         if self._password is None:
-            return  # the Web UI bypasses authentication for this client's subnet
+            # An API key is on every request already, or the Web UI bypasses
+            # authentication for this client's subnet.
+            return
         resp = await self._http.post(
             "/api/v2/auth/login", data={"username": self._username, "password": self._password}
         )
@@ -140,6 +158,13 @@ class QbittorrentClient:
             self._authenticated = False
             await self.login()
             resp = await self._http.request(method, f"/api/v2/{path}", **kw)
+        if self._api_key and resp.status_code in (401, 403):
+            # A qBittorrent before 5.2 ignores the header and answers 403 as to anyone
+            # without a session.
+            raise QbittorrentError(
+                f"{path}: the API key was refused (HTTP {resp.status_code}): regenerated in "
+                "qBittorrent, or a qBittorrent older than 5.2?"
+            )
         return resp
 
     async def _ok(self, method: str, path: str, **kw: Any) -> httpx.Response:
@@ -292,7 +317,7 @@ class QbittorrentClient:
             await self.login()
             version = (await self._ok("GET", "app/version")).text.strip()
             api = (await self._ok("GET", "app/webapiVersion")).text.strip()
-            data: dict[str, Any] = {"version": version, "api": api}
+            data: dict[str, Any] = {"version": version, "api": api, "auth": self._auth}
             detail = "ok"
             if self._category:
                 detail = await self._check_category(data)

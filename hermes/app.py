@@ -68,6 +68,7 @@ class Clients:
         problems: dict[str, str] = {}
         secret = settings.torrent_client_password
         password = secret.get_secret_value() if secret else None
+        api_key = settings.qbittorrent_api_key
         for name, inst in policy.torrents.instances.items():
             check = f"{inst.type}:{name}"
             if inst.type == "qbittorrent":
@@ -81,6 +82,7 @@ class Clients:
                     # One path every torrent completes into only in the flat layout.
                     category_path=torrents.completed_root if torrents.layout == "flat" else None,
                     inbox_category=inst.inbox_category,
+                    api_key=api_key.get_secret_value() if api_key else None,
                 )
             elif password is None:
                 problems[check] = "TORRENT_CLIENT_PASSWORD is not set (Deluge always needs one)"

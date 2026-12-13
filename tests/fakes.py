@@ -243,6 +243,9 @@ class FakeQbittorrent(FakeTorrentClient):
         super().__init__(router, url)
         self.sid = "sid-1"
         self.logins = 0
+        # The Web UI's API key (Preferences > WebUI), when one has been generated.
+        self.api_key: str | None = "qbt_" + "k" * 28
+        self.key_requests = 0
         # qBittorrent adds asynchronously: until the session has it (here: until the next
         # status read), addTags answers 200 and changes nothing, as the real one does.
         self.arriving: set[str] = set()
@@ -355,7 +358,14 @@ class FakeQbittorrent(FakeTorrentClient):
                     204, headers={"set-cookie": f"{self.COOKIE}={self.sid}; path=/"}
                 )
             return httpx.Response(401, text="Unauthorized")
-        if f"{self.COOKIE}={self.sid}" not in request.headers.get("cookie", ""):
+        bearer = request.headers.get("authorization", "")
+        if bearer:
+            # 5.2+: a key instead of a session. Probed on 5.3.1: a wrong, rotated or
+            # malformed key is 403 "Forbidden", as no credentials at all are.
+            if self.api_key is None or bearer != f"Bearer {self.api_key}":
+                return httpx.Response(403, text="Forbidden")
+            self.key_requests += 1
+        elif f"{self.COOKIE}={self.sid}" not in request.headers.get("cookie", ""):
             return httpx.Response(403, text="Forbidden")
         if path == "app/version":
             return httpx.Response(200, text="v5.3.1")

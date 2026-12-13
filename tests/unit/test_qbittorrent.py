@@ -175,8 +175,50 @@ async def test_no_password_means_no_login(respx_mock: respx.Router) -> None:
     respx_mock.get(f"{URL}/api/v2/app/webapiVersion").respond(200, text="2.16.2")
     client = QbittorrentClient(URL, "admin", None)
     health = await client.health()
-    assert health.ok and health.data == {"version": "v5.3.1", "api": "2.16.2"}
+    assert health.ok and health.data == {"version": "v5.3.1", "api": "2.16.2", "auth": "none"}
     assert login.call_count == 0
+    await client.aclose()
+
+
+async def test_an_api_key_replaces_the_login(respx_mock: respx.Router) -> None:
+    """5.2+: the key goes on every request as a bearer token. No login, even with a
+    password also configured (the auth endpoints refuse a key), and no session to renew."""
+    fake = FakeQbittorrent(respx_mock, URL)
+    client = QbittorrentClient(URL, "admin", "pw", api_key=fake.api_key)
+    infohash = await client.add_torrent(
+        TORRENT.read_bytes(),
+        filename="a.torrent",
+        download_path="/downloads/pending",
+        completed_path="/downloads/complete",
+        label="hermes",
+    )
+    assert infohash == INFOHASH and INFOHASH in await client.statuses([INFOHASH])
+    fake.expire_session()  # a restart: nothing to do with a key
+    assert INFOHASH in await client.statuses([INFOHASH])
+    health = await client.health()
+    assert health.ok and health.data["auth"] == "api key"
+    assert fake.logins == 0 and fake.key_requests >= 4
+    await client.aclose()
+
+
+async def test_a_refused_api_key_is_named(respx_mock: respx.Router) -> None:
+    """A regenerated key is refused with 403 (probed on 5.3.1), the answer a qBittorrent
+    older than 5.2 also gives, since it ignores the header; named either way, and the
+    password beside the key is never tried. A 401 is read the same way."""
+    fake = FakeQbittorrent(respx_mock, URL)
+    client = QbittorrentClient(URL, "admin", "pw", api_key="qbt_" + "x" * 28)
+    with pytest.raises(QbittorrentError, match="API key was refused"):
+        await client.statuses([INFOHASH])
+    health = await client.health()
+    assert not health.ok and "HTTP 403" in health.detail and "older than 5.2" in health.detail
+    assert fake.logins == 0
+    await client.aclose()
+
+    other = "http://qbt-other.test"
+    respx_mock.get(f"{other}/api/v2/app/version").respond(401, text="Unauthorized")
+    client = QbittorrentClient(other, "admin", None, api_key=fake.api_key)
+    health = await client.health()
+    assert not health.ok and "HTTP 401" in health.detail and "API key" in health.detail
     await client.aclose()
 
 

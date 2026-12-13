@@ -55,9 +55,10 @@ torrents:
   # One or more torrent clients, routed by Prowlarr indexer name: one client for everything
   # (every indexer falls through to default_instance), or one per tracker. `type` is deluge
   # (the default) or qbittorrent. The Web UI password comes from TORRENT_CLIENT_PASSWORD
-  # (DELUGE_PASSWORD is still read); qBittorrent also takes a `username` (default admin), and
-  # without a password Hermes does not log in, for a qBittorrent that bypasses
-  # authentication for Hermes's subnet. A qBittorrent instance may also set `category`,
+  # (DELUGE_PASSWORD is still read); qBittorrent also takes a `username` (default admin).
+  # QBITTORRENT_API_KEY (qBittorrent 5.2 and later) replaces the user and password for every
+  # qBittorrent instance. With neither, Hermes does not log in, for a qBittorrent that
+  # bypasses authentication for Hermes's subnet. A qBittorrent instance may also set `category`,
   # e.g. music, which every Hermes torrent is added with (the label stays a tag beside it;
   # the paths are still Hermes's own, and Hermes never edits a category). Beside it,
   # `inbox_category`, e.g. hermes-in: a category with the same save path that a human adds

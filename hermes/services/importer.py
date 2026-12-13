@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from collections import defaultdict
 from collections.abc import Awaitable, Sequence
 from dataclasses import dataclass, field
@@ -42,7 +43,7 @@ from hermes.domain.state import transition
 from hermes.integrations.musicbrainz import NotFound, ReleaseGroup
 from hermes.integrations.navidrome import NavidromeError
 from hermes.services.context import Context
-from hermes.services.identify import claim, identify, settle_after_import
+from hermes.services.identify import chosen_release, claim, identify, settle_after_import
 from hermes.services.requests import upsert_target
 
 log = logging.getLogger("hermes.importer")
@@ -217,8 +218,23 @@ async def _identify_browser_add(
     found; or None when the import must wait or a human must decide (noted on the row)."""
     session.commit()  # no write lock across the agent and MusicBrainz calls
     name = attempt.torrent_name or ""
+    chosen = acq.signal.requested_mbid if acq.signal else None
     try:
-        found = await identify(ctx, name, beets_path)
+        if chosen:
+            found = await chosen_release(ctx, chosen)
+        else:
+            found = await identify(ctx, name, beets_path)
+    except NotFound:
+        message = (
+            f"the release chosen by hand ({chosen}) is no longer in MusicBrainz (merged or "
+            "deleted?); choose another"
+        )
+        if acq.state == S.READY_FOR_BEETS:
+            transition(session, acq, S.IMPORT_NEEDS_REVIEW, message, level="warning")
+        else:
+            _note_once(session, acq, message)
+        session.commit()
+        return None
     except httpx.HTTPError as exc:
         _note_once(
             session,
@@ -233,7 +249,7 @@ async def _identify_browser_add(
         _note_once(session, acq, f"album not identified ({found.how}); beets decides", level="info")
         session.commit()
         return None, found.how
-    target = upsert_target(session, rg, None)
+    target = upsert_target(session, rg, found.release_mbid)
     session.info[NEW_TARGET] = True
     outcome, other = claim(session, acq, target, found.how, utcnow())
     album = f"{rg.artist_name} - {rg.title}"
@@ -743,6 +759,71 @@ async def request_scan_if_idle(session: Session, ctx: Context) -> str | None:
     session.commit()
     ctx.navidrome_scan_owed = []
     return "scan_requested"
+
+
+_MBID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE)
+
+
+def can_choose_release(acq: Acquisition) -> bool:
+    """A browser add in review that never learned its album: a human may name the release."""
+    return (
+        acq.origin == Origin.BROWSER
+        and acq.state == S.IMPORT_NEEDS_REVIEW
+        and acq.album_target_id is None
+        and acq.signal is not None
+    )
+
+
+def release_mbid_from(text: str) -> str:
+    """The release MBID in a MusicBrainz release link or a bare id. Raises ``ValueError``
+    for anything else, a release-group link included: a group is not one tracklist."""
+    text = text.strip()
+    found = _MBID.search(text)
+    if "release-group" in text:
+        raise ValueError("that is a release group; paste a link to one release")
+    if found is None or ("musicbrainz.org" in text and "/release/" not in text):
+        raise ValueError("paste a MusicBrainz release link or release MBID")
+    return found.group(0).lower()
+
+
+async def choose_release(
+    session: Session, ctx: Context, acq: Acquisition, text: str
+) -> Acquisition:
+    """A human names the MusicBrainz release a browser add is (one MusicBrainz search could
+    not find, often because it was added minutes ago and is not indexed yet). Looked up by
+    id and checked against the download's track count before anything changes; then kept
+    on the signal (a later retry uses it too) and the import retried, pinned to it. Raises
+    ``ValueError`` with the reason when nothing changed."""
+    if not can_choose_release(acq):
+        raise ValueError("only a browser add in import review with no album takes a release")
+    mbid = release_mbid_from(text)
+    try:
+        release = await ctx.musicbrainz.release(mbid)
+        tracks = await ctx.musicbrainz.release_beets_track_count(mbid)
+    except NotFound as exc:
+        raise ValueError(f"MusicBrainz has no release {mbid}") from exc
+    except httpx.HTTPError as exc:
+        raise ValueError(
+            f"MusicBrainz did not answer ({type(exc).__name__}); try again in a moment"
+        ) from exc
+    credit = "".join(f"{c.name}{c.joinphrase}" for c in release.artist_credits)
+    album = f"{credit or release.release_group.artist_name} - {release.title}"
+    attempt = completed_attempt(acq)
+    files = (attempt.download_shape or {}).get("audio_files") if attempt else None
+    if files and tracks != files:
+        raise ValueError(f"{album} has {tracks} tracks; the download has {files} audio files")
+    assert acq.signal is not None
+    acq.signal.requested_mbid = mbid
+    session.add(
+        Event(
+            acquisition=acq,
+            level="info",
+            message=f"release chosen by hand: {album} ({mbid}, {tracks} tracks)",
+            data={"release_mbid": mbid},
+        )
+    )
+    session.commit()
+    return await retry_import(session, ctx, acq)
 
 
 async def retry_import(session: Session, ctx: Context, acq: Acquisition) -> Acquisition:

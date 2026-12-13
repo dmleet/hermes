@@ -540,3 +540,31 @@ def test_history_pages_past_the_first(client: TestClient) -> None:
     page2 = _html(client, "/history?page=2").text
     assert "page 2 of 2" in page2 and page2.count("<tr>") == 2
     assert 'href="/history?page=1">newer' in page2 or 'href="/history">newer' in page2
+
+
+def test_a_browser_add_in_review_offers_a_release_box(client: TestClient) -> None:
+    """A browser add whose album was never found shows the box; a paste that is not a
+    release lands back on the page saying nothing changed."""
+    from hermes.domain.models import Acquisition, Signal
+
+    with client.app.state.session_factory() as session:
+        signal = Signal(kind="browser", requested_title="Artist - Album (2026) [WEB FLAC]")
+        acq = Acquisition(state="IMPORT_NEEDS_REVIEW", origin="browser", signal=signal)
+        session.add(acq)
+        session.commit()
+        acq_id = acq.id
+    page = _html(client, f"/acquisitions/{acq_id}").text
+    assert f'action="/acquisitions/{acq_id}/choose-release"' in page
+    assert "Import as this release" in page
+    resp = client.post(
+        f"/acquisitions/{acq_id}/choose-release",
+        data={
+            "release": "https://musicbrainz.org/release-group/"
+            + "1" * 8
+            + "-1111-1111-1111-"
+            + "1" * 12
+        },
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303
+    assert "Nothing%20changed%3A%20that%20is%20a%20release%20group" in resp.headers["location"]

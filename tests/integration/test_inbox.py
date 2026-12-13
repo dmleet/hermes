@@ -411,3 +411,109 @@ async def test_an_incomplete_automatically_managed_torrent_waits_to_move(
     env.qbt.finish(HASH)
     counts = await observer.tick(env.session, env.ctx)
     assert env.qbt.torrents[HASH].category == "music"
+
+
+CHOSEN = "dd37ca1f-f08b-4827-a259-e885d7b09665"
+
+
+def _release_lookups(env: SimpleNamespace, tracks: int) -> list[str]:
+    """MusicBrainz release lookups by id: the chosen release in The Slip's group with
+    ``tracks`` tracks; any other id is unknown. Returns the ids looked up."""
+    seen: list[str] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        mbid = request.url.path.rsplit("/", 1)[-1]
+        seen.append(mbid)
+        if mbid != CHOSEN:
+            return httpx.Response(404, json={"error": "Not Found"})
+        if "recordings" in request.url.params.get("inc", ""):
+            media = [{"tracks": [{"recording": {}} for _ in range(tracks)]}]
+            return httpx.Response(200, json={"id": CHOSEN, "media": media})
+        credit = [{"name": "Nine Inch Nails", "joinphrase": "", "artist": {"id": "x"}}]
+        body = {"id": CHOSEN, "title": "The Slip", "release-group": _rg(), "artist-credit": credit}
+        return httpx.Response(200, json=body)
+
+    env.router.get(url__regex=rf"{MB}/release/[^/?]+").mock(side_effect=answer)
+    return seen
+
+
+async def _in_review_unidentified(env: SimpleNamespace) -> Acquisition:
+    """A browser add whose album search found nothing (a release not indexed yet) and that
+    beets skipped: in review with no album."""
+    env.router.get(f"{MB}/release-group/").respond(json={"count": 0, "release-groups": []})
+    await _downloaded(env)
+    await importer.tick(env.session, env.ctx)
+    env.agent.finish("job1")  # quiet mode skipped it: no album carries the acquisition
+    await importer.tick(env.session, env.ctx)
+    acq = _browser_acq(env.session)
+    assert acq.state == S.IMPORT_NEEDS_REVIEW and acq.album_target is None
+    assert importer.can_choose_release(acq)
+    return acq
+
+
+async def test_a_release_chosen_by_hand_imports_pinned_to_it(env: SimpleNamespace) -> None:
+    acq = await _in_review_unidentified(env)
+    files = acq.grab_attempts[0].download_shape["audio_files"]
+    seen = _release_lookups(env, tracks=files)
+    link = f"https://musicbrainz.org/release/{CHOSEN.upper()}?tab=x"
+    await importer.choose_release(env.session, env.ctx, acq, f"  {link} ")
+    acq = _browser_acq(env.session)
+    assert acq.state == S.IMPORTING, [e.message for e in acq.events]
+    assert acq.signal is not None and acq.signal.requested_mbid == CHOSEN
+    assert acq.album_target is not None and acq.album_target.release_group_mbid == SLIP_RG
+    job = env.agent.submitted[-1]
+    assert job["search_id"] == CHOSEN and job["release_group_id"] == SLIP_RG
+    assert any(
+        f"release chosen by hand: Nine Inch Nails - The Slip ({CHOSEN}" in e.message
+        for e in acq.events
+    )
+    assert CHOSEN in seen
+    assert not importer.can_choose_release(acq)
+
+
+@pytest.mark.parametrize(
+    ("text", "why"),
+    [
+        (f"https://musicbrainz.org/release-group/{CHOSEN}", "release group"),
+        ("https://musicbrainz.org/artist/54c7f498-ff7f-4e81-97d6-7621926d618e", "release link"),
+        ("not an id", "release link"),
+        ("11111111-2222-3333-4444-555555555555", "has no release"),
+        (CHOSEN, "has 3 tracks"),
+    ],
+)
+async def test_a_release_that_does_not_fit_changes_nothing(
+    env: SimpleNamespace, text: str, why: str
+) -> None:
+    acq = await _in_review_unidentified(env)
+    _release_lookups(env, tracks=3)
+    jobs = len(env.agent.submitted)
+    with pytest.raises(ValueError, match=why):
+        await importer.choose_release(env.session, env.ctx, acq, text)
+    acq = _browser_acq(env.session)
+    assert acq.state == S.IMPORT_NEEDS_REVIEW and acq.album_target is None
+    assert acq.signal is not None and acq.signal.requested_mbid is None
+    assert len(env.agent.submitted) == jobs
+
+
+async def test_musicbrainz_away_when_choosing_changes_nothing(env: SimpleNamespace) -> None:
+    acq = await _in_review_unidentified(env)
+    env.router.get(url__regex=rf"{MB}/release/[^/?]+").respond(503, json={"error": "busy"})
+    with pytest.raises(ValueError, match="did not answer"):
+        await importer.choose_release(env.session, env.ctx, acq, CHOSEN)
+    assert _browser_acq(env.session).signal.requested_mbid is None  # type: ignore[union-attr]
+
+
+async def test_the_chosen_release_is_kept_for_a_later_retry(env: SimpleNamespace) -> None:
+    """Chosen while the beets agent was down: the import did not start, but a plain retry
+    later still imports pinned to the release."""
+    acq = await _in_review_unidentified(env)
+    _release_lookups(env, tracks=acq.grab_attempts[0].download_shape["audio_files"])
+    env.agent.config_problems = ["import.move is on"]  # the agent refuses to import
+    await importer.choose_release(env.session, env.ctx, acq, CHOSEN)
+    acq = _browser_acq(env.session)
+    assert acq.state == S.IMPORT_NEEDS_REVIEW and acq.signal.requested_mbid == CHOSEN  # type: ignore[union-attr]
+    env.agent.config_problems = []
+    await importer.retry_import(env.session, env.ctx, acq)
+    acq = _browser_acq(env.session)
+    assert acq.state == S.IMPORTING
+    assert env.agent.submitted[-1]["search_id"] == CHOSEN

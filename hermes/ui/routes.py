@@ -710,6 +710,7 @@ def detail(acquisition_id: int, request: Request, ctx: Ctx, session: DbSession) 
             can_retry_import=state == S.IMPORT_NEEDS_REVIEW
             or (state == S.FAILED and importer.completed_attempt(acq) is not None),
             can_retry_request=can_retry_request(acq),
+            can_choose_release=importer.can_choose_release(acq),
             failed_unresolved=state == S.FAILED and not has_target,
             continued_as=continued_as(acq),
             triage=_triage(session, acq, state_filter, origin_filter) if walk else None,
@@ -835,6 +836,33 @@ async def ui_retry_import(
         raise HTTPException(409, str(exc)) from exc
     return _finish(
         request, session, acq, key, f"Import retried; now {state_label(acq.state)}.", advance=False
+    )
+
+
+@router.post("/acquisitions/{acquisition_id}/choose-release")
+async def ui_choose_release(
+    acquisition_id: int,
+    request: Request,
+    ctx: Ctx,
+    session: DbSession,
+    release: Annotated[str, Form()] = "",
+) -> RedirectResponse:
+    acq = _get(session, acquisition_id)
+    key = _key(acq)
+    try:
+        await importer.choose_release(session, ctx, acq, release)
+    except InvalidTransition as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except ValueError as exc:
+        # A paste that does not fit says why on the page; nothing was changed.
+        return _redirect(acquisition_id, f"Nothing changed: {exc}.")
+    return _finish(
+        request,
+        session,
+        acq,
+        key,
+        f"Release chosen; import retried, now {state_label(acq.state)}.",
+        advance=False,
     )
 
 

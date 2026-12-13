@@ -78,6 +78,10 @@
   {% if can_retry_request %}<form class="inline" method="post" action="/acquisitions/{{ acq.id }}/retry"><button>Retry request</button></form>{% endif %}
   {% if can_cancel %}<form class="inline" method="post" action="/acquisitions/{{ acq.id }}/cancel{{ walk_qs }}" onsubmit="return confirm('Cancel this acquisition?')"><button class="danger">Cancel</button></form>{% endif %}
 </p>
+{% if can_choose_release %}
+<form class="inline" method="post" action="/acquisitions/{{ acq.id }}/choose-release{{ walk_qs }}"><label for="release">MusicBrainz release</label> <input type="text" id="release" name="release" placeholder="https://musicbrainz.org/release/…" size="40"> <button>Import as this release</button></form>
+<p class="hint">For an album MusicBrainz search cannot find yet (added minutes ago, say): paste the release's link and import pinned to it. Its track count must match the download.</p>
+{% endif %}
 {% if primary_label %}
 <div class="actionbar"><form method="post" action="/acquisitions/{{ acq.id }}/approve{{ walk_qs }}"><button class="primary">{{ primary_label }}</button></form></div>
 {% endif %}

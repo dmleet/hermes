@@ -4,6 +4,8 @@ A browser add (origin ``browser``, taken over from the inbox by ``services.inbox
 with no album: a human picked the torrent on a tracker page. The importer asks here before
 importing it, best evidence first:
 
+0. a release the human chose from review (``Signal.requested_mbid``, looked up by id, so a
+   release added to MusicBrainz minutes ago works before its search index has it);
 1. the files' own MusicBrainz release-group tags, read by the agent, when every tagged file
    names the same group;
 2. the album artist and album the files' tags claim, resolved by name;
@@ -66,6 +68,7 @@ _BUSY = frozenset({S.SUBMITTED, S.DOWNLOADING, S.READY_FOR_BEETS, S.IMPORTING})
 class Identified:
     release_group: ReleaseGroup | None  # None: nothing confident, beets decides
     how: str
+    release_mbid: str | None = None  # the one release to pin, when the human named it
 
 
 def browser_resolution(policy: ResolutionPolicy) -> ResolutionPolicy:
@@ -83,6 +86,15 @@ async def _by_name(ctx: Context, artist: str, title: str) -> ReleaseGroup | None
         ctx.musicbrainz, browser_resolution(ctx.policy.resolution), artist, title
     )
     return resolution.target if resolution.outcome == "resolved" else None
+
+
+async def chosen_release(ctx: Context, release_mbid: str) -> Identified:
+    """The release a human named, with its full group (the target is built from it).
+    Raises ``NotFound`` when MusicBrainz no longer has it, ``httpx.HTTPError`` when it
+    cannot answer."""
+    release = await ctx.musicbrainz.release(release_mbid)
+    rg = await ctx.musicbrainz.release_group(release.release_group.id)
+    return Identified(rg, f"the release chosen by hand ({release_mbid})", release_mbid)
 
 
 async def identify(ctx: Context, torrent_name: str, beets_path: str) -> Identified:

@@ -134,6 +134,7 @@ this stack, not the cluster (docs/plan.md A12).
   instance's `inbox_category` are taken over as origin `browser` acquisitions in SUBMITTED,
   with a stand-in candidate, or turned away; moved to `category` when done, never where
   that would relocate files), `identify.py` (a browser add's album, decided at import:
+  a release a human named from review (`importer.choose_release`, looked up by id), else
   the files' tags via the agent, then names, else beets decides unpinned; the
   one-acquisition-per-album clash settled then),
   `discovery.py` (ListenBrainz playlists → Signals → acquisitions; `research_tick()` for

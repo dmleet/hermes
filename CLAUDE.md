@@ -15,6 +15,9 @@ to beets.
 - `docs/conventions.md` holds the rules that are not visible from the code: the concurrency
   and safety lessons from the reviews, ranking and matching thresholds, UI conventions,
   fixture rules, and Windows/Docker Desktop notes. Read it before touching those areas.
+- `docs/matching-plan.md` is the planned work on choosing the album and its edition at
+  import (motivation, decisions, build order); read it before changing identification,
+  release choice or the import overlay.
 - `README.md` is the public introduction: components, the pipeline, running and deploying.
 
 ## Commands

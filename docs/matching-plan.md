@@ -126,7 +126,9 @@ landed where it did.
    dropped when the files are 24-bit, a measured fact against an inference. For the
    same reason 24-bit files rank CD releases last right after the medium, ahead of
    the edition text and the tags (4.3 step 2): a tagger's CD release id on a 24-bit
-   download is a claim the audio contradicts.
+   download is a claim the audio contradicts. A medium the listing or the torrent's
+   title names stands, CD included: an HDCD decoded to 24 bits is listed as CD, and
+   MusicBrainz enters most HDCD discs as plain CD. The conflict is recorded.
 9. **Albums already imported as a sibling are out of scope.** This plan changes future
    imports. Re-tagging library copies (`beet import -L` per album) is considered once the
    measurements show how many there are.
@@ -140,7 +142,13 @@ landed where it did.
     the mastering's, not the release's ("2009 Remaster" on a 2012 reissue): it ranks below
     the tags' release id, barcode and catalogue number and above their date, and counts
     only when the group holds no other such number. Either is a year only between 1900
-    and the current year (`[MFSL UDSACD 2078]` holds none).
+    and the current year (`[MFSL UDSACD 2078]` holds none), and never when its digits
+    are part of a catalogue number found in the group (4.3 step 3.1.1): a number such
+    as `UDCD 1975` is not a year. A catalogue number MusicBrainz does not list can still
+    be read as a year (`[MFSL 1975]`), which is accepted: a shape rule such as "digits
+    after capitals" would drop 47 real years in the corpus (`[OKNOTOK 2017]`, `[MFSL
+    Hybrid SACD 2015]`, `[US 1979]`), and a wrong year only orders the fitting
+    releases, here toward the original pressings the fallback would favour anyway.
 12. **Edition evidence is parsed at import,** from the candidate's title or the torrent's
     name, not read from the parse stored at search or take-over, so a parser fix reaches
     the rows already waiting (acquisition 93's stored parse predates 0.15.1).
@@ -188,8 +196,9 @@ landed where it did.
   source and whether it matched, was contradicted or was unknown; the deciding step
   ("pinned <release> by catalogue number CAPJ 084 SA", "by shape only"); how many
   releases were still tied when the evidence ran out; any disagreement between the
-  listing and the files' tags; and the "not in MusicBrainz" note. A query over events
-  gives the measurements in section 7.
+  listing and the files' tags, or between the audio and either ("files are 24-bit;
+  the tags name a CD release", "listed as CD; files are 24-bit"); and the "not in
+  MusicBrainz" note. A query over events gives the measurements in section 7.
 - To verify when building: the event name and the distance object's API in the image's
   beets release, and that the listener runs in quiet mode.
 
@@ -241,7 +250,9 @@ A release a human chose (`preferred_release_mbid`: named in a request, or from i
 review) is used as it is, ahead of everything below. The event says so.
 
 Every step orders the candidates and none removes one, as today: when the first choice
-turns out not to fit as beets counts it, the next stands ready.
+turns out not to fit as beets counts it, the next stands ready. The steps are sort keys
+in the order given: a later step only orders releases that every earlier step left
+equal, so it never overturns an earlier one.
 
 1. **Hard fit:** official, the listed track count, disc layout (decision 8), with
    SACD-layer media left out of the count (4.4). A release whose every medium is left
@@ -255,8 +266,10 @@ turns out not to fit as beets counts it, the next stands ready.
      The family is MusicBrainz's CD formats (CD, Enhanced CD, Copy Control CD, CD-R,
      8cm CD, SHM-CD, Blu-spec CD, HQCD and the rest), taken from MusicBrainz's format
      list when building. Not HDCD, which decodes to more than 16 bits, and not an SACD
-     or a hybrid counted as its CD layer, since an SACD rip is 24-bit or DSD. Where the
-     medium was named vinyl, a 24-bit rip is usual and the medium has already decided.
+     or a hybrid counted as its CD layer, since an SACD rip is 24-bit or DSD. The rule
+     applies only when no medium was named: a named medium has already decided, vinyl
+     (where a 24-bit rip is usual) and CD alike (a decoded HDCD, which MusicBrainz
+     mostly enters as plain CD), and a named CD against 24-bit files is recorded.
      This rule is measured, so it stands ahead of the edition text and the files' tags
      (decision 8), and it is the part that decides most often.
 3. **Edition evidence, strongest first.** Against each release a piece of evidence is
@@ -278,7 +291,8 @@ turns out not to fit as beets counts it, the next stands ready.
          releases on Legacy first, which is usually right, as Legacy Edition is that
          label's reissue line.
       3. A year that ends the group, against the release date: the same year matches, a
-         release with no date is unknown.
+         release with no date is unknown. Digits that are part of a catalogue number
+         found in 3.1.1 are not a year (decision 11).
    2. **The files' tags,** among what the text left. They are one claim (decision 4);
       the order is by how exactly each names a release.
       1. `mb_albumid`, when it is a release in this group. A release outside the group
@@ -309,7 +323,9 @@ turns out not to fit as beets counts it, the next stands ready.
 4. **Verification and lengths.** The up to `VERIFY_RELEASES` (4) best candidates, ordered
    through step 5 so the lookups go to the likeliest, are looked up as today.
    - A candidate whose count as beets makes it (pregap tracks in, SACD layers out) is
-     not the files' goes behind the others.
+     not the files' goes behind the others. This is step 1's track count, checked late
+     because it costs a lookup, not a later key overturning an earlier one: a release
+     that fails it never fitted.
    - Among those that are equal on steps 2 and 3, the files' lengths order them, track
      by track against the release's, ahead of the fallbacks (decision 10).
    - Files map to tracks by their disc and track tags when those give each track of the
@@ -324,7 +340,9 @@ turns out not to fit as beets counts it, the next stands ready.
      does the work, and beets still refuses what does not fit.
 5. **Fallbacks, as today:** the original year (the listing's, else the album's first
    release year), the preferred-country order, a plain release over a disambiguated
-   one.
+   one. Then the earlier release date, a release with no date last (an undated entry
+   is usually an incomplete one), and the release id, so that the order MusicBrainz
+   happens to list releases in never decides.
 6. **Result:** one release id, as now. The IMPORTING event carries what 4.1 lists; the
    number of releases still tied is counted before the fallbacks. The "not in
    MusicBrainz" note is judged against the release chosen: it is written when a piece
@@ -435,15 +453,19 @@ string, and is not needed).
 ## 6. Build order
 
 0. **The full release list and SACD layers** (4.2's browse, 4.4): the group's releases
-   browsed and paged in place of the lookup's 25, used by today's ranking unchanged;
+   browsed and paged in place of the lookup's 25, used by today's ranking with one key
+   added at the end (release date, then id: the browse lists releases in another order
+   than the lookup, and ties fell to list order);
    `ignored_media` in both overlays, the same list in Hermes's track counting (ranking,
    the verified count and the review box's check) and in the beets config draft. No
    agent route, config key or migration, so a patch version; both images roll, beets
    first. Then acquisition 93 is imported from the review box as
    `4908b149`: the box looks a release up by id, so the 25-release list does not matter
-   to it. **Until then the row must not be retried:** since 0.15.1 a plain retry
-   identifies the album from the torrent's name, pins a 4-track sibling and takes the
-   box away.
+   to it. **The row must not be retried, before step 0 or after it:** since 0.15.1 a
+   plain retry identifies the album from the torrent's name, pins a sibling and takes
+   the box away. Step 0 does not change that: the row's stored parse has no edition
+   year, so the ranking falls back to 1973 and an original pressing. A retry chooses
+   the 2016 release only from step 2 (parse at import, the edition year).
 1. **Measurement** (4.1): agent listener and job field, Hermes events and page. A new job
    response field an older Hermes ignores and a newer one does without, so no `AGENT_API`
    change, and no route, config key or migration: a patch version. Both images roll.
@@ -480,11 +502,15 @@ string, and is not needed).
     "Remastered 2014"; "Legacy Edition 2008" ranks Legacy releases first; a release
     on `[no label]` matches no edition text.
   - The medium: a 24-bit rip with a cue sheet is not ranked as a CD; a `media` tag
-    naming a sibling's format does not outrank the listing's year.
+    naming a sibling's format does not outrank the listing's year; a listing that says
+    CD over 24-bit files (a decoded HDCD) keeps CD releases first and records it.
+  - Ties: an undated release ranks after a dated one; two releases equal on every
+    key come out in the same order whichever way the release list is ordered.
   - The year: `[MFSL UDSACD 2078]` gives no year and its catalogue number is found;
     `[OKNOTOK 1997 2017 2017]` still gives 2017; a group with two years and neither at
     the end gives none; "2009 Remaster" does not outrank a barcode tag, and "Remastered
-    2009" does.
+    2009" does; a group ending in a release's catalogue number `UDCD 1975` gives no
+    year; `[MFSL Hybrid SACD 2015]` and `[US 1979]` still give their years.
   - The tags: barcode with and without leading zeros; label tag with year; the full date
     ahead of the year; country; two files naming different barcodes is unknown and
     recorded; a `[none]` catalogue number contradicts nothing.
@@ -502,7 +528,8 @@ string, and is not needed).
     the name as written are tried before either stripped form.
   - An applied match that ended as a duplicate skip is not reported as applied; an
     agent answer with no `match` shows today's page.
-  - Every earlier fixture lands on the same album as before the change.
+  - Every earlier fixture lands on the same album as before the change (the release
+    may differ among ties, which step 0's last key now orders).
 - **beets plugin tests, against real beets scoring:**
   - `ignored_media` turns a 12-track hybrid SACD into a strong 4-track match, and the
     4+8 undivided form likewise; the disc total written is the one decided in 4.4.

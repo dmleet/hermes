@@ -19,7 +19,7 @@ import asyncio
 import logging
 import re
 from collections import defaultdict
-from collections.abc import Awaitable, Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -42,6 +42,7 @@ from hermes.domain.state import AcquisitionState as S
 from hermes.domain.state import transition
 from hermes.integrations.musicbrainz import NotFound, ReleaseGroup
 from hermes.integrations.navidrome import NavidromeError
+from hermes.services import match_report
 from hermes.services.context import Context
 from hermes.services.identify import chosen_release, claim, identify, settle_after_import
 from hermes.services.requests import upsert_target
@@ -130,13 +131,21 @@ def rank_releases(
     worldwide/major country, and a plain release over a disambiguated variant; last the
     earlier release date (an undated release after every dated one) and the release id,
     so the order MusicBrainz lists releases in never decides."""
-    releases = list(rg.releases)
-    if not releases:
-        return []
+    key = _release_key(hint_year, shape)
+    return [str(r.id) for r in sorted(rg.releases, key=key)]
+
+
+ReleaseKey = tuple[int, int, int, int, int, int, int, int, str, str]
+
+
+def _release_key(
+    hint_year: int | None, shape: DownloadShape | None
+) -> Callable[[object], ReleaseKey]:
+    """rank_releases' sort key: the last two entries (release date, id) only break ties."""
     shape = shape or DownloadShape()
     wanted_formats = _MEDIA_FORMATS.get(shape.media or "", ())
 
-    def key(r: object) -> tuple[int, int, int, int, int, int, int, int, str, str]:
+    def key(r: object) -> ReleaseKey:
         status_ok = 0 if getattr(r, "status", None) == "Official" else 1
         count = getattr(r, "track_count", None)
         tracks_ok = (
@@ -176,7 +185,7 @@ def rank_releases(
             str(getattr(r, "id", "")),
         )
 
-    return [str(r.id) for r in sorted(releases, key=key)]
+    return key
 
 
 # How many ranked releases whose listed track count fits are looked up before settling on
@@ -196,6 +205,24 @@ def download_shape(attempt: GrabAttempt, parsed_media: str | None) -> DownloadSh
     )
 
 
+@dataclass
+class ReleaseChoice:
+    """The release an import is pinned to, and how it was chosen: ``named`` (a human named
+    it), ``verified`` (beets counts the files' tracks on it), ``ranked`` (first by rank,
+    with no track count to verify against) or ``unverified`` (no candidate's count as beets
+    makes it was the files'; the first by rank). ``tied`` counts the group's releases equal
+    to it on every ranking key but the release date and id: how often the choice among
+    siblings came down to the tie-break (docs/matching-plan.md 4.1)."""
+
+    mbid: str
+    by: str
+    releases: int = 0
+    tied: int = 0
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"release": self.mbid, "by": self.by, "releases": self.releases, "tied": self.tied}
+
+
 class NoSafeRelease(Exception):
     """The release the files fit would be imported wrongly; the import goes to review
     with this message."""
@@ -204,29 +231,45 @@ class NoSafeRelease(Exception):
 async def choose_search_id(
     ctx: Context, target: AlbumTarget, hint_year: int | None, shape: DownloadShape | None = None
 ) -> str | None:
+    """The release to pin the import to (``choose_release_for``'s, without the how)."""
+    choice = await choose_release_for(ctx, target, hint_year, shape)
+    return choice.mbid if choice else None
+
+
+async def choose_release_for(
+    ctx: Context, target: AlbumTarget, hint_year: int | None, shape: DownloadShape | None = None
+) -> ReleaseChoice | None:
     """The release to pin the import to, or None when the group has no release to pick.
     Raises ``httpx.HTTPError`` and ``NotFound`` from MusicBrainz: an import is never run
     unpinned for want of an answer (the caller waits, or asks a human). Raises
     ``NoSafeRelease`` when the release chosen has its discs out of place once the SACD
     layers are left out: beets would tag them, e.g., discs 1 and 3 of 4."""
     if target.preferred_release_mbid:
-        return target.preferred_release_mbid
+        return ReleaseChoice(target.preferred_release_mbid, "named")
     rg = await ctx.musicbrainz.release_group(target.release_group_mbid)
-    ranked = rank_releases(rg, hint_year or target.first_release_year, shape)
+    year = hint_year or target.first_release_year
+    ranked = rank_releases(rg, year, shape)
     if not ranked:
         return None
+    key = _release_key(year, shape)
+    keys = {str(r.id): key(r)[:-2] for r in rg.releases}
+
+    def choice(mbid: str, by: str) -> ReleaseChoice:
+        tied = sum(1 for k in keys.values() if k == keys[mbid])
+        return ReleaseChoice(mbid, by, releases=len(ranked), tied=tied)
+
     wanted = shape.track_count if shape else None
     if wanted is None:
-        return ranked[0]
+        return choice(ranked[0], "ranked")
     # The group's release list counts only a medium's numbered tracks, but beets also
     # matches a hidden track in the pregap: a 13-track US CD with one is 14 to beets, a
     # 13-file rip of it is "missing tracks", and `max_rec` makes quiet mode skip it. Count
     # the way beets does before pinning, on the few best candidates that could fit.
     listed = {str(r.id): r.track_count for r in rg.releases}
-    chosen = ranked[0]
+    chosen, by = ranked[0], "unverified"
     for mbid in [m for m in ranked if listed.get(m) in (None, wanted)][:VERIFY_RELEASES]:
         if await ctx.musicbrainz.release_beets_track_count(mbid) == wanted:
-            chosen = mbid
+            chosen, by = mbid, "verified"
             break
     gaps = next((r.disc_gaps for r in rg.releases if str(r.id) == chosen), [])
     if gaps:
@@ -235,7 +278,7 @@ async def choose_search_id(
             f"release {chosen} lists SACD layers between its discs, so beets would number "
             f"them {numbers}; import it by hand"
         )
-    return chosen
+    return choice(chosen, by)
 
 
 def _pinned_group(acq: Acquisition) -> str | None:
@@ -365,13 +408,15 @@ async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acqu
         pin, identified_by = decided
         target = acq.album_target
     search_id: str | None = None
+    release_choice: ReleaseChoice | None = None
     # Without a pinned release beets would search, and the import overlay (which drops the
     # fields that order candidates) would not apply: a MusicBrainz outage waits for the
     # next tick instead, and a group with nothing to pick goes to a human. The exception is
     # a browser add nothing identified: beets decides, under the safety overlay alone.
     if pin is not None:
         try:
-            search_id = await choose_search_id(ctx, pin, hint_year, shape)
+            release_choice = await choose_release_for(ctx, pin, hint_year, shape)
+            search_id = release_choice.mbid if release_choice else None
         except httpx.HTTPError as exc:
             _note_once(
                 session,
@@ -473,6 +518,7 @@ async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acqu
             # browser add imported past a busy rival): poll_import checks against it.
             "release_group_mbid": pin.release_group_mbid if pin else None,
             "identified_by": identified_by,
+            "release_choice": release_choice.as_dict() if release_choice else None,
             **shape.as_dict(),
         },
     )
@@ -538,7 +584,10 @@ async def poll_import(
         "error": job.get("error"),
         "log_tail": job.get("log_tail", [])[-20:],
         "import_log_tail": job.get("import_log_tail", [])[-20:],
+        # beets' score per task (an agent older than 0.15.3 sends none)
+        "match": job.get("match"),
     }
+    said = match_report.lines(job.get("match"))
     # The agent refused before running beets: the files' own MusicBrainz tags name another
     # album, so nothing was imported and there is no library entry to check.
     if job.get("refused"):
@@ -573,7 +622,7 @@ async def poll_import(
             session,
             acq,
             S.IMPORT_NEEDS_REVIEW,
-            "beets finished but no album carries this acquisition (quiet mode probably skipped it)",
+            _nothing_imported(job, said),
             data=evidence,
             level="warning",
         )
@@ -671,8 +720,8 @@ async def poll_import(
             acq,
             S.IMPORTED,
             f"imported: {summary[0]['album']} ({summary[0]['items']} items) at "
-            f"{summary[0]['path']}",
-            data={"job_id": attempt.import_job_id, "albums": summary},
+            f"{summary[0]['path']}" + "".join(f"; {line}" for line in said),
+            data={"job_id": attempt.import_job_id, "albums": summary, "match": job.get("match")},
         )
     session.commit()
 
@@ -705,6 +754,21 @@ async def poll_import(
             ctx.navidrome_scan_owed = _owed_before_this_process(session)
         ctx.navidrome_scan_owed.append(acq.id)
     return acq
+
+
+def _nothing_imported(job: dict[str, Any], said: list[str]) -> str:
+    """Why a finished import left no album, as far as the job says."""
+    head = "beets finished but no album carries this acquisition"
+    if match_report.duplicate_skipped(job.get("import_log_tail") or []):
+        # beets chose before it looked for duplicates: an "apply" may have ended here.
+        return f"{head}: skipped as a duplicate of an album already in the library"
+    if "match" not in job:
+        return f"{head} (quiet mode probably skipped it; the beets agent predates match reports)"
+    if not said:
+        return f"{head}, and beets recorded no choice (check the job's log)"
+    if match_report.applied(job.get("match")) and len(said) == 1:
+        return f"{head}, though beets chose to apply it ({said[0]}); check the import log"
+    return f"{head}: " + "; ".join(said)
 
 
 # A Navidrome scan that reports "scanning" for longer than this (a scanner wedged on a read)

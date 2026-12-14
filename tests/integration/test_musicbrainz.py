@@ -227,7 +227,12 @@ async def test_a_release_with_a_hidden_pregap_track_is_not_pinned_for_a_rip_with
     from types import SimpleNamespace
 
     from hermes.domain.models import AlbumTarget
-    from hermes.services.importer import DownloadShape, choose_search_id
+    from hermes.services.importer import (
+        DownloadShape,
+        ReleaseChoice,
+        choose_release_for,
+        choose_search_id,
+    )
 
     def rel(mbid: str, country: str) -> dict:
         return {
@@ -239,7 +244,8 @@ async def test_a_release_with_a_hidden_pregap_track_is_not_pinned_for_a_rip_with
             "media": [{"format": "CD", "track-count": 13}],
         }
 
-    respx.get(f"{DEFAULT_BASE_URL}/release-group/{_SILENT_ALARM_RG}").respond(
+    group = respx.get(f"{DEFAULT_BASE_URL}/release-group/{_SILENT_ALARM_RG}")
+    group.respond(
         json={
             "id": _SILENT_ALARM_RG,
             "title": "Silent Alarm",
@@ -266,6 +272,30 @@ async def test_a_release_with_a_hidden_pregap_track_is_not_pinned_for_a_rip_with
         # A 14-file rip of the US CD, hidden track included, keeps the US release.
         shape14 = DownloadShape(track_count=14, layout=[14], media="CD")
         assert await choose_search_id(ctx, target, 2005, shape14) == "us-vice"  # type: ignore[arg-type]
+        # The IMPORTING event records how (docs/matching-plan.md 4.1): verified by beets'
+        # count; the two releases differ in country, so neither was a tie-break.
+        verified = await choose_release_for(ctx, target, 2005, shape)  # type: ignore[arg-type]
+        assert verified == ReleaseChoice("gb-wichita", "verified", releases=2, tied=1)
+        ranked = await choose_release_for(ctx, target, 2005, DownloadShape())  # type: ignore[arg-type]
+        assert ranked == ReleaseChoice("us-vice", "ranked", releases=2, tied=1)
+        # Same country: the release date decides, and the event says it came to that.
+        group.respond(
+            json={
+                "id": _SILENT_ALARM_RG,
+                "title": "Silent Alarm",
+                "primary-type": "Album",
+                "first-release-date": "2005-02-14",
+                "artist-credit": [
+                    {"name": "Bloc Party", "artist": {"id": "x", "name": "Bloc Party"}}
+                ],
+                "releases": [rel("us-vice", "US"), {**rel("us-other", "US"), "date": "2005-06-01"}],
+            }
+        )
+        tie = await choose_release_for(ctx, target, 2005, DownloadShape())  # type: ignore[arg-type]
+        assert tie == ReleaseChoice("us-vice", "ranked", releases=2, tied=2)
+        target.preferred_release_mbid = "named-one"
+        named = await choose_release_for(ctx, target, 2005, shape)  # type: ignore[arg-type]
+        assert named == ReleaseChoice("named-one", "named")
     finally:
         await mb.aclose()
 

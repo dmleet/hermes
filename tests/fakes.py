@@ -557,10 +557,22 @@ class FakeBeetsAgent:
 
     # -- helpers for tests ----------------------------------------------------
     def finish(
-        self, job_id: str, *, exit_code: int = 0, imported_album: dict[str, Any] | None = None
+        self,
+        job_id: str,
+        *,
+        exit_code: int = 0,
+        imported_album: dict[str, Any] | None = None,
+        match: list[dict[str, Any]] | None = None,
+        import_log: list[str] | None = None,
     ) -> None:
+        """The job finished. ``match`` is beets' score per task as the agent reports it
+        (left out, the job is an older agent's, which reports none)."""
         job = self.jobs[job_id]
         job.update(status="finished", exit_code=exit_code, log_tail=["import log line"])
+        if match is not None:
+            job["match"] = match
+        if import_log is not None:
+            job["import_log_tail"] = import_log
         if imported_album is not None:
             self.library.setdefault(job["acquisition_id"], []).append(
                 {**imported_album, "hermes_acquisition": job["acquisition_id"]}

@@ -433,3 +433,37 @@ def test_inspect_counts_the_files_tags_the_way_beets_walks(agent):
     }
     assert call(f"{base}/inspect", "POST", {"path": str(tmp_path / "nope")})[0] == 404
     assert call(f"{base}/inspect", "POST", {})[0] == 400
+
+
+MATCH_STUB = """\
+import json, os, sys
+print("ARGS", " ".join(sys.argv[1:]))
+with open(os.environ["HERMES_MATCH_LOG"], "w") as f:
+    json.dump([{"paths": ["x"], "choice": "skip", "best": None}], f)
+"""
+
+
+def test_a_job_returns_what_beets_recorded_of_its_match(tmp_path, monkeypatch):
+    monkeypatch.setenv("BEETSDIR", str(tmp_path))
+    config.clear()
+    config.read(user=False, defaults=True)
+    stub = tmp_path / "match_beet.py"
+    stub.write_text(MATCH_STUB)
+    store = JobStore(tmp_path / "hermes-jobs", [sys.executable, str(stub)])
+    album = tmp_path / "album"
+    album.mkdir()
+    job_id = store.submit(str(album), "a1", "1111-2222")
+    assert store._queue.join() is None
+    job = store.get(job_id)
+    assert job["exit_code"] == 0, job["log_tail"]
+    assert job["match"] == [{"paths": ["x"], "choice": "skip", "best": None}]
+    assert (store.jobs_dir / f"{job_id}.match.json").exists()
+
+
+def test_a_job_beets_never_matched_returns_an_empty_match(agent):
+    base, _, tmp_path = agent
+    album = tmp_path / "album"
+    album.mkdir()
+    body = call(f"{base}/import", "POST", {"path": str(album), "acquisition_id": "a1"})[1]
+    job = wait_finished(base, body["job_id"])
+    assert job["match"] == []

@@ -169,7 +169,9 @@ this stack, not the cluster (docs/plan.md A12).
   weights of the uploader's edition and id tags; first refusing files whose MusicBrainz
   release-group tags all name another group; an unpinned import gets the safety block
   alone; both leave the SACD layers out, `IGNORED_MEDIA`, which Hermes's track counting
-  in `musicbrainz.py` mirrors), `POST /inspect` (the files' own tags, counted, for identifying a browser add), and
+  in `musicbrainz.py` mirrors; each job also returns beets' score per task as `match`,
+  written by an `import_task_choice` listener in `beetsplug/_hermes_match.py` and put in
+  words by `services/match_report.py`), `POST /inspect` (the files' own tags, counted, for identifying a browser add), and
   `POST /history` for beets' incremental history. Hermes talks to beets **only** through this agent; it never opens `library.db`
   and does not use the `web` plugin. `beetsplug/_hermes_backports.py` patches beets when
   the plugin loads (every `beet` process listing `hermes`): today fetchart's

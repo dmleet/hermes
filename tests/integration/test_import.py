@@ -475,6 +475,96 @@ async def test_quiet_skip_needs_review_then_retry(stack) -> None:
     assert stack.get(acq_id)["state"] == "IMPORTED"
 
 
+def _match_entry(choice: str, candidate: dict | None, **extra) -> dict:
+    """One import task as the beets agent reports it (beetsplug/_hermes_match.py)."""
+    return {
+        "paths": ["/downloads/x"],
+        "choice": choice,
+        "recommendation": "strong" if choice == "apply" else "medium",
+        "strong_threshold": 0.04,
+        "capped_by": [],
+        "candidates": 1 if candidate else 0,
+        "match": candidate if choice == "apply" else None,
+        "best": None if choice == "apply" else candidate,
+        "raw_unavailable": None,
+        **extra,
+    }
+
+
+SLIP_XW = {
+    "release_id": "rel-xw-2008",
+    "artist": "Nine Inch Nails",
+    "album": "The Slip",
+    "media": "Digital Media",
+    "country": "XW",
+    "year": 2008,
+    "distance": 0.066,
+    "penalties": [["album", 0.041], ["media", 0.013]],
+    "track_penalties": {},
+    "missing_tracks": 0,
+    "unmatched_files": 0,
+}
+
+
+async def test_a_skip_says_beets_score_and_what_cost_it(stack) -> None:
+    acq_id = await stack.download()
+    await stack.import_tick()
+    match = [_match_entry("skip", SLIP_XW)]
+    stack.agent.finish("job1", match=match)
+    await stack.import_tick()
+    review = stack.get(acq_id)["events"][-1]
+    assert review["message"] == (
+        "beets finished but no album carries this acquisition: skipped: best 93.4% "
+        "(album, media) against Nine Inch Nails - The Slip (Digital Media, 2008, XW, rel-xw-2)"
+    )
+    assert review["data"]["match"] == match
+
+
+async def test_an_import_says_beets_score(stack) -> None:
+    acq_id = await stack.download()
+    await stack.import_tick()
+    started = stack.get(acq_id)["events"][-1]
+    # How the release was chosen: the stack's release lookups count no tracks, so no
+    # candidate's count as beets makes it is the files' and the first by rank stands.
+    choice = started["data"]["release_choice"]
+    assert choice == {"release": "rel-xw-2008", "by": "unverified", "releases": 4, "tied": 1}
+    applied = {**SLIP_XW, "distance": 0.012, "penalties": [["tracks", 0.012]]}
+    stack.agent.finish("job1", imported_album=IMPORTED, match=[_match_entry("apply", applied)])
+    await stack.import_tick()
+    imported = next(e for e in stack.get(acq_id)["events"] if e["message"].startswith("imported:"))
+    assert imported["message"].endswith(
+        "; beets: 98.8% against Nine Inch Nails - The Slip (Digital Media, 2008, XW, rel-xw-2)"
+    )
+    assert imported["data"]["match"][0]["choice"] == "apply"
+
+
+async def test_an_applied_match_that_ended_a_duplicate_is_not_reported_as_applied(stack) -> None:
+    """beets chooses before it looks for duplicates: the import log has the last word."""
+    acq_id = await stack.download()
+    await stack.import_tick()
+    stack.agent.finish(
+        "job1",
+        match=[_match_entry("apply", SLIP_XW)],
+        import_log=["import started Sun Dec 13", "duplicate-skip /downloads/x"],
+    )
+    await stack.import_tick()
+    review = stack.get(acq_id)["events"][-1]
+    assert review["message"] == (
+        "beets finished but no album carries this acquisition: skipped as a duplicate of an "
+        "album already in the library"
+    )
+
+
+async def test_an_older_agent_reports_no_match(stack) -> None:
+    acq_id = await stack.download()
+    await stack.import_tick()
+    stack.agent.finish("job1")  # no "match" in the job: an agent before 0.15.3
+    await stack.import_tick()
+    review = stack.get(acq_id)["events"][-1]
+    assert "quiet mode probably skipped it" in review["message"]
+    assert review["data"]["match"] is None
+
+
 async def test_refused_import_needs_review_then_retry(stack) -> None:
     """The agent refused: the files' MusicBrainz tags name another release group. Nothing
     was imported, so the review says why and does not ask to check a library entry."""

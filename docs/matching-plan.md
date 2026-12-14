@@ -1,6 +1,7 @@
 # Matching plan: the right album, and the right edition of it
 
-Status: planned 2026-12-13; step 0 built in 0.15.2, steps 1-3 not started. Decisions
+Status: planned 2026-12-13; step 0 built in 0.15.2, step 1 in 0.15.3, steps 2-3 not
+started. Decisions
 recorded below were taken with the user on that day; the decision log in `docs/plan.md`
 points here. Build order is section 6.
 
@@ -200,8 +201,22 @@ landed where it did.
   listing and the files' tags, or between the audio and either ("files are 24-bit;
   the tags name a CD release", "listed as CD; files are 24-bit"); and the "not in
   MusicBrainz" note. A query over events gives the measurements in section 7.
-- To verify when building: the event name and the distance object's API in the image's
-  beets release, and that the listener runs in quiet mode.
+- Step 1 records what today's choice knows (`ReleaseChoice`): the release, how it was
+  chosen (`named`, `verified` by beets' count, `ranked` with no count to verify,
+  `unverified` when no candidate's count was the files'), the group's release count and
+  how many releases were tied with it on every key but date and id. The evidence, the
+  deciding step and the disagreements join it in step 2.
+- Verified when building (beets 2.14.1): `import_task_choice` is sent from the
+  `user_query` stage after `task.choose_match`, quiet mode included (a test runs a real
+  quiet `beet import` with the plugin loaded); `task.candidates` is sorted best first and
+  `task.rec` is the recommendation after `max_rec`; `Distance._penalties` holds each
+  key's unweighted penalties and `Distance.tracks` the per-track distances. The listener
+  lives in `beetsplug/_hermes_match.py`, pinned by `RAW_WRITTEN_FOR` and a fingerprint of
+  the `Distance` class (`tests/test_match_log.py` fails the image build on another beets).
+  The agent passes the file to write in `HERMES_MATCH_LOG`; a job beets never chose for
+  (refused, crashed, older) returns `match: []`. beets' import log names a duplicate
+  skip `duplicate-skip <path>`, which is how Hermes tells an "apply" that ended as a
+  duplicate.
 
 ### 4.2 Evidence
 

@@ -36,7 +36,7 @@ from beets.plugins import BeetsPlugin
 from beets.ui import Subcommand
 from beets.util import displayable_path
 
-from beetsplug import _hermes_backports
+from beetsplug import _hermes_backports, _hermes_match
 
 # Before anything runs: every `beet` process that loads this plugin gets the backports.
 _hermes_backports.apply()
@@ -391,7 +391,18 @@ class JobStore:
         # The -l log is where beets records skips and as-is imports; the reason a quiet
         # import did nothing is there, not on stdout.
         view["import_log_tail"] = self._tail(str(self.jobs_dir / f"{job['job_id']}.import.log"))
+        # beets' score per import task (_hermes_match), or [] when beets never chose (a
+        # refused job, a crash before matching, a job from before the listener).
+        view["match"] = self._match(str(self.jobs_dir / f"{job['job_id']}.match.json"))
         return view
+
+    @staticmethod
+    def _match(path: str) -> list[dict[str, Any]]:
+        try:
+            entries = json.loads(Path(path).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        return entries if isinstance(entries, list) else []
 
     @staticmethod
     def _tail(path: str) -> list[str]:
@@ -460,6 +471,10 @@ class JobStore:
                 result = subprocess.run(
                     cmd,
                     stdin=subprocess.DEVNULL,  # a prompt (resume: ask) must fail, not hang
+                    env={
+                        **os.environ,
+                        _hermes_match.MATCH_LOG_ENV: str(self.jobs_dir / f"{job_id}.match.json"),
+                    },
                     stdout=out,
                     stderr=subprocess.STDOUT,
                     check=False,
@@ -727,6 +742,13 @@ class HermesPlugin(BeetsPlugin):
                 "shutdown_wait": 280,  # seconds a running import may finish on SIGTERM
             }
         )
+
+        # Every `beet import` the agent runs records beets' score per task (_hermes_match).
+        self.register_listener("import_task_choice", self._record_match)
+
+    @staticmethod
+    def _record_match(session: Any, task: Any) -> None:
+        _hermes_match.record(task)
 
     def commands(self) -> list[Subcommand]:
         cmd = Subcommand("hermes-agent", help="serve the Hermes library/import agent over HTTP")

@@ -422,9 +422,12 @@ async def test_an_incomplete_automatically_managed_torrent_waits_to_move(
 CHOSEN = "dd37ca1f-f08b-4827-a259-e885d7b09665"
 
 
-def _release_lookups(env: SimpleNamespace, tracks: int) -> list[str]:
+def _release_lookups(
+    env: SimpleNamespace, tracks: int, formats: tuple[str | None, ...] = (None,)
+) -> list[str]:
     """MusicBrainz release lookups by id: the chosen release in The Slip's group with
-    ``tracks`` tracks; any other id is unknown. Returns the ids looked up."""
+    one medium of ``tracks`` tracks per format; any other id is unknown. Returns the ids
+    looked up."""
     seen: list[str] = []
 
     def answer(request: httpx.Request) -> httpx.Response:
@@ -433,7 +436,10 @@ def _release_lookups(env: SimpleNamespace, tracks: int) -> list[str]:
         if mbid != CHOSEN:
             return httpx.Response(404, json={"error": "Not Found"})
         if "recordings" in request.url.params.get("inc", ""):
-            media = [{"tracks": [{"recording": {}} for _ in range(tracks)]}]
+            media = [
+                {"format": fmt, "tracks": [{"recording": {}} for _ in range(tracks)]}
+                for fmt in formats
+            ]
             return httpx.Response(200, json={"id": CHOSEN, "media": media})
         credit = [{"name": "Nine Inch Nails", "joinphrase": "", "artist": {"id": "x"}}]
         body = {"id": CHOSEN, "title": "The Slip", "release-group": _rg(), "artist-credit": credit}
@@ -475,6 +481,29 @@ async def test_a_release_chosen_by_hand_imports_pinned_to_it(env: SimpleNamespac
     )
     assert CHOSEN in seen
     assert not importer.can_choose_release(acq)
+
+
+async def test_a_hybrid_sacd_fits_a_rip_of_one_layer(env: SimpleNamespace) -> None:
+    """Acquisition 93's way out: the 2016 hybrid SACD is three layers of the same tracks;
+    the box counts as beets does with the SACD layers ignored, the CD layer alone."""
+    acq = await _in_review_unidentified(env)
+    files = acq.grab_attempts[0].download_shape["audio_files"]
+    layers = (
+        "Hybrid SACD (CD layer)",
+        "Hybrid SACD (SACD layer, 2 channels)",
+        "Hybrid SACD (SACD layer, multichannel)",
+    )
+    _release_lookups(env, tracks=files, formats=layers)
+    await importer.choose_release(env.session, env.ctx, acq, CHOSEN)
+    assert _browser_acq(env.session).state == S.IMPORTING
+
+
+async def test_a_release_of_sacd_layers_alone_fits_nothing(env: SimpleNamespace) -> None:
+    acq = await _in_review_unidentified(env)
+    files = acq.grab_attempts[0].download_shape["audio_files"]
+    _release_lookups(env, tracks=files, formats=("Hybrid SACD (SACD layer, 2 channels)",))
+    with pytest.raises(ValueError, match="has 0 tracks"):
+        await importer.choose_release(env.session, env.ctx, acq, CHOSEN)
 
 
 @pytest.mark.parametrize(

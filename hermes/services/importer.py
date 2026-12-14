@@ -92,7 +92,10 @@ class DownloadShape:
         return {"audio_files": self.track_count, "layout": self.layout, "media": self.media}
 
 
-# The title parser's media names against MusicBrainz medium formats.
+# The title parser's media names against MusicBrainz medium formats. A format matches a
+# name exactly or as that name with a parenthesised layer: "Hybrid SACD (CD layer)" is a
+# "Hybrid SACD", "SACD (2 channels)" an "SACD" (the other layers are not counted; see
+# musicbrainz.IGNORED_MEDIA).
 _MEDIA_FORMATS = {
     "CD": ("CD", "Enhanced CD", "HDCD", "Copy Control CD", "SACD", "Hybrid SACD"),
     "WEB": ("Digital Media",),
@@ -101,6 +104,10 @@ _MEDIA_FORMATS = {
     "DVD": ("DVD", "DVD-Audio", "DVD-Video"),
     "Blu-Ray": ("Blu-ray",),
 }
+
+
+def _format_is(fmt: str, names: Sequence[str]) -> bool:
+    return any(fmt == name or fmt.startswith(f"{name} (") for name in names)
 
 
 def pick_release(
@@ -120,14 +127,16 @@ def rank_releases(
     album); the same disc layout (two directories of 18 is a two-CD release, not the single
     36-track download, which beets scores as a track-order mismatch); the same medium (a
     rip with a log and cue sheet is a CD, not the digital release); then the year, a
-    worldwide/major country, and a plain release over a disambiguated variant."""
+    worldwide/major country, and a plain release over a disambiguated variant; last the
+    earlier release date (an undated release after every dated one) and the release id,
+    so the order MusicBrainz lists releases in never decides."""
     releases = list(rg.releases)
     if not releases:
         return []
     shape = shape or DownloadShape()
     wanted_formats = _MEDIA_FORMATS.get(shape.media or "", ())
 
-    def key(r: object) -> tuple[int, int, int, int, int, int, int]:
+    def key(r: object) -> tuple[int, int, int, int, int, int, int, int, str, str]:
         status_ok = 0 if getattr(r, "status", None) == "Official" else 1
         count = getattr(r, "track_count", None)
         tracks_ok = (
@@ -137,10 +146,15 @@ def rank_releases(
         layout_ok = (
             0 if len(shape.layout) < 2 or not media_counts or media_counts == shape.layout else 1
         )
+        # Discs beets would number with gaps (SACD layers between them) are imported only
+        # by hand (choose_search_id), so a sibling numbered 1..n goes first.
+        numbered_ok = 1 if getattr(r, "disc_gaps", None) else 0
         formats = getattr(r, "formats", None) or []
         media_ok = (
             0
-            if not wanted_formats or not formats or any(f in wanted_formats for f in formats)
+            if not wanted_formats
+            or not formats
+            or any(_format_is(f, wanted_formats) for f in formats)
             else 1
         )
         year = getattr(r, "date", None) or ""
@@ -148,7 +162,19 @@ def rank_releases(
         country = getattr(r, "country", None) or ""
         country_rank = PREFERRED_COUNTRIES.index(country) if country in PREFERRED_COUNTRIES else 9
         plain = 0 if not getattr(r, "disambiguation", None) else 1
-        return (status_ok, tracks_ok, layout_ok, media_ok, year_ok, country_rank, plain)
+        dated = getattr(r, "date", None) or "~"  # "~" sorts after every digit
+        return (
+            status_ok,
+            tracks_ok,
+            layout_ok,
+            numbered_ok,
+            media_ok,
+            year_ok,
+            country_rank,
+            plain,
+            dated,
+            str(getattr(r, "id", "")),
+        )
 
     return [str(r.id) for r in sorted(releases, key=key)]
 
@@ -170,12 +196,19 @@ def download_shape(attempt: GrabAttempt, parsed_media: str | None) -> DownloadSh
     )
 
 
+class NoSafeRelease(Exception):
+    """The release the files fit would be imported wrongly; the import goes to review
+    with this message."""
+
+
 async def choose_search_id(
     ctx: Context, target: AlbumTarget, hint_year: int | None, shape: DownloadShape | None = None
 ) -> str | None:
     """The release to pin the import to, or None when the group has no release to pick.
     Raises ``httpx.HTTPError`` and ``NotFound`` from MusicBrainz: an import is never run
-    unpinned for want of an answer (the caller waits, or asks a human)."""
+    unpinned for want of an answer (the caller waits, or asks a human). Raises
+    ``NoSafeRelease`` when the release chosen has its discs out of place once the SACD
+    layers are left out: beets would tag them, e.g., discs 1 and 3 of 4."""
     if target.preferred_release_mbid:
         return target.preferred_release_mbid
     rg = await ctx.musicbrainz.release_group(target.release_group_mbid)
@@ -190,10 +223,19 @@ async def choose_search_id(
     # 13-file rip of it is "missing tracks", and `max_rec` makes quiet mode skip it. Count
     # the way beets does before pinning, on the few best candidates that could fit.
     listed = {str(r.id): r.track_count for r in rg.releases}
+    chosen = ranked[0]
     for mbid in [m for m in ranked if listed.get(m) in (None, wanted)][:VERIFY_RELEASES]:
         if await ctx.musicbrainz.release_beets_track_count(mbid) == wanted:
-            return mbid
-    return ranked[0]
+            chosen = mbid
+            break
+    gaps = next((r.disc_gaps for r in rg.releases if str(r.id) == chosen), [])
+    if gaps:
+        numbers = ", ".join(str(n) for n in gaps)
+        raise NoSafeRelease(
+            f"release {chosen} lists SACD layers between its discs, so beets would number "
+            f"them {numbers}; import it by hand"
+        )
+    return chosen
 
 
 def _pinned_group(acq: Acquisition) -> str | None:
@@ -341,6 +383,14 @@ async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acqu
             return acq
         except NotFound:
             search_id = None
+        except NoSafeRelease as exc:
+            session.refresh(acq, attribute_names=["state"])
+            if acq.state == S.READY_FOR_BEETS:
+                transition(session, acq, S.IMPORT_NEEDS_REVIEW, str(exc), level="warning")
+            else:
+                _note_once(session, acq, str(exc))
+            session.commit()
+            return acq
     if pin is not None and search_id is None:
         message = (
             f"no release to pin in MusicBrainz release group {pin.release_group_mbid} "

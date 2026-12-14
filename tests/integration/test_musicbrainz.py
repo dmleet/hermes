@@ -268,3 +268,160 @@ async def test_a_release_with_a_hidden_pregap_track_is_not_pinned_for_a_rip_with
         assert await choose_search_id(ctx, target, 2005, shape14) == "us-vice"  # type: ignore[arg-type]
     finally:
         await mb.aclose()
+
+
+# --- the full release list and SACD layers (docs/matching-plan.md, step 0) ---------------
+
+_HEAD_HUNTERS_RG = "322f18bb-5491-38e9-9044-c0a468651eec"
+_HEAD_HUNTERS_AP = "4908b149-5db4-4d4b-a088-aaa2260bf975"  # 2016 Analogue Productions
+_HEAD_HUNTERS_COLUMBIA = "34361468-4a06-4847-953c-f31bfabe9006"  # 2004, undivided layer
+
+
+async def test_a_group_past_the_lookups_25_releases_is_browsed(respx_mock: respx.Router) -> None:
+    """The lookup lists 25 of Head Hunters' 34 releases; the 2016 hybrid SACD acquisition 93
+    is a rip of is among those it leaves out. The browse lists every one."""
+    lookup = load("musicbrainz/rg_head_hunters")
+    assert len(lookup["releases"]) == 25
+    assert _HEAD_HUNTERS_AP not in {r["id"] for r in lookup["releases"]}
+    respx_mock.get(f"{DEFAULT_BASE_URL}/release-group/{_HEAD_HUNTERS_RG}").respond(json=lookup)
+    browse = respx_mock.get(f"{DEFAULT_BASE_URL}/release").respond(
+        json=load("musicbrainz/browse_head_hunters")
+    )
+    client = _client()
+    try:
+        rg = await client.release_group(_HEAD_HUNTERS_RG)
+    finally:
+        await client.aclose()
+    params = browse.calls.last.request.url.params
+    assert params["release-group"] == _HEAD_HUNTERS_RG and params["inc"] == "media"
+    assert params["offset"] == "0" and browse.call_count == 1
+    assert len(rg.releases) == 34 and rg.genres  # the group's own fields are kept
+    by_id = {r.id: r for r in rg.releases}
+    # Counted as beets counts with the SACD layers ignored: the CD layer alone.
+    ap = by_id[_HEAD_HUNTERS_AP]
+    assert ap.track_count == 4 and ap.media_track_counts == [4]
+    assert ap.formats == ["Hybrid SACD (CD layer)"]
+    assert by_id[_HEAD_HUNTERS_COLUMBIA].track_count == 4
+
+
+async def test_a_large_group_is_browsed_page_by_page(respx_mock: respx.Router) -> None:
+    def release(n: int) -> dict:
+        return {"id": f"r{n}", "title": "T", "media": [{"format": "CD", "track-count": 9}]}
+
+    lookup = {"id": "big", "title": "T", "releases": [release(n) for n in range(25)]}
+    respx_mock.get(f"{DEFAULT_BASE_URL}/release-group/big").respond(json=lookup)
+
+    def page(request: httpx.Request) -> httpx.Response:
+        offset = int(request.url.params["offset"])
+        batch = [release(n) for n in range(offset, min(offset + 100, 130))]
+        return httpx.Response(200, json={"release-count": 130, "releases": batch})
+
+    browse = respx_mock.get(f"{DEFAULT_BASE_URL}/release").mock(side_effect=page)
+    client = _client()
+    try:
+        rg = await client.release_group("big")
+    finally:
+        await client.aclose()
+    assert [c.request.url.params["offset"] for c in browse.calls] == ["0", "100"]
+    assert [r.id for r in rg.releases] == [f"r{n}" for n in range(130)]
+
+
+async def test_a_short_release_list_and_a_genres_lookup_are_not_browsed(
+    respx_mock: respx.Router,
+) -> None:
+    respx_mock.get(f"{DEFAULT_BASE_URL}/release-group/{DUMMY_RG}").respond(
+        json=load("musicbrainz/rg_dummy")
+    )
+    respx_mock.get(f"{DEFAULT_BASE_URL}/release-group/{_HEAD_HUNTERS_RG}").respond(
+        json=load("musicbrainz/rg_head_hunters")
+    )
+    browse = respx_mock.get(f"{DEFAULT_BASE_URL}/release").respond(500)
+    client = _client()
+    try:
+        assert (await client.release_group(DUMMY_RG)).releases  # under 25: complete
+        rg = await client.release_group(_HEAD_HUNTERS_RG, all_releases=False)
+    finally:
+        await client.aclose()
+    assert not browse.called and len(rg.releases) == 25
+
+
+def _layers(*formats_and_counts: tuple[str, int]) -> list[dict]:
+    return [
+        {
+            "format": fmt,
+            "track-count": n,
+            "tracks": [{"recording": {"title": f"t{i}", "video": False}} for i in range(n)],
+        }
+        for fmt, n in formats_and_counts
+    ]
+
+
+def test_sacd_layers_are_not_counted() -> None:
+    from hermes.integrations.musicbrainz import count_beets_tracks, parse_release_group
+
+    hybrid = _layers(
+        ("Hybrid SACD (CD layer)", 4),
+        ("Hybrid SACD (SACD layer, 2 channels)", 4),
+        ("Hybrid SACD (SACD layer, multichannel)", 4),
+    )
+    undivided = _layers(("Hybrid SACD (CD layer)", 4), ("Hybrid SACD (SACD layer)", 8))
+    pure = _layers(("SACD (2 channels)", 4), ("SACD (multichannel)", 4))
+    layer_alone = _layers(("Hybrid SACD (SACD layer, 2 channels)", 4))
+    assert count_beets_tracks({"media": hybrid}) == 4
+    assert count_beets_tracks({"media": undivided}) == 4
+    assert count_beets_tracks({"media": pure}) == 4
+    assert count_beets_tracks({"media": layer_alone}) == 0
+    rg = parse_release_group(
+        {
+            "id": "g",
+            "title": "T",
+            "releases": [
+                {"id": "pure", "title": "T", "media": pure},
+                {"id": "alone", "title": "T", "media": layer_alone},
+                {"id": "none", "title": "T"},
+            ],
+        }
+    )
+    pure_ref, alone_ref, none_ref = rg.releases
+    assert pure_ref.track_count == 4 and pure_ref.formats == ["SACD (2 channels)"]
+    # Every medium ignored: no tracks to beets, so it fits no files; unlisted stays unknown.
+    assert alone_ref.track_count == 0 and alone_ref.media_track_counts == []
+    assert none_ref.track_count is None
+
+
+def test_hermes_ignores_the_media_the_agent_ignores() -> None:
+    """The agent's overlays and Hermes's counting must agree, or Hermes pins a release
+    beets counts differently. The plugin lives in its own project, so its list is read
+    from the source."""
+    import ast
+    from pathlib import Path
+
+    from hermes.integrations.musicbrainz import IGNORED_MEDIA
+
+    source = Path(__file__).parents[2] / "beets-hermes" / "beetsplug" / "hermes.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"))
+    (node,) = [
+        n
+        for n in tree.body
+        if isinstance(n, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == "IGNORED_MEDIA" for t in n.targets)
+    ]
+    assert ast.literal_eval(node.value) == IGNORED_MEDIA
+
+
+def test_disc_numbers_beets_would_write_with_gaps() -> None:
+    from hermes.integrations.musicbrainz import disc_gaps
+
+    def media(*formats: str, positions: bool = True) -> list[dict]:
+        return [
+            {"format": f, **({"position": n} if positions else {})}
+            for n, f in enumerate(formats, start=1)
+        ]
+
+    cd, s2 = "Hybrid SACD (CD layer)", "Hybrid SACD (SACD layer, 2 channels)"
+    assert disc_gaps(media(cd, s2, cd, s2)) == [1, 3]
+    assert disc_gaps(media(s2, cd)) == [2]  # SACD layer first: disc 2 of 2
+    assert disc_gaps(media(cd, cd, s2, s2)) == []
+    assert disc_gaps(media(cd, s2)) == []
+    assert disc_gaps(media("CD", "CD")) == []
+    assert disc_gaps(media(cd, s2, cd, positions=False)) == []  # unknown: not judged

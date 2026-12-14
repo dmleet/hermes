@@ -8,6 +8,7 @@ import urllib.request
 from pathlib import Path
 
 import pytest
+import yaml
 from beets import config
 
 from beetsplug.hermes import AgentServer, JobStore
@@ -207,11 +208,13 @@ def test_command_terminates_options_and_import_log_is_exposed(agent):
     assert "import_log_tail" in job
     # Without a release id beets searches, and the overlay would drop the fields that
     # order its candidates: an unpinned import runs on the user's config plus the safety
-    # block alone (copy, never move or delete, skip an unsure match).
+    # block (copy, never move or delete, skip an unsure match) and the SACD layers left
+    # out, which no candidate order depends on.
     assert f" -c {store.safety_overlay} import " in args_line
     assert "preferred:" in store.overlay.read_text() and "media: []" in store.overlay.read_text()
-    safety = store.safety_overlay.read_text()
-    assert "quiet_fallback: skip" in safety and "match:" not in safety
+    safety = yaml.safe_load(store.safety_overlay.read_text())
+    assert safety["import"]["quiet_fallback"] == "skip"
+    assert list(safety["match"]) == ["ignored_media"]
 
 
 def test_a_pinned_import_runs_with_the_overlay(agent):

@@ -22,6 +22,41 @@ from hermes.integrations import HealthResult
 
 DEFAULT_BASE_URL = "https://musicbrainz.org/ws/2"
 
+# The medium formats beets leaves out of a release (`match.ignored_media`), set by the
+# beets-hermes agent's overlays; this list must equal `IGNORED_MEDIA` there (a test reads
+# it). MusicBrainz lists a hybrid SACD as a CD layer plus one or two SACD layers, each
+# with the whole track list, and a pure SACD as stereo plus multichannel media; a rip
+# holds one of them. Without them a 4-file rip of the album "misses" 8 tracks. Spelled
+# as MusicBrainz spells them: beets compares the names exactly.
+IGNORED_MEDIA = (
+    "Hybrid SACD (SACD layer)",
+    "Hybrid SACD (SACD layer, 2 channels)",
+    "Hybrid SACD (SACD layer, multichannel)",
+    "SACD (multichannel)",
+)
+
+# A release-group lookup lists at most this many of the group's releases, with no count
+# of the rest; a list this long may be cut short, and the browse (paged) gives them all.
+LOOKUP_RELEASE_LIMIT = 25
+BROWSE_PAGE = 100
+
+
+def counted_media(media: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    """A release's media as beets matches files against them: the ignored ones left out."""
+    return [m for m in media or [] if m.get("format") not in IGNORED_MEDIA]
+
+
+def disc_gaps(media: list[dict[str, Any]] | None) -> list[int]:
+    """The disc numbers beets would write for the counted media, when they are not 1..n
+    (an ignored layer before or between them); empty otherwise or when unknown."""
+    positions: list[int] = []
+    for medium in counted_media(media):
+        position = medium.get("position")
+        if not isinstance(position, int):
+            return []
+        positions.append(position)
+    return positions if positions != list(range(1, len(positions) + 1)) else []
+
 
 class ArtistCredit(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -42,9 +77,15 @@ class ReleaseRef(BaseModel):
     date: str | None = None
     country: str | None = None
     disambiguation: str | None = None
-    track_count: int | None = None  # across all media; present when fetched with inc=media
-    media_track_counts: list[int] = Field(default_factory=list)  # per medium, in order
-    formats: list[str] = Field(default_factory=list)
+    # Across the media beets counts (IGNORED_MEDIA left out); present when fetched with
+    # inc=media, and 0 for a release whose every medium is ignored (it fits no files).
+    track_count: int | None = None
+    media_track_counts: list[int] = Field(default_factory=list)  # per counted medium, in order
+    formats: list[str] = Field(default_factory=list)  # of the counted media
+    # Where beets numbers the counted media when they are not 1..n: beets numbers a disc
+    # by its medium's position, so a two-disc hybrid SACD entered layer by layer (CD 1,
+    # SACD 1, CD 2, SACD 2) would be tagged discs 1 and 3 of 4. Empty when 1..n or unknown.
+    disc_gaps: list[int] = Field(default_factory=list)
 
 
 class Genre(BaseModel):
@@ -176,12 +217,17 @@ def parse_release_group(raw: dict[str, Any]) -> ReleaseGroup:
                 country=r.get("country"),
                 disambiguation=r.get("disambiguation") or None,
                 track_count=(
-                    sum(int(m.get("track-count") or 0) for m in r["media"])
+                    sum(int(m.get("track-count") or 0) for m in counted_media(r["media"]))
                     if r.get("media")
                     else None
                 ),
-                media_track_counts=[int(m.get("track-count") or 0) for m in r.get("media") or []],
-                formats=sorted({str(m["format"]) for m in r.get("media") or [] if m.get("format")}),
+                media_track_counts=[
+                    int(m.get("track-count") or 0) for m in counted_media(r.get("media"))
+                ],
+                formats=sorted(
+                    {str(m["format"]) for m in counted_media(r.get("media")) if m.get("format")}
+                ),
+                disc_gaps=disc_gaps(r.get("media")),
             )
             for r in raw.get("releases") or []
         ],
@@ -409,14 +455,39 @@ class MusicBrainzClient:
         groups = [parse_release_group(r) for r in body.get("release-groups", [])]
         return groups, int(body.get("count") or 0)
 
-    async def release_group(self, mbid: str) -> ReleaseGroup:
+    async def release_group(self, mbid: str, *, all_releases: bool = True) -> ReleaseGroup:
         """The group with every release and, per release, its track count (``media``), which
         is what tells a 9-track "Ghosts I" from the 36-track "Ghosts I-IV" in one group; and
-        its genres, which ride along on the same request."""
+        its genres, which ride along on the same request.
+
+        The lookup lists at most 25 releases (*Head Hunters* has 34, and the edition a rip
+        is may be among those left out), so a list that long is replaced by the browse,
+        paged: one request more per 100 releases, only for such groups. ``all_releases``
+        False skips it for a caller that wants the group alone (genres)."""
         body = await self._get(
             f"/release-group/{mbid}", {"inc": "releases+media+artist-credits+genres"}
         )
+        if all_releases and len(body.get("releases") or []) >= LOOKUP_RELEASE_LIMIT:
+            body["releases"] = await self._browse_releases(mbid)
         return parse_release_group(body)
+
+    async def _browse_releases(self, group_mbid: str) -> list[dict[str, Any]]:
+        """Every release of a group, with media, in MusicBrainz's browse order."""
+        releases: list[dict[str, Any]] = []
+        while True:
+            page = await self._get(
+                "/release",
+                {
+                    "release-group": group_mbid,
+                    "inc": "media",
+                    "limit": str(BROWSE_PAGE),
+                    "offset": str(len(releases)),
+                },
+            )
+            batch = list(page.get("releases") or [])
+            releases.extend(batch)
+            if not batch or len(releases) >= int(page.get("release-count") or 0):
+                return releases
 
     async def release(self, mbid: str) -> Release:
         body = await self._get(f"/release/{mbid}", {"inc": "release-groups+artist-credits"})
@@ -432,9 +503,10 @@ class MusicBrainzClient:
         ]
 
     async def release_beets_track_count(self, mbid: str) -> int:
-        """The number of tracks beets matches files against for one release: every medium's
-        tracks plus a hidden track in its pregap, less video tracks (beets' default
-        `ignore_video_tracks`; data tracks are ignored by default and not listed here)."""
+        """The number of tracks beets matches files against for one release: every counted
+        medium's tracks (IGNORED_MEDIA left out) plus a hidden track in its pregap, less
+        video tracks (beets' default `ignore_video_tracks`; data tracks are ignored by
+        default and not listed here)."""
         body = await self._get(f"/release/{mbid}", {"inc": "recordings"})
         return count_beets_tracks(body)
 
@@ -450,7 +522,7 @@ class MusicBrainzClient:
 def count_beets_tracks(release: dict[str, Any]) -> int:
     """See `MusicBrainzClient.release_beets_track_count`."""
     count = 0
-    for medium in release.get("media") or []:
+    for medium in counted_media(release.get("media")):
         tracks = list(medium.get("tracks") or [])
         if medium.get("pregap"):
             tracks.append(medium["pregap"])

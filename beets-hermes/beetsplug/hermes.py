@@ -211,14 +211,31 @@ def config_problems() -> list[str]:
 # keep a token weight rather than none: beets also uses these weights to assign files to
 # tracks, and at zero a two-disc edition with the same titles on both discs (stereo and
 # mono, say) had every file put on the other disc. At 0.01 they break that tie and cost
-# a correct import well under a point. Only a pinned import uses the match block
-# (`_command`): without a release id beets searches, and these fields are what order its
-# candidates. Manual imports do not use it either and keep the preferences and weights.
+# a correct import well under a point. Only a pinned import uses these preferences and
+# weights (`_command`): without a release id beets searches, and these fields are what
+# order its candidates; both overlays leave out the SACD layers (IGNORED_MEDIA below).
+# Manual imports do not use them either and keep the preferences and weights.
 # The `import` block (SAFETY_OVERLAY, alone for an unpinned import) restates the settings
 # that keep seeded files untouched and an unsure match out of the library:
 # `config_problems` reads the config the agent loaded at start, and an edit made while it
 # runs would otherwise reach `beet import` unchecked.
-SAFETY_OVERLAY = """\
+# MusicBrainz lists a hybrid SACD as a CD layer plus one or two SACD layers, each with
+# the whole track list, and a pure SACD as stereo plus multichannel media. A rip holds one
+# of them, so beets counts the rest as missing tracks (a 4-file rip of a hybrid "misses"
+# 8) and quiet mode skips it. Both overlays leave these out, so a hybrid counts as its CD
+# layer and a pure SACD as its stereo one; the tracks are the same on every layer.
+# Spelled as MusicBrainz spells them (beets compares exactly). Hermes counts tracks with
+# the same list (`hermes.integrations.musicbrainz.IGNORED_MEDIA`; a Hermes test reads this
+# one). The overlay's list replaces any in the user's config, as `beet -c` does with lists.
+IGNORED_MEDIA = (
+    "Hybrid SACD (SACD layer)",
+    "Hybrid SACD (SACD layer, 2 channels)",
+    "Hybrid SACD (SACD layer, multichannel)",
+    "SACD (multichannel)",
+)
+_IGNORED_MEDIA_YAML = "  ignored_media: [" + ", ".join(f'"{m}"' for m in IGNORED_MEDIA) + "]\n"
+
+SAFETY_OVERLAY = f"""\
 # Written by hermes-agent at start; do not edit. Every Hermes import runs with `beet -c`
 # this file or the full overlay: seeded files stay untouched, an unsure match is skipped.
 import:
@@ -228,9 +245,10 @@ import:
   hardlink: no
   delete: no
   quiet_fallback: skip
-"""
+match:
+{_IGNORED_MEDIA_YAML}"""
 
-IMPORT_OVERLAY = """\
+IMPORT_OVERLAY = f"""\
 # Written by hermes-agent at start; do not edit. Pinned Hermes imports run with `beet -c`
 # this file: the release id is already chosen, so candidate preferences only cost
 # confidence, and edition, disc and id tags describe the uploader's tagging, not the audio.
@@ -257,7 +275,7 @@ match:
     albumdisambig: 0.0
     album_id: 0.0
     track_id: 0.01
-"""
+{_IGNORED_MEDIA_YAML}"""
 
 
 class JobStore:

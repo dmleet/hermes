@@ -1,7 +1,8 @@
 # Matching plan: the right album, and the right edition of it
 
-Status: planned 2026-12-13, not started. Decisions recorded below were taken with the user
-on that day; the decision log in `docs/plan.md` points here. Build order is section 6.
+Status: planned 2026-12-13; step 0 built in 0.15.2, steps 1-3 not started. Decisions
+recorded below were taken with the user on that day; the decision log in `docs/plan.md`
+points here. Build order is section 6.
 
 ## 1. Motivation
 
@@ -388,9 +389,13 @@ rip holds one of them.
   tracks to beets, which finds no candidate and skips. Hermes counts it as zero, so it
   never fits (4.3), and the review box refuses it with that reason.
 - **Disc numbers are not renumbered either.** beets numbers a disc by its medium's
-  position, so a two-disc hybrid set entered layer by layer could come out as discs 1
-  and 4 of 6. The single-disc hybrids checked all have the CD layer first. To check on
-  a multi-disc example when building; if it happens, such a set goes to review.
+  position, so a two-disc hybrid set entered layer by layer comes out as discs 1 and 3
+  of 4. Checked when building step 0 (2026-12-13): 4 of 8 multi-disc hybrids sampled
+  from MusicBrainz interleave their layers that way. Such a release (any counted medium
+  not at positions 1..n, a single disc behind its SACD layer included) ranks behind a
+  sibling that fits and is numbered 1..n, and when it is still the one chosen, the
+  import goes to review naming the disc numbers beets would write. Before step 0 it
+  never fitted and beets skipped it, so nothing that imported before stops importing.
 - **The overlay's list replaces the user's,** as any list given with `beet -c` does. The
   config draft has none today; if the user adds entries of their own, Hermes's imports
   would not see them, so the draft says to tell Hermes's list too.

@@ -1,0 +1,764 @@
+{
+ "label_info": [
+  {
+   "label": {
+    "id": "fbc379e0-b926-4bfa-94ef-96753c397654",
+    "genres": [],
+    "aliases": [],
+    "name": "Analogue Productions",
+    "disambiguation": "",
+    "type_id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+    "type": "Reissue Production",
+    "label_code": null,
+    "tags": [],
+    "sort_name": "Analogue Productions"
+   },
+   "catalog_number": "CAPJ 084 SA"
+  }
+ ],
+ "date": "2016",
+ "packaging_id": "815b7785-8284-3926-8f04-e48bc6c4d102",
+ "quality": "normal",
+ "barcode": "753088008467",
+ "release_group": {
+  "disambiguation": "",
+  "title": "Head Hunters",
+  "tags": [],
+  "artist_credit": [
+   {
+    "artist": {
+     "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+     "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+     "name": "Herbie Hancock",
+     "sort_name": "Hancock, Herbie",
+     "country": "US",
+     "aliases": [],
+     "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+     "type": "Person"
+    },
+    "joinphrase": "",
+    "name": "Herbie Hancock"
+   }
+  ],
+  "genres": [],
+  "id": "322f18bb-5491-38e9-9044-c0a468651eec",
+  "secondary_types": [],
+  "primary_type_id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+  "secondary_type_ids": [],
+  "first_release_date": "1973-10-13",
+  "aliases": [],
+  "primary_type": "Album"
+ },
+ "status": "Official",
+ "media": [
+  {
+   "track_offset": 0,
+   "id": "29ea600d-ac9b-3fcb-9be9-c3bfa6e5e60a",
+   "track_count": 4,
+   "position": 1,
+   "format_id": "1a168dbd-d7ce-381d-a38a-3948de2cb4d6",
+   "tracks": [
+    {
+     "id": "060560a6-1187-40f5-ab84-235570fe5efe",
+     "artist_credit": [
+      {
+       "artist": {
+        "aliases": [],
+        "sort_name": "Hancock, Herbie",
+        "country": "US",
+        "type": "Person",
+        "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+        "name": "Herbie Hancock",
+        "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd"
+       },
+       "joinphrase": "",
+       "name": "Herbie Hancock"
+      }
+     ],
+     "title": "Chameleon",
+     "position": 1,
+     "number": "1",
+     "recording": {
+      "tags": [],
+      "title": "Chameleon",
+      "disambiguation": "",
+      "artist_relations": [],
+      "work_relations": [],
+      "video": false,
+      "aliases": [],
+      "isrcs": [],
+      "artist_credit": [
+       {
+        "artist": {
+         "name": "Herbie Hancock",
+         "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+         "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+         "type": "Person",
+         "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "sort_name": "Hancock, Herbie",
+         "country": "US"
+        },
+        "name": "Herbie Hancock",
+        "joinphrase": ""
+       }
+      ],
+      "genres": [],
+      "length": 944564,
+      "first_release_date": "1973-10-13",
+      "id": "1df11035-0a12-4bce-ab72-41bbd0f9fde3"
+     },
+     "length": 944866
+    },
+    {
+     "recording": {
+      "id": "de86fef7-3973-404c-ba44-0d38c4a510c1",
+      "first_release_date": "1973-10-13",
+      "length": 391960,
+      "isrcs": [],
+      "genres": [],
+      "artist_credit": [
+       {
+        "name": "Herbie Hancock",
+        "joinphrase": "",
+        "artist": {
+         "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+         "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+         "name": "Herbie Hancock",
+         "country": "US",
+         "sort_name": "Hancock, Herbie",
+         "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "type": "Person"
+        }
+       }
+      ],
+      "aliases": [],
+      "video": false,
+      "title": "Watermelon Man",
+      "artist_relations": [],
+      "work_relations": [],
+      "disambiguation": "Head Hunters version",
+      "tags": []
+     },
+     "number": "2",
+     "length": 393000,
+     "title": "Watermelon Man",
+     "position": 2,
+     "id": "a28c32f8-7526-4934-b9c7-c8d98ed6f0c7",
+     "artist_credit": [
+      {
+       "artist": {
+        "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+        "name": "Herbie Hancock",
+        "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+        "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "type": "Person",
+        "sort_name": "Hancock, Herbie",
+        "country": "US",
+        "aliases": []
+       },
+       "name": "Herbie Hancock",
+       "joinphrase": ""
+      }
+     ]
+    },
+    {
+     "length": 621000,
+     "number": "3",
+     "recording": {
+      "aliases": [],
+      "video": false,
+      "genres": [],
+      "artist_credit": [
+       {
+        "name": "Herbie Hancock",
+        "joinphrase": "",
+        "artist": {
+         "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+         "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+         "name": "Herbie Hancock",
+         "sort_name": "Hancock, Herbie",
+         "country": "US",
+         "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "type": "Person"
+        }
+       }
+      ],
+      "isrcs": [],
+      "tags": [],
+      "artist_relations": [],
+      "work_relations": [],
+      "disambiguation": "",
+      "title": "Sly",
+      "first_release_date": "1973-10-13",
+      "id": "aba0c047-a912-4fa9-8744-8e6fc175b3ba",
+      "length": 621000
+     },
+     "position": 3,
+     "title": "Sly",
+     "artist_credit": [
+      {
+       "artist": {
+        "name": "Herbie Hancock",
+        "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+        "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+        "type": "Person",
+        "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "aliases": [],
+        "country": "US",
+        "sort_name": "Hancock, Herbie"
+       },
+       "name": "Herbie Hancock",
+       "joinphrase": ""
+      }
+     ],
+     "id": "d9c91556-244e-44eb-950a-4e9766e6de74"
+    },
+    {
+     "recording": {
+      "id": "a5dcc78c-7f10-45ee-b33e-56e69d023be9",
+      "first_release_date": "1973-10-13",
+      "length": 549640,
+      "isrcs": [],
+      "artist_credit": [
+       {
+        "name": "Herbie Hancock",
+        "joinphrase": "",
+        "artist": {
+         "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "type": "Person",
+         "sort_name": "Hancock, Herbie",
+         "country": "US",
+         "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+         "name": "Herbie Hancock",
+         "disambiguation": "US jazz pianist, keyboardist, bandleader and composer"
+        }
+       }
+      ],
+      "genres": [],
+      "video": false,
+      "aliases": [],
+      "title": "Vein Melter",
+      "disambiguation": "",
+      "artist_relations": [],
+      "work_relations": [],
+      "tags": []
+     },
+     "number": "4",
+     "length": 554000,
+     "title": "Vein Melter",
+     "position": 4,
+     "id": "a1b9be3f-fb87-4b70-840f-9c0a39f5fe6f",
+     "artist_credit": [
+      {
+       "name": "Herbie Hancock",
+       "joinphrase": "",
+       "artist": {
+        "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+        "name": "Herbie Hancock",
+        "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+        "aliases": [],
+        "sort_name": "Hancock, Herbie",
+        "country": "US",
+        "type": "Person",
+        "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+       }
+      }
+     ]
+    }
+   ],
+   "title": "",
+   "format": "Hybrid SACD (CD layer)"
+  },
+  {
+   "track_count": 4,
+   "id": "4471b911-cd0f-38d1-9a92-4d99d22b5094",
+   "track_offset": 0,
+   "format": "Hybrid SACD (SACD layer, 2 channels)",
+   "title": "",
+   "format_id": "6c521ee3-f723-41de-bc6b-ec3621b9ffa9",
+   "tracks": [
+    {
+     "title": "Chameleon",
+     "position": 1,
+     "recording": {
+      "video": false,
+      "aliases": [],
+      "artist_credit": [
+       {
+        "name": "Herbie Hancock",
+        "joinphrase": "",
+        "artist": {
+         "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+         "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+         "name": "Herbie Hancock",
+         "sort_name": "Hancock, Herbie",
+         "country": "US",
+         "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "type": "Person"
+        }
+       }
+      ],
+      "genres": [],
+      "isrcs": [],
+      "tags": [],
+      "disambiguation": "",
+      "artist_relations": [],
+      "work_relations": [],
+      "title": "Chameleon",
+      "first_release_date": "1973-10-13",
+      "id": "1df11035-0a12-4bce-ab72-41bbd0f9fde3",
+      "length": 944564
+     },
+     "number": "1",
+     "length": 945000,
+     "id": "0557b4e8-c448-4161-9d72-ceafbe198758",
+     "artist_credit": [
+      {
+       "joinphrase": "",
+       "name": "Herbie Hancock",
+       "artist": {
+        "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+        "name": "Herbie Hancock",
+        "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+        "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "type": "Person",
+        "country": "US",
+        "sort_name": "Hancock, Herbie",
+        "aliases": []
+       }
+      }
+     ]
+    },
+    {
+     "title": "Watermelon Man",
+     "position": 2,
+     "recording": {
+      "length": 391960,
+      "id": "de86fef7-3973-404c-ba44-0d38c4a510c1",
+      "first_release_date": "1973-10-13",
+      "title": "Watermelon Man",
+      "disambiguation": "Head Hunters version",
+      "artist_relations": [],
+      "work_relations": [],
+      "tags": [],
+      "isrcs": [],
+      "artist_credit": [
+       {
+        "artist": {
+         "type": "Person",
+         "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "country": "US",
+         "sort_name": "Hancock, Herbie",
+         "name": "Herbie Hancock",
+         "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+         "disambiguation": "US jazz pianist, keyboardist, bandleader and composer"
+        },
+        "joinphrase": "",
+        "name": "Herbie Hancock"
+       }
+      ],
+      "genres": [],
+      "video": false,
+      "aliases": []
+     },
+     "number": "2",
+     "length": 393000,
+     "id": "583cb79a-3108-4e83-833e-7a363f218be2",
+     "artist_credit": [
+      {
+       "artist": {
+        "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+        "name": "Herbie Hancock",
+        "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+        "aliases": [],
+        "country": "US",
+        "sort_name": "Hancock, Herbie",
+        "type": "Person",
+        "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+       },
+       "joinphrase": "",
+       "name": "Herbie Hancock"
+      }
+     ]
+    },
+    {
+     "number": "3",
+     "recording": {
+      "length": 621000,
+      "first_release_date": "1973-10-13",
+      "id": "aba0c047-a912-4fa9-8744-8e6fc175b3ba",
+      "tags": [],
+      "title": "Sly",
+      "artist_relations": [],
+      "work_relations": [],
+      "disambiguation": "",
+      "aliases": [],
+      "video": false,
+      "isrcs": [],
+      "genres": [],
+      "artist_credit": [
+       {
+        "artist": {
+         "type": "Person",
+         "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "sort_name": "Hancock, Herbie",
+         "country": "US",
+         "name": "Herbie Hancock",
+         "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+         "disambiguation": "US jazz pianist, keyboardist, bandleader and composer"
+        },
+        "joinphrase": "",
+        "name": "Herbie Hancock"
+       }
+      ]
+     },
+     "length": 621000,
+     "title": "Sly",
+     "position": 3,
+     "id": "73bcd8cd-b3b2-4e56-b78f-471fa1b5a72a",
+     "artist_credit": [
+      {
+       "artist": {
+        "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+        "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+        "name": "Herbie Hancock",
+        "sort_name": "Hancock, Herbie",
+        "country": "US",
+        "aliases": [],
+        "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "type": "Person"
+       },
+       "joinphrase": "",
+       "name": "Herbie Hancock"
+      }
+     ]
+    },
+    {
+     "length": 554000,
+     "number": "4",
+     "recording": {
+      "first_release_date": "1973-10-13",
+      "id": "a5dcc78c-7f10-45ee-b33e-56e69d023be9",
+      "length": 549640,
+      "aliases": [],
+      "video": false,
+      "genres": [],
+      "artist_credit": [
+       {
+        "name": "Herbie Hancock",
+        "joinphrase": "",
+        "artist": {
+         "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+         "name": "Herbie Hancock",
+         "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+         "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "type": "Person",
+         "country": "US",
+         "sort_name": "Hancock, Herbie"
+        }
+       }
+      ],
+      "isrcs": [],
+      "tags": [],
+      "artist_relations": [],
+      "work_relations": [],
+      "disambiguation": "",
+      "title": "Vein Melter"
+     },
+     "position": 4,
+     "title": "Vein Melter",
+     "artist_credit": [
+      {
+       "name": "Herbie Hancock",
+       "joinphrase": "",
+       "artist": {
+        "sort_name": "Hancock, Herbie",
+        "country": "US",
+        "aliases": [],
+        "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "type": "Person",
+        "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+        "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+        "name": "Herbie Hancock"
+       }
+      }
+     ],
+     "id": "313396bc-9e23-48b8-a94f-22cad8238fe6"
+    }
+   ],
+   "position": 2
+  },
+  {
+   "id": "964b37d0-1ab2-32cb-a666-bfb510fa3d1e",
+   "track_offset": 0,
+   "track_count": 4,
+   "title": "",
+   "format_id": "fa46fab8-4c29-495a-b2fa-7bc14257dcca",
+   "tracks": [
+    {
+     "artist_credit": [
+      {
+       "artist": {
+        "type": "Person",
+        "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "aliases": [],
+        "country": "US",
+        "sort_name": "Hancock, Herbie",
+        "name": "Herbie Hancock",
+        "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+        "disambiguation": "US jazz pianist, keyboardist, bandleader and composer"
+       },
+       "joinphrase": "",
+       "name": "Herbie Hancock"
+      }
+     ],
+     "id": "6ea4b02c-8f67-4043-9b03-0978c12875a4",
+     "length": 938000,
+     "recording": {
+      "disambiguation": "",
+      "work_relations": [],
+      "title": "Chameleon (4.0 mix)",
+      "tags": [],
+      "artist_credit": [
+       {
+        "name": "Herbie Hancock",
+        "joinphrase": "",
+        "artist": {
+         "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+         "name": "Herbie Hancock",
+         "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+         "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "type": "Person",
+         "sort_name": "Hancock, Herbie",
+         "country": "US"
+        }
+       }
+      ],
+      "genres": [],
+      "isrcs": [],
+      "video": false,
+      "aliases": [],
+      "length": 938000,
+      "id": "f77473f6-ede0-48ae-9f01-d7f71d69d9d9",
+      "first_release_date": "2016"
+     },
+     "number": "1",
+     "position": 1,
+     "title": "Chameleon (4.0 mix)"
+    },
+    {
+     "length": 399000,
+     "number": "2",
+     "recording": {
+      "first_release_date": "2016-05-20",
+      "id": "6635c20b-9161-4e09-a93d-f6fda12e9347",
+      "length": 399000,
+      "video": false,
+      "aliases": [],
+      "isrcs": [],
+      "artist_credit": [
+       {
+        "joinphrase": "",
+        "name": "Herbie Hancock",
+        "artist": {
+         "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+         "name": "Herbie Hancock",
+         "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+         "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "type": "Person",
+         "country": "US",
+         "sort_name": "Hancock, Herbie"
+        }
+       }
+      ],
+      "genres": [],
+      "tags": [],
+      "title": "Watermelon Man (4.0 mix)",
+      "disambiguation": "",
+      "work_relations": []
+     },
+     "position": 2,
+     "title": "Watermelon Man (4.0 mix)",
+     "artist_credit": [
+      {
+       "name": "Herbie Hancock",
+       "joinphrase": "",
+       "artist": {
+        "name": "Herbie Hancock",
+        "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+        "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+        "type": "Person",
+        "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "aliases": [],
+        "country": "US",
+        "sort_name": "Hancock, Herbie"
+       }
+      }
+     ],
+     "id": "dfd2b652-89a4-432d-8ced-e26608b335e8"
+    },
+    {
+     "recording": {
+      "length": 622000,
+      "id": "e7f9daa1-8f7c-4125-bb7d-3f5d7c9a7c3e",
+      "first_release_date": "2016",
+      "title": "Sly (4.0 mix)",
+      "work_relations": [],
+      "disambiguation": "",
+      "tags": [],
+      "isrcs": [],
+      "genres": [],
+      "artist_credit": [
+       {
+        "artist": {
+         "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "type": "Person",
+         "country": "US",
+         "sort_name": "Hancock, Herbie",
+         "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+         "name": "Herbie Hancock",
+         "disambiguation": "US jazz pianist, keyboardist, bandleader and composer"
+        },
+        "name": "Herbie Hancock",
+        "joinphrase": ""
+       }
+      ],
+      "aliases": [],
+      "video": false
+     },
+     "number": "3",
+     "length": 622000,
+     "title": "Sly (4.0 mix)",
+     "position": 3,
+     "id": "ccad1c08-7310-4372-89b3-e1bbb76edcab",
+     "artist_credit": [
+      {
+       "artist": {
+        "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "type": "Person",
+        "country": "US",
+        "sort_name": "Hancock, Herbie",
+        "aliases": [],
+        "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+        "name": "Herbie Hancock",
+        "disambiguation": "US jazz pianist, keyboardist, bandleader and composer"
+       },
+       "joinphrase": "",
+       "name": "Herbie Hancock"
+      }
+     ]
+    },
+    {
+     "title": "Vein Melter (4.0 mix)",
+     "position": 4,
+     "number": "4",
+     "recording": {
+      "id": "65d20c32-2878-4f9a-a052-a7f347e8ba80",
+      "first_release_date": "2016",
+      "length": 549640,
+      "isrcs": [],
+      "artist_credit": [
+       {
+        "joinphrase": "",
+        "name": "Herbie Hancock",
+        "artist": {
+         "country": "US",
+         "sort_name": "Hancock, Herbie",
+         "type": "Person",
+         "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+         "name": "Herbie Hancock",
+         "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd"
+        }
+       }
+      ],
+      "genres": [],
+      "video": false,
+      "aliases": [],
+      "title": "Vein Melter (4.0 mix)",
+      "disambiguation": "",
+      "work_relations": [],
+      "tags": []
+     },
+     "length": 549640,
+     "id": "6b0c4461-df16-494f-af06-58008aa2b002",
+     "artist_credit": [
+      {
+       "joinphrase": "",
+       "name": "Herbie Hancock",
+       "artist": {
+        "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+        "name": "Herbie Hancock",
+        "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+        "aliases": [],
+        "country": "US",
+        "sort_name": "Hancock, Herbie",
+        "type": "Person",
+        "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+       }
+      }
+     ]
+    }
+   ],
+   "position": 3,
+   "format": "Hybrid SACD (SACD layer, multichannel)"
+  }
+ ],
+ "asin": "B01EOP146A",
+ "text_representation": {
+  "script": "Latn",
+  "language": "eng"
+ },
+ "disambiguation": "",
+ "url_relations": [],
+ "title": "Head Hunters",
+ "country": "US",
+ "tags": [],
+ "artist_credit": [
+  {
+   "joinphrase": "",
+   "name": "Herbie Hancock",
+   "artist": {
+    "country": "US",
+    "tags": [],
+    "sort_name": "Hancock, Herbie",
+    "type": "Person",
+    "type_id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+    "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+    "name": "Herbie Hancock",
+    "aliases": [],
+    "genres": [],
+    "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd"
+   }
+  }
+ ],
+ "genres": [],
+ "cover_art_archive": {
+  "artwork": true,
+  "back": false,
+  "front": true,
+  "darkened": false,
+  "count": 1
+ },
+ "aliases": [],
+ "status_id": "4e304316-386d-3409-af2e-78857eec5cfe",
+ "packaging": "Other",
+ "release_events": [
+  {
+   "area": {
+    "type": null,
+    "iso_3166_1_codes": [
+     "US"
+    ],
+    "type_id": null,
+    "sort_name": "United States",
+    "name": "United States",
+    "disambiguation": "",
+    "id": "489ce91b-6658-3307-9877-795b68554c98"
+   },
+   "date": "2016"
+  }
+ ],
+ "id": "4908b149-5db4-4d4b-a088-aaa2260bf975"
+}

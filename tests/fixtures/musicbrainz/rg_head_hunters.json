@@ -1,0 +1,3149 @@
+{
+ "genres": [
+  {
+   "id": "89255676-1f14-4dd8-bbad-fca839d6aff4",
+   "count": 1,
+   "disambiguation": "",
+   "name": "electronic"
+  },
+  {
+   "count": 3,
+   "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+   "disambiguation": "",
+   "name": "funk"
+  },
+  {
+   "disambiguation": "",
+   "name": "hard bop",
+   "count": 3,
+   "id": "8c083468-2dce-4a31-ae77-433af3deafd3"
+  },
+  {
+   "disambiguation": "",
+   "name": "jazz",
+   "count": 11,
+   "id": "a715278f-1580-409f-8078-4ffbc800e08b"
+  },
+  {
+   "count": 3,
+   "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+   "disambiguation": "",
+   "name": "jazz fusion"
+  },
+  {
+   "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+   "count": 6,
+   "disambiguation": "",
+   "name": "jazz-funk"
+  },
+  {
+   "name": "post-bop",
+   "disambiguation": "",
+   "count": 1,
+   "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d"
+  }
+ ],
+ "first-release-date": "1973-10-13",
+ "primary-type": "Album",
+ "releases": [
+  {
+   "title": "Head Hunters",
+   "packaging-id": null,
+   "disambiguation": "",
+   "media": [
+    {
+     "format": "12\" Vinyl",
+     "position": 1,
+     "title": "",
+     "track-count": 4,
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+     "id": "0dbbd9eb-b0a0-3cb7-9c8f-650a136b8171"
+    }
+   ],
+   "artist-credit": [
+    {
+     "artist": {
+      "sort-name": "Hancock, Herbie",
+      "country": "US",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "name": "Herbie Hancock",
+      "type": "Person",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "genres": [
+       {
+        "name": "classical",
+        "disambiguation": "",
+        "count": 1,
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4"
+       },
+       {
+        "disambiguation": "",
+        "name": "electro",
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "count": 5
+       },
+       {
+        "count": 2,
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "disambiguation": "",
+        "name": "funk"
+       },
+       {
+        "disambiguation": "",
+        "name": "hard bop",
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6
+       },
+       {
+        "count": 12,
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "disambiguation": "",
+        "name": "jazz"
+       },
+       {
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6,
+        "disambiguation": "",
+        "name": "jazz fusion"
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz-funk",
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "count": 5
+       },
+       {
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "count": 2,
+        "disambiguation": "",
+        "name": "modal jazz"
+       },
+       {
+        "count": 2,
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "name": "post-bop",
+        "disambiguation": ""
+       },
+       {
+        "name": "soul jazz",
+        "disambiguation": "",
+        "count": 1,
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8"
+       }
+      ],
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd"
+     },
+     "joinphrase": "",
+     "name": "Herbie Hancock"
+    }
+   ],
+   "release-events": [
+    {
+     "area": {
+      "name": "United States",
+      "type": null,
+      "sort-name": "United States",
+      "disambiguation": "",
+      "iso-3166-1-codes": [
+       "US"
+      ],
+      "id": "489ce91b-6658-3307-9877-795b68554c98",
+      "type-id": null
+     },
+     "date": "1973-10-13"
+    }
+   ],
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
+   "packaging": null,
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "barcode": "",
+   "id": "267a7c89-3624-4b7a-b7a2-aefc2bdc5e89",
+   "status": "Official",
+   "date": "1973-10-13",
+   "country": "US",
+   "quality": "normal",
+   "genres": []
+  },
+  {
+   "artist-credit": [
+    {
+     "artist": {
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "genres": [
+       {
+        "name": "classical",
+        "disambiguation": "",
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "count": 1
+       },
+       {
+        "count": 5,
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "name": "electro",
+        "disambiguation": ""
+       },
+       {
+        "disambiguation": "",
+        "name": "funk",
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2
+       },
+       {
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6,
+        "name": "hard bop",
+        "disambiguation": ""
+       },
+       {
+        "count": 12,
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "name": "jazz",
+        "disambiguation": ""
+       },
+       {
+        "name": "jazz fusion",
+        "disambiguation": "",
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6
+       },
+       {
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "name": "jazz-funk",
+        "disambiguation": ""
+       },
+       {
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "count": 2,
+        "disambiguation": "",
+        "name": "modal jazz"
+       },
+       {
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2,
+        "disambiguation": "",
+        "name": "post-bop"
+       },
+       {
+        "disambiguation": "",
+        "name": "soul jazz",
+        "count": 1,
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8"
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "type": "Person",
+      "name": "Herbie Hancock",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "country": "US",
+      "sort-name": "Hancock, Herbie"
+     },
+     "name": "Herbie Hancock",
+     "joinphrase": ""
+    }
+   ],
+   "disambiguation": "",
+   "media": [
+    {
+     "position": 1,
+     "format": "12\" Vinyl",
+     "title": "",
+     "track-count": 4,
+     "id": "392b2551-8a3e-3b77-affa-ee147b6a066a",
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64"
+    }
+   ],
+   "packaging-id": null,
+   "title": "Head Hunters",
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
+   "release-events": [
+    {
+     "area": {
+      "type-id": null,
+      "iso-3166-1-codes": [
+       "US"
+      ],
+      "id": "489ce91b-6658-3307-9877-795b68554c98",
+      "sort-name": "United States",
+      "disambiguation": "",
+      "name": "United States",
+      "type": null
+     },
+     "date": "1973-10-13"
+    }
+   ],
+   "status": "Official",
+   "id": "78edc505-ea7b-3212-ab93-46277bb4a66d",
+   "barcode": null,
+   "packaging": null,
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "genres": [],
+   "quality": "normal",
+   "country": "US",
+   "date": "1973-10-13"
+  },
+  {
+   "release-events": [
+    {
+     "date": "1973",
+     "area": {
+      "type": null,
+      "name": "Japan",
+      "disambiguation": "",
+      "sort-name": "Japan",
+      "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+      "iso-3166-1-codes": [
+       "JP"
+      ],
+      "type-id": null
+     }
+    }
+   ],
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
+   "title": "Head Hunters",
+   "disambiguation": "",
+   "media": [
+    {
+     "track-count": 4,
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+     "id": "81b7b7f6-22ed-3f22-901d-dad1680fb84b",
+     "format": "12\" Vinyl",
+     "position": 1,
+     "title": ""
+    }
+   ],
+   "artist-credit": [
+    {
+     "artist": {
+      "sort-name": "Hancock, Herbie",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "country": "US",
+      "name": "Herbie Hancock",
+      "type": "Person",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "genres": [
+       {
+        "name": "classical",
+        "disambiguation": "",
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "count": 1
+       },
+       {
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "count": 5,
+        "disambiguation": "",
+        "name": "electro"
+       },
+       {
+        "name": "funk",
+        "disambiguation": "",
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2
+       },
+       {
+        "count": 6,
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "name": "hard bop",
+        "disambiguation": ""
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz",
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "count": 12
+       },
+       {
+        "count": 6,
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "name": "jazz fusion",
+        "disambiguation": ""
+       },
+       {
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "disambiguation": "",
+        "name": "jazz-funk"
+       },
+       {
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "count": 2,
+        "name": "modal jazz",
+        "disambiguation": ""
+       },
+       {
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2,
+        "disambiguation": "",
+        "name": "post-bop"
+       },
+       {
+        "disambiguation": "",
+        "name": "soul jazz",
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "count": 1
+       }
+      ],
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd"
+     },
+     "joinphrase": "",
+     "name": "Herbie Hancock"
+    }
+   ],
+   "date": "1973",
+   "country": "JP",
+   "quality": "normal",
+   "genres": [],
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "Cardboard/Paper Sleeve",
+   "barcode": "",
+   "id": "52dda2f2-d7ee-4ec5-b00e-b1f4f86ebb95",
+   "status": "Official"
+  },
+  {
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
+   "release-events": [
+    {
+     "date": "1974",
+     "area": {
+      "name": "United States",
+      "type": null,
+      "sort-name": "United States",
+      "disambiguation": "",
+      "iso-3166-1-codes": [
+       "US"
+      ],
+      "id": "489ce91b-6658-3307-9877-795b68554c98",
+      "type-id": null
+     }
+    }
+   ],
+   "artist-credit": [
+    {
+     "artist": {
+      "genres": [
+       {
+        "disambiguation": "",
+        "name": "classical",
+        "count": 1,
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4"
+       },
+       {
+        "name": "electro",
+        "disambiguation": "",
+        "count": 5,
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4"
+       },
+       {
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2,
+        "disambiguation": "",
+        "name": "funk"
+       },
+       {
+        "name": "hard bop",
+        "disambiguation": "",
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6
+       },
+       {
+        "count": 12,
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "disambiguation": "",
+        "name": "jazz"
+       },
+       {
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6,
+        "name": "jazz fusion",
+        "disambiguation": ""
+       },
+       {
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "name": "jazz-funk",
+        "disambiguation": ""
+       },
+       {
+        "disambiguation": "",
+        "name": "modal jazz",
+        "count": 2,
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e"
+       },
+       {
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2,
+        "disambiguation": "",
+        "name": "post-bop"
+       },
+       {
+        "name": "soul jazz",
+        "disambiguation": "",
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "count": 1
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "country": "US",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "sort-name": "Hancock, Herbie",
+      "type": "Person",
+      "name": "Herbie Hancock"
+     },
+     "joinphrase": "",
+     "name": "Herbie Hancock"
+    }
+   ],
+   "media": [
+    {
+     "title": "",
+     "position": 1,
+     "format": "12\" Vinyl",
+     "id": "6f2cc0d5-ca7c-301f-90f2-567600bf83ed",
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+     "track-count": 4
+    }
+   ],
+   "disambiguation": "",
+   "title": "Head Hunters",
+   "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
+   "genres": [],
+   "quality": "normal",
+   "country": "US",
+   "date": "1974",
+   "status": "Official",
+   "id": "d3ce4a5b-303b-48da-8929-e05a46f8c87e",
+   "barcode": "",
+   "packaging": "Cardboard/Paper Sleeve",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe"
+  },
+  {
+   "barcode": "07464327312",
+   "packaging": null,
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
+   "id": "8f2f47b4-880d-30be-a525-cc9be061c909",
+   "country": "US",
+   "date": "1984",
+   "genres": [],
+   "quality": "normal",
+   "disambiguation": "",
+   "media": [
+    {
+     "id": "223ca3eb-af7c-35a9-9ec4-acb4a21d0d2b",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "track-count": 4,
+     "title": "",
+     "position": 1,
+     "format": "CD"
+    }
+   ],
+   "packaging-id": null,
+   "title": "Head Hunters",
+   "artist-credit": [
+    {
+     "artist": {
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "genres": [
+       {
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "count": 1,
+        "disambiguation": "",
+        "name": "classical"
+       },
+       {
+        "disambiguation": "",
+        "name": "electro",
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "count": 5
+       },
+       {
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2,
+        "disambiguation": "",
+        "name": "funk"
+       },
+       {
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6,
+        "disambiguation": "",
+        "name": "hard bop"
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz",
+        "count": 12,
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b"
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz fusion",
+        "count": 6,
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4"
+       },
+       {
+        "name": "jazz-funk",
+        "disambiguation": "",
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911"
+       },
+       {
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "count": 2,
+        "disambiguation": "",
+        "name": "modal jazz"
+       },
+       {
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2,
+        "disambiguation": "",
+        "name": "post-bop"
+       },
+       {
+        "disambiguation": "",
+        "name": "soul jazz",
+        "count": 1,
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8"
+       }
+      ],
+      "name": "Herbie Hancock",
+      "type": "Person",
+      "sort-name": "Hancock, Herbie",
+      "country": "US",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer"
+     },
+     "name": "Herbie Hancock",
+     "joinphrase": ""
+    }
+   ],
+   "release-events": [
+    {
+     "date": "1984",
+     "area": {
+      "type": null,
+      "name": "United States",
+      "disambiguation": "",
+      "sort-name": "United States",
+      "id": "489ce91b-6658-3307-9877-795b68554c98",
+      "iso-3166-1-codes": [
+       "US"
+      ],
+      "type-id": null
+     }
+    }
+   ],
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   }
+  },
+  {
+   "release-events": [
+    {
+     "area": {
+      "type-id": null,
+      "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+      "iso-3166-1-codes": [
+       "JP"
+      ],
+      "disambiguation": "",
+      "sort-name": "Japan",
+      "type": null,
+      "name": "Japan"
+     },
+     "date": "1986-07-21"
+    }
+   ],
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "title": "Head Hunters",
+   "disambiguation": "",
+   "media": [
+    {
+     "id": "c23fa794-1711-49ca-9e3d-4f6272bdd5f8",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "track-count": 4,
+     "title": "",
+     "position": 1,
+     "format": "CD"
+    }
+   ],
+   "artist-credit": [
+    {
+     "artist": {
+      "genres": [
+       {
+        "name": "classical",
+        "disambiguation": "",
+        "count": 1,
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4"
+       },
+       {
+        "disambiguation": "",
+        "name": "electro",
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "count": 5
+       },
+       {
+        "count": 2,
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "name": "funk",
+        "disambiguation": ""
+       },
+       {
+        "count": 6,
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "disambiguation": "",
+        "name": "hard bop"
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz",
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "count": 12
+       },
+       {
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6,
+        "disambiguation": "",
+        "name": "jazz fusion"
+       },
+       {
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "name": "jazz-funk",
+        "disambiguation": ""
+       },
+       {
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "count": 2,
+        "name": "modal jazz",
+        "disambiguation": ""
+       },
+       {
+        "name": "post-bop",
+        "disambiguation": "",
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2
+       },
+       {
+        "count": 1,
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "name": "soul jazz",
+        "disambiguation": ""
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "country": "US",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "sort-name": "Hancock, Herbie",
+      "type": "Person",
+      "name": "Herbie Hancock"
+     },
+     "name": "Herbie Hancock",
+     "joinphrase": ""
+    }
+   ],
+   "date": "1986-07-21",
+   "country": "JP",
+   "quality": "normal",
+   "genres": [
+    {
+     "disambiguation": "",
+     "name": "jazz",
+     "count": 1,
+     "id": "a715278f-1580-409f-8078-4ffbc800e08b"
+    },
+    {
+     "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+     "count": 1,
+     "disambiguation": "",
+     "name": "jazz-funk"
+    }
+   ],
+   "packaging": "Jewel Case",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "barcode": "4988009521855",
+   "id": "ed1fcc3f-ee19-41fa-9299-aaa5981ddf5d",
+   "status": "Official"
+  },
+  {
+   "id": "23ff7ff5-2e82-3af4-b642-9df78d3ab736",
+   "status": "Official",
+   "packaging": null,
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "barcode": "5099747123924",
+   "quality": "normal",
+   "genres": [],
+   "date": "1992-05-04",
+   "country": "AU",
+   "artist-credit": [
+    {
+     "name": "Herbie Hancock",
+     "joinphrase": "",
+     "artist": {
+      "type": "Person",
+      "name": "Herbie Hancock",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "country": "US",
+      "sort-name": "Hancock, Herbie",
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "genres": [
+       {
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "count": 1,
+        "name": "classical",
+        "disambiguation": ""
+       },
+       {
+        "name": "electro",
+        "disambiguation": "",
+        "count": 5,
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4"
+       },
+       {
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2,
+        "name": "funk",
+        "disambiguation": ""
+       },
+       {
+        "name": "hard bop",
+        "disambiguation": "",
+        "count": 6,
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3"
+       },
+       {
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "count": 12,
+        "name": "jazz",
+        "disambiguation": ""
+       },
+       {
+        "count": 6,
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "disambiguation": "",
+        "name": "jazz fusion"
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz-funk",
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911"
+       },
+       {
+        "count": 2,
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "disambiguation": "",
+        "name": "modal jazz"
+       },
+       {
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2,
+        "disambiguation": "",
+        "name": "post-bop"
+       },
+       {
+        "count": 1,
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "name": "soul jazz",
+        "disambiguation": ""
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+     }
+    }
+   ],
+   "title": "Head Hunters",
+   "packaging-id": null,
+   "disambiguation": "",
+   "media": [
+    {
+     "title": "",
+     "position": 1,
+     "format": "CD",
+     "id": "21a1623e-d80c-3611-a75f-6a530c8bc942",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "track-count": 4
+    }
+   ],
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-events": [
+    {
+     "area": {
+      "type": null,
+      "name": "Australia",
+      "disambiguation": "",
+      "sort-name": "Australia",
+      "id": "106e0bec-b638-3b37-b731-f53d507dc00e",
+      "iso-3166-1-codes": [
+       "AU"
+      ],
+      "type-id": null
+     },
+     "date": "1992-05-04"
+    }
+   ]
+  },
+  {
+   "barcode": "07464474782",
+   "packaging": "Jewel Case",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
+   "id": "f07a3086-c0d8-4ea9-9fa7-e5d01bd9e7fd",
+   "country": "US",
+   "date": "1992-05-04",
+   "genres": [],
+   "quality": "normal",
+   "disambiguation": "Columbia Jazz Contemporary Masters",
+   "media": [
+    {
+     "title": "",
+     "position": 1,
+     "format": "CD",
+     "id": "fd7f1926-7028-36af-a9fe-4f0b4558d2fa",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "track-count": 4
+    }
+   ],
+   "title": "Head Hunters",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "artist-credit": [
+    {
+     "joinphrase": "",
+     "name": "Herbie Hancock",
+     "artist": {
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "genres": [
+       {
+        "disambiguation": "",
+        "name": "classical",
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "count": 1
+       },
+       {
+        "name": "electro",
+        "disambiguation": "",
+        "count": 5,
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4"
+       },
+       {
+        "count": 2,
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "disambiguation": "",
+        "name": "funk"
+       },
+       {
+        "disambiguation": "",
+        "name": "hard bop",
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6
+       },
+       {
+        "name": "jazz",
+        "disambiguation": "",
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "count": 12
+       },
+       {
+        "count": 6,
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "name": "jazz fusion",
+        "disambiguation": ""
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz-funk",
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911"
+       },
+       {
+        "disambiguation": "",
+        "name": "modal jazz",
+        "count": 2,
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e"
+       },
+       {
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2,
+        "disambiguation": "",
+        "name": "post-bop"
+       },
+       {
+        "count": 1,
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "disambiguation": "",
+        "name": "soul jazz"
+       }
+      ],
+      "name": "Herbie Hancock",
+      "type": "Person",
+      "sort-name": "Hancock, Herbie",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "country": "US"
+     }
+    }
+   ],
+   "release-events": [
+    {
+     "date": "1992-05-04",
+     "area": {
+      "type-id": null,
+      "id": "489ce91b-6658-3307-9877-795b68554c98",
+      "iso-3166-1-codes": [
+       "US"
+      ],
+      "disambiguation": "",
+      "sort-name": "United States",
+      "type": null,
+      "name": "United States"
+     }
+    }
+   ],
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   }
+  },
+  {
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
+   "release-events": [
+    {
+     "date": "1992",
+     "area": {
+      "disambiguation": "",
+      "sort-name": "Europe",
+      "type": null,
+      "name": "Europe",
+      "type-id": null,
+      "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
+      "iso-3166-1-codes": [
+       "XE"
+      ]
+     }
+    }
+   ],
+   "artist-credit": [
+    {
+     "artist": {
+      "country": "US",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "sort-name": "Hancock, Herbie",
+      "type": "Person",
+      "name": "Herbie Hancock",
+      "genres": [
+       {
+        "disambiguation": "",
+        "name": "classical",
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "count": 1
+       },
+       {
+        "disambiguation": "",
+        "name": "electro",
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "count": 5
+       },
+       {
+        "count": 2,
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "disambiguation": "",
+        "name": "funk"
+       },
+       {
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6,
+        "name": "hard bop",
+        "disambiguation": ""
+       },
+       {
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "count": 12,
+        "disambiguation": "",
+        "name": "jazz"
+       },
+       {
+        "name": "jazz fusion",
+        "disambiguation": "",
+        "count": 6,
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4"
+       },
+       {
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "count": 5,
+        "name": "jazz-funk",
+        "disambiguation": ""
+       },
+       {
+        "count": 2,
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "name": "modal jazz",
+        "disambiguation": ""
+       },
+       {
+        "disambiguation": "",
+        "name": "post-bop",
+        "count": 2,
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d"
+       },
+       {
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "count": 1,
+        "name": "soul jazz",
+        "disambiguation": ""
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd"
+     },
+     "joinphrase": "",
+     "name": "Herbie Hancock"
+    }
+   ],
+   "disambiguation": "",
+   "media": [
+    {
+     "format": "CD",
+     "position": 1,
+     "title": "",
+     "track-count": 4,
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "id": "46d6c21d-ae20-39de-b4a9-55da07f7316a"
+    }
+   ],
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "title": "Head Hunters",
+   "genres": [],
+   "quality": "normal",
+   "country": "XE",
+   "date": "1992",
+   "status": "Official",
+   "id": "e969c761-f053-4be7-bc06-325de4b80e62",
+   "barcode": "5099747123924",
+   "packaging": "Jewel Case",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe"
+  },
+  {
+   "barcode": "074646512326",
+   "packaging": null,
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
+   "id": "9de3cb3b-d95e-3da2-be09-47fbe55552e6",
+   "country": "US",
+   "date": "1997-03-25",
+   "genres": [],
+   "quality": "normal",
+   "disambiguation": "",
+   "media": [
+    {
+     "title": "",
+     "position": 1,
+     "format": "CD",
+     "id": "d6fd07fb-27e1-3c34-8737-c748ec84d096",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "track-count": 4
+    }
+   ],
+   "packaging-id": null,
+   "title": "Head Hunters",
+   "artist-credit": [
+    {
+     "artist": {
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "genres": [
+       {
+        "name": "classical",
+        "disambiguation": "",
+        "count": 1,
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4"
+       },
+       {
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "count": 5,
+        "disambiguation": "",
+        "name": "electro"
+       },
+       {
+        "count": 2,
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "name": "funk",
+        "disambiguation": ""
+       },
+       {
+        "count": 6,
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "name": "hard bop",
+        "disambiguation": ""
+       },
+       {
+        "count": 12,
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "name": "jazz",
+        "disambiguation": ""
+       },
+       {
+        "count": 6,
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "name": "jazz fusion",
+        "disambiguation": ""
+       },
+       {
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "disambiguation": "",
+        "name": "jazz-funk"
+       },
+       {
+        "count": 2,
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "disambiguation": "",
+        "name": "modal jazz"
+       },
+       {
+        "disambiguation": "",
+        "name": "post-bop",
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2
+       },
+       {
+        "name": "soul jazz",
+        "disambiguation": "",
+        "count": 1,
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8"
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "type": "Person",
+      "name": "Herbie Hancock",
+      "country": "US",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "sort-name": "Hancock, Herbie"
+     },
+     "name": "Herbie Hancock",
+     "joinphrase": ""
+    }
+   ],
+   "release-events": [
+    {
+     "area": {
+      "name": "United States",
+      "type": null,
+      "sort-name": "United States",
+      "disambiguation": "",
+      "iso-3166-1-codes": [
+       "US"
+      ],
+      "id": "489ce91b-6658-3307-9877-795b68554c98",
+      "type-id": null
+     },
+     "date": "1997-03-25"
+    }
+   ],
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   }
+  },
+  {
+   "barcode": "4988009933993",
+   "packaging": null,
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
+   "id": "7b5f7b39-bb0b-354e-a2de-b8968b0d8242",
+   "country": "JP",
+   "date": "1997-10-22",
+   "genres": [],
+   "quality": "normal",
+   "media": [
+    {
+     "format": "CD",
+     "position": 1,
+     "title": "",
+     "track-count": 4,
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "id": "6b18e38f-a858-349d-856d-a7fbf9635c6b"
+    }
+   ],
+   "disambiguation": "",
+   "title": "Head Hunters",
+   "packaging-id": null,
+   "artist-credit": [
+    {
+     "artist": {
+      "type": "Person",
+      "name": "Herbie Hancock",
+      "country": "US",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "sort-name": "Hancock, Herbie",
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "genres": [
+       {
+        "name": "classical",
+        "disambiguation": "",
+        "count": 1,
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4"
+       },
+       {
+        "name": "electro",
+        "disambiguation": "",
+        "count": 5,
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4"
+       },
+       {
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2,
+        "disambiguation": "",
+        "name": "funk"
+       },
+       {
+        "name": "hard bop",
+        "disambiguation": "",
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6
+       },
+       {
+        "name": "jazz",
+        "disambiguation": "",
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "count": 12
+       },
+       {
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6,
+        "name": "jazz fusion",
+        "disambiguation": ""
+       },
+       {
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "disambiguation": "",
+        "name": "jazz-funk"
+       },
+       {
+        "count": 2,
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "name": "modal jazz",
+        "disambiguation": ""
+       },
+       {
+        "name": "post-bop",
+        "disambiguation": "",
+        "count": 2,
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d"
+       },
+       {
+        "count": 1,
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "disambiguation": "",
+        "name": "soul jazz"
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+     },
+     "name": "Herbie Hancock",
+     "joinphrase": ""
+    }
+   ],
+   "release-events": [
+    {
+     "date": "1997-10-22",
+     "area": {
+      "type-id": null,
+      "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+      "iso-3166-1-codes": [
+       "JP"
+      ],
+      "disambiguation": "",
+      "sort-name": "Japan",
+      "type": null,
+      "name": "Japan"
+     }
+    }
+   ],
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   }
+  },
+  {
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-events": [
+    {
+     "area": {
+      "name": "Canada",
+      "type": null,
+      "sort-name": "Canada",
+      "disambiguation": "",
+      "iso-3166-1-codes": [
+       "CA"
+      ],
+      "id": "71bbafaa-e825-3e15-8ca9-017dcad1748b",
+      "type-id": null
+     },
+     "date": "1997"
+    }
+   ],
+   "artist-credit": [
+    {
+     "name": "Herbie Hancock",
+     "joinphrase": "",
+     "artist": {
+      "genres": [
+       {
+        "disambiguation": "",
+        "name": "classical",
+        "count": 1,
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4"
+       },
+       {
+        "count": 5,
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "name": "electro",
+        "disambiguation": ""
+       },
+       {
+        "name": "funk",
+        "disambiguation": "",
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2
+       },
+       {
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6,
+        "name": "hard bop",
+        "disambiguation": ""
+       },
+       {
+        "count": 12,
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "name": "jazz",
+        "disambiguation": ""
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz fusion",
+        "count": 6,
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4"
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz-funk",
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911"
+       },
+       {
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "count": 2,
+        "disambiguation": "",
+        "name": "modal jazz"
+       },
+       {
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2,
+        "disambiguation": "",
+        "name": "post-bop"
+       },
+       {
+        "name": "soul jazz",
+        "disambiguation": "",
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "count": 1
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "country": "US",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "sort-name": "Hancock, Herbie",
+      "type": "Person",
+      "name": "Herbie Hancock"
+     }
+    }
+   ],
+   "title": "Head Hunters",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "media": [
+    {
+     "id": "4aa5b309-6e5f-35dd-89be-aef8449320ef",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "track-count": 4,
+     "title": "",
+     "position": 1,
+     "format": "CD"
+    }
+   ],
+   "disambiguation": "",
+   "quality": "normal",
+   "genres": [],
+   "date": "1997",
+   "country": "CA",
+   "id": "14df7643-5409-483e-bf48-171518d2d2fd",
+   "status": "Official",
+   "packaging": "Jewel Case",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "barcode": "074646512326"
+  },
+  {
+   "date": "1997",
+   "country": "XE",
+   "quality": "normal",
+   "genres": [],
+   "packaging": "Jewel Case",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "barcode": "5099706512325",
+   "id": "b4182606-bbdd-43d4-9920-d42887f4a062",
+   "status": "Official",
+   "release-events": [
+    {
+     "area": {
+      "type-id": null,
+      "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
+      "iso-3166-1-codes": [
+       "XE"
+      ],
+      "disambiguation": "",
+      "sort-name": "Europe",
+      "type": null,
+      "name": "Europe"
+     },
+     "date": "1997"
+    }
+   ],
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "title": "Head Hunters",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "disambiguation": "",
+   "media": [
+    {
+     "title": "",
+     "position": 1,
+     "format": "CD",
+     "id": "00e0d7d2-3abb-32a5-9fe2-7aed18e1b127",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "track-count": 4
+    }
+   ],
+   "artist-credit": [
+    {
+     "joinphrase": "",
+     "name": "Herbie Hancock",
+     "artist": {
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "genres": [
+       {
+        "count": 1,
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "disambiguation": "",
+        "name": "classical"
+       },
+       {
+        "count": 5,
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "disambiguation": "",
+        "name": "electro"
+       },
+       {
+        "disambiguation": "",
+        "name": "funk",
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2
+       },
+       {
+        "name": "hard bop",
+        "disambiguation": "",
+        "count": 6,
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3"
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz",
+        "count": 12,
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b"
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz fusion",
+        "count": 6,
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4"
+       },
+       {
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "count": 5,
+        "disambiguation": "",
+        "name": "jazz-funk"
+       },
+       {
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "count": 2,
+        "name": "modal jazz",
+        "disambiguation": ""
+       },
+       {
+        "name": "post-bop",
+        "disambiguation": "",
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2
+       },
+       {
+        "disambiguation": "",
+        "name": "soul jazz",
+        "count": 1,
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8"
+       }
+      ],
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "sort-name": "Hancock, Herbie",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "country": "US",
+      "name": "Herbie Hancock",
+      "type": "Person"
+     }
+    }
+   ]
+  },
+  {
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
+   "release-events": [
+    {
+     "date": "1999-07-01",
+     "area": {
+      "name": "Japan",
+      "type": null,
+      "sort-name": "Japan",
+      "disambiguation": "",
+      "iso-3166-1-codes": [
+       "JP"
+      ],
+      "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+      "type-id": null
+     }
+    }
+   ],
+   "artist-credit": [
+    {
+     "artist": {
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "genres": [
+       {
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "count": 1,
+        "name": "classical",
+        "disambiguation": ""
+       },
+       {
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "count": 5,
+        "name": "electro",
+        "disambiguation": ""
+       },
+       {
+        "disambiguation": "",
+        "name": "funk",
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2
+       },
+       {
+        "name": "hard bop",
+        "disambiguation": "",
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6
+       },
+       {
+        "count": 12,
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "name": "jazz",
+        "disambiguation": ""
+       },
+       {
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6,
+        "name": "jazz fusion",
+        "disambiguation": ""
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz-funk",
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911"
+       },
+       {
+        "count": 2,
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "name": "modal jazz",
+        "disambiguation": ""
+       },
+       {
+        "disambiguation": "",
+        "name": "post-bop",
+        "count": 2,
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d"
+       },
+       {
+        "name": "soul jazz",
+        "disambiguation": "",
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "count": 1
+       }
+      ],
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "sort-name": "Hancock, Herbie",
+      "country": "US",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "name": "Herbie Hancock",
+      "type": "Person"
+     },
+     "joinphrase": "",
+     "name": "Herbie Hancock"
+    }
+   ],
+   "packaging-id": null,
+   "title": "Head Hunters",
+   "disambiguation": "",
+   "media": [
+    {
+     "id": "f3f1f44c-fc91-3f92-a2db-4cb5928ceefc",
+     "format-id": "5c9021b5-aecf-3339-b78e-c7bbe427c342",
+     "track-count": 4,
+     "title": "",
+     "position": 1,
+     "format": "SACD"
+    }
+   ],
+   "quality": "normal",
+   "genres": [],
+   "date": "1999-07-01",
+   "country": "JP",
+   "id": "abe17833-8f08-4340-809c-2d82bcff7239",
+   "status": "Official",
+   "packaging": null,
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "barcode": "4988009451022"
+  },
+  {
+   "barcode": "5099749522626",
+   "packaging": "Cardboard/Paper Sleeve",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
+   "id": "b0bb54d0-f1b9-4727-9938-bc0ca6bd0833",
+   "country": null,
+   "date": "1999-10-18",
+   "genres": [],
+   "quality": "normal",
+   "media": [
+    {
+     "track-count": 4,
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "id": "51639e4b-79b5-4d66-830a-d9b8cd51ad39",
+     "format": "CD",
+     "position": 1,
+     "title": ""
+    }
+   ],
+   "disambiguation": "Released in a mini-LP heavy card sleeve with (Japanese style) obi strip and thin card plain white inner sleeve.",
+   "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
+   "title": "Head Hunters",
+   "artist-credit": [
+    {
+     "artist": {
+      "type": "Person",
+      "name": "Herbie Hancock",
+      "country": "US",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "sort-name": "Hancock, Herbie",
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "genres": [
+       {
+        "count": 1,
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "disambiguation": "",
+        "name": "classical"
+       },
+       {
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "count": 5,
+        "disambiguation": "",
+        "name": "electro"
+       },
+       {
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2,
+        "name": "funk",
+        "disambiguation": ""
+       },
+       {
+        "disambiguation": "",
+        "name": "hard bop",
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6
+       },
+       {
+        "name": "jazz",
+        "disambiguation": "",
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "count": 12
+       },
+       {
+        "count": 6,
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "disambiguation": "",
+        "name": "jazz fusion"
+       },
+       {
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "count": 5,
+        "name": "jazz-funk",
+        "disambiguation": ""
+       },
+       {
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "count": 2,
+        "disambiguation": "",
+        "name": "modal jazz"
+       },
+       {
+        "count": 2,
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "name": "post-bop",
+        "disambiguation": ""
+       },
+       {
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "count": 1,
+        "disambiguation": "",
+        "name": "soul jazz"
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+     },
+     "joinphrase": "",
+     "name": "Herbie Hancock"
+    }
+   ],
+   "release-events": [
+    {
+     "date": "1999-10-18",
+     "area": null
+    }
+   ],
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   }
+  },
+  {
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "title": "Head Hunters",
+   "disambiguation": "",
+   "media": [
+    {
+     "position": 1,
+     "format": "CD",
+     "title": "",
+     "track-count": 4,
+     "id": "81581195-1ce6-4292-b443-099be683012a",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31"
+    }
+   ],
+   "artist-credit": [
+    {
+     "joinphrase": "",
+     "name": "Herbie Hancock",
+     "artist": {
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "genres": [
+       {
+        "disambiguation": "",
+        "name": "classical",
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "count": 1
+       },
+       {
+        "name": "electro",
+        "disambiguation": "",
+        "count": 5,
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4"
+       },
+       {
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2,
+        "disambiguation": "",
+        "name": "funk"
+       },
+       {
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6,
+        "name": "hard bop",
+        "disambiguation": ""
+       },
+       {
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "count": 12,
+        "name": "jazz",
+        "disambiguation": ""
+       },
+       {
+        "name": "jazz fusion",
+        "disambiguation": "",
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz-funk",
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "count": 5
+       },
+       {
+        "count": 2,
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "disambiguation": "",
+        "name": "modal jazz"
+       },
+       {
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2,
+        "disambiguation": "",
+        "name": "post-bop"
+       },
+       {
+        "name": "soul jazz",
+        "disambiguation": "",
+        "count": 1,
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8"
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "type": "Person",
+      "name": "Herbie Hancock",
+      "country": "US",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "sort-name": "Hancock, Herbie"
+     }
+    }
+   ],
+   "release-events": [
+    {
+     "area": {
+      "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+      "iso-3166-1-codes": [
+       "JP"
+      ],
+      "type-id": null,
+      "type": null,
+      "name": "Japan",
+      "disambiguation": "",
+      "sort-name": "Japan"
+     },
+     "date": "2001-03-23"
+    }
+   ],
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "Jewel Case",
+   "barcode": "4988009965390",
+   "id": "1c9d1fc6-41d9-4d24-b693-08e5b65540df",
+   "status": "Official",
+   "date": "2001-03-23",
+   "country": "JP",
+   "quality": "normal",
+   "genres": []
+  },
+  {
+   "barcode": "5099706512356",
+   "packaging": "Jewel Case",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
+   "id": "34361468-4a06-4847-953c-f31bfabe9006",
+   "country": "US",
+   "date": "2004-02-02",
+   "genres": [],
+   "quality": "normal",
+   "media": [
+    {
+     "track-count": 4,
+     "format-id": "1a168dbd-d7ce-381d-a38a-3948de2cb4d6",
+     "id": "f144d2aa-40ea-3620-bc8b-841c546aded9",
+     "format": "Hybrid SACD (CD layer)",
+     "position": 1,
+     "title": ""
+    },
+    {
+     "title": "",
+     "format": "Hybrid SACD (SACD layer)",
+     "position": 2,
+     "format-id": "2ee0ef3d-5c51-37ec-bbd9-0dcd72005174",
+     "id": "f1bd0e40-b704-3f74-92e5-62b2bf46db70",
+     "track-count": 8
+    }
+   ],
+   "disambiguation": "",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "title": "Head Hunters",
+   "artist-credit": [
+    {
+     "joinphrase": "",
+     "name": "Herbie Hancock",
+     "artist": {
+      "sort-name": "Hancock, Herbie",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "country": "US",
+      "name": "Herbie Hancock",
+      "type": "Person",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "genres": [
+       {
+        "name": "classical",
+        "disambiguation": "",
+        "count": 1,
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4"
+       },
+       {
+        "name": "electro",
+        "disambiguation": "",
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "count": 5
+       },
+       {
+        "disambiguation": "",
+        "name": "funk",
+        "count": 2,
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514"
+       },
+       {
+        "disambiguation": "",
+        "name": "hard bop",
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz",
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "count": 12
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz fusion",
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6
+       },
+       {
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "count": 5,
+        "name": "jazz-funk",
+        "disambiguation": ""
+       },
+       {
+        "name": "modal jazz",
+        "disambiguation": "",
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "count": 2
+       },
+       {
+        "count": 2,
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "name": "post-bop",
+        "disambiguation": ""
+       },
+       {
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "count": 1,
+        "disambiguation": "",
+        "name": "soul jazz"
+       }
+      ],
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd"
+     }
+    }
+   ],
+   "release-events": [
+    {
+     "date": "2004-02-02",
+     "area": {
+      "sort-name": "United States",
+      "disambiguation": "",
+      "name": "United States",
+      "type": null,
+      "type-id": null,
+      "iso-3166-1-codes": [
+       "US"
+      ],
+      "id": "489ce91b-6658-3307-9877-795b68554c98"
+     }
+    }
+   ],
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   }
+  },
+  {
+   "artist-credit": [
+    {
+     "name": "Herbie Hancock",
+     "joinphrase": "",
+     "artist": {
+      "genres": [
+       {
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "count": 1,
+        "disambiguation": "",
+        "name": "classical"
+       },
+       {
+        "name": "electro",
+        "disambiguation": "",
+        "count": 5,
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4"
+       },
+       {
+        "name": "funk",
+        "disambiguation": "",
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2
+       },
+       {
+        "disambiguation": "",
+        "name": "hard bop",
+        "count": 6,
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3"
+       },
+       {
+        "name": "jazz",
+        "disambiguation": "",
+        "count": 12,
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b"
+       },
+       {
+        "name": "jazz fusion",
+        "disambiguation": "",
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6
+       },
+       {
+        "name": "jazz-funk",
+        "disambiguation": "",
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911"
+       },
+       {
+        "count": 2,
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "disambiguation": "",
+        "name": "modal jazz"
+       },
+       {
+        "disambiguation": "",
+        "name": "post-bop",
+        "count": 2,
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d"
+       },
+       {
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "count": 1,
+        "name": "soul jazz",
+        "disambiguation": ""
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "country": "US",
+      "sort-name": "Hancock, Herbie",
+      "type": "Person",
+      "name": "Herbie Hancock"
+     }
+    }
+   ],
+   "title": "Head Hunters",
+   "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+   "disambiguation": "",
+   "media": [
+    {
+     "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+     "id": "9b62f1e0-0ae8-35a4-be22-9e7427fae8bf",
+     "track-count": 4,
+     "title": "",
+     "format": "Digital Media",
+     "position": 1
+    }
+   ],
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
+   "release-events": [
+    {
+     "area": null,
+     "date": "2004-07-26"
+    }
+   ],
+   "id": "1cbb3c2c-3c09-4423-8b18-fc8ba9e9e858",
+   "status": "Official",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "None",
+   "barcode": "",
+   "quality": "normal",
+   "genres": [],
+   "date": "2004-07-26",
+   "country": null
+  },
+  {
+   "release-events": [
+    {
+     "area": {
+      "type-id": null,
+      "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+      "iso-3166-1-codes": [
+       "JP"
+      ],
+      "disambiguation": "",
+      "sort-name": "Japan",
+      "type": null,
+      "name": "Japan"
+     },
+     "date": "2007-09-19"
+    }
+   ],
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
+   "media": [
+    {
+     "title": "",
+     "format": "SACD",
+     "position": 1,
+     "format-id": "5c9021b5-aecf-3339-b78e-c7bbe427c342",
+     "id": "4f76030b-2393-3ec7-8464-d02afe6952a4",
+     "track-count": 4
+    }
+   ],
+   "disambiguation": "",
+   "title": "Head Hunters",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "artist-credit": [
+    {
+     "artist": {
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "genres": [
+       {
+        "count": 1,
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "disambiguation": "",
+        "name": "classical"
+       },
+       {
+        "name": "electro",
+        "disambiguation": "",
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "count": 5
+       },
+       {
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2,
+        "name": "funk",
+        "disambiguation": ""
+       },
+       {
+        "count": 6,
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "name": "hard bop",
+        "disambiguation": ""
+       },
+       {
+        "name": "jazz",
+        "disambiguation": "",
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "count": 12
+       },
+       {
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6,
+        "disambiguation": "",
+        "name": "jazz fusion"
+       },
+       {
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "count": 5,
+        "name": "jazz-funk",
+        "disambiguation": ""
+       },
+       {
+        "name": "modal jazz",
+        "disambiguation": "",
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "count": 2
+       },
+       {
+        "disambiguation": "",
+        "name": "post-bop",
+        "count": 2,
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d"
+       },
+       {
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "count": 1,
+        "name": "soul jazz",
+        "disambiguation": ""
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "type": "Person",
+      "name": "Herbie Hancock",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "country": "US",
+      "sort-name": "Hancock, Herbie"
+     },
+     "joinphrase": "",
+     "name": "Herbie Hancock"
+    }
+   ],
+   "country": "JP",
+   "date": "2007-09-19",
+   "genres": [],
+   "quality": "normal",
+   "barcode": "4547366032994",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "Jewel Case",
+   "status": "Official",
+   "id": "c95b26c1-038a-4e79-b008-f557fc397e96"
+  },
+  {
+   "date": "2007",
+   "country": null,
+   "quality": "normal",
+   "genres": [],
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "Discbox Slider",
+   "barcode": "886971276824",
+   "id": "54a258f7-758c-4189-bd95-8c50777bcefa",
+   "status": "Official",
+   "release-events": [
+    {
+     "area": null,
+     "date": "2007"
+    }
+   ],
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "packaging-id": "21179778-2f98-3d11-816e-42b469a0c924",
+   "title": "Head Hunters",
+   "media": [
+    {
+     "track-count": 4,
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "id": "a28bc4db-9985-3fd0-bb27-ad9fe4e40c00",
+     "format": "CD",
+     "position": 1,
+     "title": ""
+    }
+   ],
+   "disambiguation": "",
+   "artist-credit": [
+    {
+     "name": "Herbie Hancock",
+     "joinphrase": "",
+     "artist": {
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "country": "US",
+      "sort-name": "Hancock, Herbie",
+      "type": "Person",
+      "name": "Herbie Hancock",
+      "genres": [
+       {
+        "name": "classical",
+        "disambiguation": "",
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "count": 1
+       },
+       {
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "count": 5,
+        "name": "electro",
+        "disambiguation": ""
+       },
+       {
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2,
+        "name": "funk",
+        "disambiguation": ""
+       },
+       {
+        "disambiguation": "",
+        "name": "hard bop",
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6
+       },
+       {
+        "count": 12,
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "name": "jazz",
+        "disambiguation": ""
+       },
+       {
+        "name": "jazz fusion",
+        "disambiguation": "",
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6
+       },
+       {
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "name": "jazz-funk",
+        "disambiguation": ""
+       },
+       {
+        "count": 2,
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "name": "modal jazz",
+        "disambiguation": ""
+       },
+       {
+        "name": "post-bop",
+        "disambiguation": "",
+        "count": 2,
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d"
+       },
+       {
+        "name": "soul jazz",
+        "disambiguation": "",
+        "count": 1,
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8"
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd"
+     }
+    }
+   ]
+  },
+  {
+   "genres": [],
+   "quality": "normal",
+   "country": "DE",
+   "date": "2008",
+   "status": "Official",
+   "id": "2015c6da-dc0c-3b97-be8e-bc9c85ddf327",
+   "barcode": "886972699912",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": null,
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
+   "release-events": [
+    {
+     "area": {
+      "name": "Germany",
+      "type": null,
+      "sort-name": "Germany",
+      "disambiguation": "",
+      "iso-3166-1-codes": [
+       "DE"
+      ],
+      "id": "85752fda-13c4-31a3-bee5-0e5cb1f51dad",
+      "type-id": null
+     },
+     "date": "2008"
+    }
+   ],
+   "artist-credit": [
+    {
+     "name": "Herbie Hancock",
+     "joinphrase": "",
+     "artist": {
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "genres": [
+       {
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "count": 1,
+        "name": "classical",
+        "disambiguation": ""
+       },
+       {
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "count": 5,
+        "name": "electro",
+        "disambiguation": ""
+       },
+       {
+        "count": 2,
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "disambiguation": "",
+        "name": "funk"
+       },
+       {
+        "disambiguation": "",
+        "name": "hard bop",
+        "count": 6,
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3"
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz",
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "count": 12
+       },
+       {
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6,
+        "disambiguation": "",
+        "name": "jazz fusion"
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz-funk",
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911"
+       },
+       {
+        "count": 2,
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "disambiguation": "",
+        "name": "modal jazz"
+       },
+       {
+        "name": "post-bop",
+        "disambiguation": "",
+        "count": 2,
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d"
+       },
+       {
+        "count": 1,
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "disambiguation": "",
+        "name": "soul jazz"
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "type": "Person",
+      "name": "Herbie Hancock",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "country": "US",
+      "sort-name": "Hancock, Herbie"
+     }
+    }
+   ],
+   "media": [
+    {
+     "format-id": "10e17707-9751-3aaf-95b2-2432acd5374c",
+     "id": "97d2edaa-9751-3a1d-af9f-49875adb63ba",
+     "track-count": 4,
+     "title": "",
+     "format": "Vinyl",
+     "position": 1
+    }
+   ],
+   "disambiguation": "",
+   "title": "Head Hunters",
+   "packaging-id": null
+  },
+  {
+   "date": "2008",
+   "country": "US",
+   "quality": "normal",
+   "genres": [],
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": null,
+   "barcode": "886973921814",
+   "id": "b5cef5c6-33c0-4ced-b4c7-70bbe8a70068",
+   "status": "Official",
+   "release-events": [
+    {
+     "area": {
+      "sort-name": "United States",
+      "disambiguation": "",
+      "name": "United States",
+      "type": null,
+      "type-id": null,
+      "iso-3166-1-codes": [
+       "US"
+      ],
+      "id": "489ce91b-6658-3307-9877-795b68554c98"
+     },
+     "date": "2008"
+    }
+   ],
+   "text-representation": {
+    "script": null,
+    "language": "eng"
+   },
+   "packaging-id": null,
+   "title": "Headhunters",
+   "disambiguation": "",
+   "media": [
+    {
+     "title": "",
+     "format": "12\" Vinyl",
+     "position": 1,
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+     "id": "49d25451-8670-3b99-8505-28fc0bd376a9",
+     "track-count": 4
+    }
+   ],
+   "artist-credit": [
+    {
+     "name": "Herbie Hancock",
+     "joinphrase": "",
+     "artist": {
+      "genres": [
+       {
+        "disambiguation": "",
+        "name": "classical",
+        "count": 1,
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4"
+       },
+       {
+        "count": 5,
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "name": "electro",
+        "disambiguation": ""
+       },
+       {
+        "disambiguation": "",
+        "name": "funk",
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2
+       },
+       {
+        "disambiguation": "",
+        "name": "hard bop",
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6
+       },
+       {
+        "count": 12,
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "disambiguation": "",
+        "name": "jazz"
+       },
+       {
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6,
+        "disambiguation": "",
+        "name": "jazz fusion"
+       },
+       {
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "disambiguation": "",
+        "name": "jazz-funk"
+       },
+       {
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "count": 2,
+        "disambiguation": "",
+        "name": "modal jazz"
+       },
+       {
+        "disambiguation": "",
+        "name": "post-bop",
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2
+       },
+       {
+        "count": 1,
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "name": "soul jazz",
+        "disambiguation": ""
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "country": "US",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "sort-name": "Hancock, Herbie",
+      "type": "Person",
+      "name": "Herbie Hancock"
+     }
+    }
+   ]
+  },
+  {
+   "artist-credit": [
+    {
+     "artist": {
+      "type": "Person",
+      "name": "Herbie Hancock",
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "country": "US",
+      "sort-name": "Hancock, Herbie",
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "genres": [
+       {
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "count": 1,
+        "name": "classical",
+        "disambiguation": ""
+       },
+       {
+        "count": 5,
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "disambiguation": "",
+        "name": "electro"
+       },
+       {
+        "disambiguation": "",
+        "name": "funk",
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2
+       },
+       {
+        "name": "hard bop",
+        "disambiguation": "",
+        "count": 6,
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3"
+       },
+       {
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "count": 12,
+        "disambiguation": "",
+        "name": "jazz"
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz fusion",
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz-funk",
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "count": 5
+       },
+       {
+        "name": "modal jazz",
+        "disambiguation": "",
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "count": 2
+       },
+       {
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2,
+        "disambiguation": "",
+        "name": "post-bop"
+       },
+       {
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "count": 1,
+        "disambiguation": "",
+        "name": "soul jazz"
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+     },
+     "name": "Herbie Hancock",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "format": "12\" Vinyl",
+     "position": 1,
+     "title": "",
+     "track-count": 4,
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+     "id": "88e10dc1-5282-4492-ac7c-686a6ddda20b"
+    }
+   ],
+   "disambiguation": "",
+   "title": "Head Hunters",
+   "packaging-id": null,
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-events": [
+    {
+     "area": {
+      "name": "Europe",
+      "type": null,
+      "sort-name": "Europe",
+      "disambiguation": "",
+      "iso-3166-1-codes": [
+       "XE"
+      ],
+      "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
+      "type-id": null
+     },
+     "date": "2009-11-26"
+    }
+   ],
+   "status": "Official",
+   "id": "5ab95f94-aadb-4d7b-9616-817e5dc885fa",
+   "barcode": "886973921814",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": null,
+   "genres": [],
+   "quality": "normal",
+   "country": "XE",
+   "date": "2009-11-26"
+  },
+  {
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-events": [
+    {
+     "date": "2011",
+     "area": {
+      "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+      "iso-3166-1-codes": [
+       "GB"
+      ],
+      "type-id": null,
+      "type": null,
+      "name": "United Kingdom",
+      "disambiguation": "",
+      "sort-name": "United Kingdom"
+     }
+    }
+   ],
+   "artist-credit": [
+    {
+     "artist": {
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "country": "US",
+      "sort-name": "Hancock, Herbie",
+      "type": "Person",
+      "name": "Herbie Hancock",
+      "genres": [
+       {
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "count": 1,
+        "disambiguation": "",
+        "name": "classical"
+       },
+       {
+        "name": "electro",
+        "disambiguation": "",
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "count": 5
+       },
+       {
+        "count": 2,
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "disambiguation": "",
+        "name": "funk"
+       },
+       {
+        "name": "hard bop",
+        "disambiguation": "",
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz",
+        "count": 12,
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b"
+       },
+       {
+        "disambiguation": "",
+        "name": "jazz fusion",
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6
+       },
+       {
+        "count": 5,
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "name": "jazz-funk",
+        "disambiguation": ""
+       },
+       {
+        "count": 2,
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "disambiguation": "",
+        "name": "modal jazz"
+       },
+       {
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2,
+        "disambiguation": "",
+        "name": "post-bop"
+       },
+       {
+        "disambiguation": "",
+        "name": "soul jazz",
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "count": 1
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd"
+     },
+     "joinphrase": "",
+     "name": "Herbie Hancock"
+    }
+   ],
+   "media": [
+    {
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "id": "27fcf306-6e61-3ceb-a914-2b9234dd1c82",
+     "track-count": 4,
+     "title": "",
+     "format": "CD",
+     "position": 1
+    }
+   ],
+   "disambiguation": "",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "title": "Head Hunters",
+   "genres": [],
+   "quality": "normal",
+   "country": "GB",
+   "date": "2011",
+   "status": "Official",
+   "id": "1e50ca76-8da8-4377-b722-6c77396f757c",
+   "barcode": "886978434722",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "Jewel Case"
+  },
+  {
+   "artist-credit": [
+    {
+     "joinphrase": "",
+     "name": "Herbie Hancock",
+     "artist": {
+      "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+      "country": "US",
+      "sort-name": "Hancock, Herbie",
+      "type": "Person",
+      "name": "Herbie Hancock",
+      "genres": [
+       {
+        "count": 1,
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "disambiguation": "",
+        "name": "classical"
+       },
+       {
+        "count": 5,
+        "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+        "name": "electro",
+        "disambiguation": ""
+       },
+       {
+        "name": "funk",
+        "disambiguation": "",
+        "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+        "count": 2
+       },
+       {
+        "name": "hard bop",
+        "disambiguation": "",
+        "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+        "count": 6
+       },
+       {
+        "count": 12,
+        "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+        "disambiguation": "",
+        "name": "jazz"
+       },
+       {
+        "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+        "count": 6,
+        "disambiguation": "",
+        "name": "jazz fusion"
+       },
+       {
+        "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+        "count": 5,
+        "disambiguation": "",
+        "name": "jazz-funk"
+       },
+       {
+        "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+        "count": 2,
+        "disambiguation": "",
+        "name": "modal jazz"
+       },
+       {
+        "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+        "count": 2,
+        "name": "post-bop",
+        "disambiguation": ""
+       },
+       {
+        "count": 1,
+        "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+        "name": "soul jazz",
+        "disambiguation": ""
+       }
+      ],
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd"
+     }
+    }
+   ],
+   "title": "Head Hunters",
+   "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+   "disambiguation": "96kHz/24bit",
+   "media": [
+    {
+     "track-count": 4,
+     "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+     "id": "34f86b4b-8756-39e9-a2bb-01523f12e480",
+     "format": "Digital Media",
+     "position": 1,
+     "title": ""
+    }
+   ],
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-events": [
+    {
+     "date": "2012",
+     "area": {
+      "type": null,
+      "name": "[Worldwide]",
+      "disambiguation": "",
+      "sort-name": "[Worldwide]",
+      "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+      "iso-3166-1-codes": [
+       "XW"
+      ],
+      "type-id": null
+     }
+    }
+   ],
+   "id": "b353f3d7-9eaa-4372-bda6-3963a042a15d",
+   "status": "Official",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "None",
+   "barcode": null,
+   "quality": "normal",
+   "genres": [],
+   "date": "2012",
+   "country": "XW"
+  }
+ ],
+ "artist-credit": [
+  {
+   "name": "Herbie Hancock",
+   "joinphrase": "",
+   "artist": {
+    "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+    "genres": [
+     {
+      "count": 1,
+      "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+      "name": "classical",
+      "disambiguation": ""
+     },
+     {
+      "name": "electro",
+      "disambiguation": "",
+      "count": 5,
+      "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4"
+     },
+     {
+      "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+      "count": 2,
+      "name": "funk",
+      "disambiguation": ""
+     },
+     {
+      "name": "hard bop",
+      "disambiguation": "",
+      "count": 6,
+      "id": "8c083468-2dce-4a31-ae77-433af3deafd3"
+     },
+     {
+      "disambiguation": "",
+      "name": "jazz",
+      "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+      "count": 12
+     },
+     {
+      "disambiguation": "",
+      "name": "jazz fusion",
+      "id": "2377ff19-83e7-4873-b425-dce6d1ad4ef4",
+      "count": 6
+     },
+     {
+      "name": "jazz-funk",
+      "disambiguation": "",
+      "id": "f3c43ae8-839a-4523-b295-cfa4eba6c911",
+      "count": 5
+     },
+     {
+      "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e",
+      "count": 2,
+      "disambiguation": "",
+      "name": "modal jazz"
+     },
+     {
+      "count": 2,
+      "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d",
+      "disambiguation": "",
+      "name": "post-bop"
+     },
+     {
+      "count": 1,
+      "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+      "disambiguation": "",
+      "name": "soul jazz"
+     }
+    ],
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+    "type": "Person",
+    "name": "Herbie Hancock",
+    "country": "US",
+    "disambiguation": "US jazz pianist, keyboardist, bandleader and composer",
+    "sort-name": "Hancock, Herbie"
+   }
+  }
+ ],
+ "id": "322f18bb-5491-38e9-9044-c0a468651eec",
+ "disambiguation": "",
+ "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+ "title": "Head Hunters",
+ "secondary-type-ids": [],
+ "secondary-types": []
+}

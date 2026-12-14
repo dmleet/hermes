@@ -87,7 +87,7 @@ async def tick(session: Session, ctx: Context, *, limit: int = BATCH) -> dict[st
         mbid = target.release_group_mbid
         session.commit()  # no write lock across the network call
         try:
-            rg = await ctx.musicbrainz.release_group(mbid)
+            rg = await ctx.musicbrainz.release_group(mbid, all_releases=False)
         except NotFound:
             found: dict[str, Any] = {"top": []}
             outcome = "missing"

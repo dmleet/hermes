@@ -23,7 +23,11 @@ from hermes.domain.models import (
 )
 from hermes.domain.state import AcquisitionState as S
 from hermes.integrations.musicbrainz import DEFAULT_BASE_URL as MB
-from hermes.integrations.musicbrainz import MusicBrainzClient, parse_release_group
+from hermes.integrations.musicbrainz import (
+    MusicBrainzClient,
+    ReleaseGroup,
+    parse_release_group,
+)
 from hermes.integrations.navidrome import NavidromeClient
 from hermes.services import importer, observer
 from hermes.services.importer import DownloadShape, download_shape, pick_release
@@ -349,6 +353,79 @@ def test_pick_release_prefers_official_matching_year_and_worldwide() -> None:
     assert pick_release(rg, 2008) is None
 
 
+def _head_hunters() -> ReleaseGroup:
+    """Head Hunters with all 34 releases: the lookup's group, the browse's release list."""
+    raw = load("musicbrainz/rg_head_hunters")
+    raw["releases"] = load("musicbrainz/browse_head_hunters")["releases"]
+    return parse_release_group(raw)
+
+
+HEAD_HUNTERS_AP = "4908b149-5db4-4d4b-a088-aaa2260bf975"
+
+
+def test_a_hybrid_sacd_rip_fits_its_release_once_the_layers_are_ignored() -> None:
+    """Acquisition 93: a 4-file rip of the 2016 Analogue Productions hybrid SACD, which
+    MusicBrainz lists as three 4-track layers. With the layers ignored it fits; with the
+    edition year (step 2 of the matching plan parses it at import) it is the one chosen;
+    without it, the 1973 original stays first, which is why the row is not retried."""
+    rg = _head_hunters()
+    rip = DownloadShape(track_count=4, layout=[4])
+    assert pick_release(rg, 2016, rip) == HEAD_HUNTERS_AP
+    assert pick_release(rg, 1973, rip) != HEAD_HUNTERS_AP
+    sacd = DownloadShape(track_count=4, layout=[4], media="SACD")
+    first = next(r for r in rg.releases if r.id == pick_release(rg, 1973, sacd))
+    assert any(f.startswith(("SACD", "Hybrid SACD")) for f in first.formats)
+
+
+def test_a_logged_cd_rip_matches_a_hybrids_cd_layer() -> None:
+    raw = _slip_rg()
+    raw["releases"] = [
+        {
+            "id": "rel-digital",
+            "title": "The Slip",
+            "status": "Official",
+            "date": "2008",
+            "country": "XW",
+            "media": [{"format": "Digital Media", "track-count": 10}],
+        },
+        {
+            "id": "rel-hybrid",
+            "title": "The Slip",
+            "status": "Official",
+            "date": "2008",
+            "country": "JP",
+            "media": [
+                {"format": "Hybrid SACD (CD layer)", "track-count": 10},
+                {"format": "Hybrid SACD (SACD layer, 2 channels)", "track-count": 10},
+            ],
+        },
+    ]
+    rg = parse_release_group(raw)
+    cd = DownloadShape(track_count=10, layout=[10], media="CD")
+    assert pick_release(rg, 2008, cd) == "rel-hybrid"
+
+
+def test_releases_equal_on_every_key_rank_the_same_whatever_the_list_order() -> None:
+    """The browse lists releases in another order than the lookup did: ties fall to the
+    earlier date, an undated release after every dated one, then the release id."""
+
+    def rel(mbid: str, date: str | None) -> dict:
+        return {
+            "id": mbid,
+            "title": "The Slip",
+            "status": "Official",
+            "date": date,
+            "country": "DE",
+            "media": [{"format": "CD", "track-count": 10}],
+        }
+
+    releases = [rel("b", "2009-05-01"), rel("a", "2009-05-01"), rel("c", None), rel("d", "2009")]
+    for order in (releases, list(reversed(releases))):
+        raw = _slip_rg()
+        raw["releases"] = order
+        assert importer.rank_releases(parse_release_group(raw), 2008) == ["d", "a", "b", "c"]
+
+
 async def test_import_end_to_end(stack) -> None:
     acq_id = await stack.download()
     assert (await stack.import_tick()) == {"started": 1}
@@ -642,6 +719,56 @@ async def test_a_group_musicbrainz_no_longer_knows_goes_to_a_human(
     body = stack.get(acq_id)
     assert body["state"] == "IMPORT_NEEDS_REVIEW"
     assert "no release to pin" in body["events"][-1]["message"]
+    assert stack.agent.submitted == []
+
+
+def _interleaved_hybrid(mbid: str = "rel-hybrid-2disc") -> dict:
+    """A two-disc hybrid SACD entered layer by layer, as about half of those on
+    MusicBrainz are: with the SACD layers left out, beets would tag discs 1 and 3 of 4."""
+    return {
+        "id": mbid,
+        "title": "The Slip",
+        "status": "Official",
+        "date": "2008",
+        "country": "XW",
+        "media": [
+            {"position": 1, "format": "Hybrid SACD (CD layer)", "track-count": 6},
+            {"position": 2, "format": "Hybrid SACD (SACD layer, 2 channels)", "track-count": 6},
+            {"position": 3, "format": "Hybrid SACD (CD layer)", "track-count": 4},
+            {"position": 4, "format": "Hybrid SACD (SACD layer, 2 channels)", "track-count": 4},
+        ],
+    }
+
+
+def test_discs_beets_would_number_with_gaps_rank_behind_a_sibling() -> None:
+    raw = _slip_rg()
+    clean = {**_interleaved_hybrid("rel-hybrid-clean"), "country": "JP"}
+    clean["media"] = [
+        {"position": 1, "format": "Hybrid SACD (CD layer)", "track-count": 6},
+        {"position": 2, "format": "Hybrid SACD (CD layer)", "track-count": 4},
+        {"position": 3, "format": "Hybrid SACD (SACD layer)", "track-count": 10},
+    ]
+    raw["releases"] = [_interleaved_hybrid(), clean]
+    rg = parse_release_group(raw)
+    assert [r.disc_gaps for r in rg.releases] == [[1, 3], []]
+    shape = DownloadShape(track_count=10, layout=[6, 4])
+    assert pick_release(rg, 2008, shape) == "rel-hybrid-clean"
+
+
+async def test_discs_beets_would_number_with_gaps_go_to_a_human(
+    stack, respx_mock: respx.Router
+) -> None:
+    acq_id = await stack.download()
+    raw = _slip_rg()
+    raw["releases"] = [_interleaved_hybrid()]
+    respx_mock.get(f"{MB}/release-group/{SLIP_RG}").respond(json=raw)
+    await stack.import_tick()
+    body = stack.get(acq_id)
+    assert body["state"] == "IMPORT_NEEDS_REVIEW"
+    assert body["events"][-1]["message"] == (
+        "release rel-hybrid-2disc lists SACD layers between its discs, so beets would "
+        "number them 1, 3; import it by hand"
+    )
     assert stack.agent.submitted == []
 
 

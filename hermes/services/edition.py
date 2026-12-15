@@ -31,7 +31,12 @@ from typing import Any
 from hermes.integrations.beets import FileTags
 from hermes.integrations.musicbrainz import CD_FAMILY, ReleaseRef
 from hermes.services.text import normalize
-from hermes.services.title_parser import ParsedTitle, is_year, stated_sample_rate
+from hermes.services.title_parser import (
+    ParsedTitle,
+    edition_years,
+    is_year,
+    stated_sample_rate,
+)
 
 MATCHED, CONTRADICTED, UNKNOWN = "matched", "contradicted", "unknown"
 
@@ -155,6 +160,7 @@ class Evidence:
 
     source: str = "listing"  # "listing" (a Hermes grab) or "torrent name" (a browser add)
     group: str | None = None  # the edition group as written
+    group_source: str | None = None  # where the group came from, when not ``source``
     text_year: int | None = None  # the year that ends the group
     loose_year: int | None = None  # a year elsewhere in it, the only one
     named_media: str | None = None  # the listing's or title's medium ("CD", "WEB", ...)
@@ -196,6 +202,21 @@ class Evidence:
             files=list(tags.audio) if tags else [],
             original_year=original_year,
         )
+
+    def with_edition(self, text: str, source: str) -> Evidence:
+        """The edition text the album-tag retry removed (plan 4.5), for evidence with none
+        of its own: "2016 AP" from "Head Hunters (2016 AP)"."""
+        if self.group:
+            return self
+        _, year, loose = edition_years(text)
+        self.group, self.group_source = text, source
+        self.text_year, self.loose_year = year, loose
+        return self
+
+    def label(self, step: str) -> str:
+        """What the event calls a step: the edition text's own source for its steps."""
+        text_step = step.startswith("text_") or step == "loose_year"
+        return step_label(step, (self.group_source or self.source) if text_step else self.source)
 
     # -- the medium (step 2) -------------------------------------------------------------
     @property
@@ -447,7 +468,7 @@ def describe_evidence(
     return [
         {
             "step": name,
-            "evidence": step_label(name, ev.source),
+            "evidence": ev.label(name),
             "value": values.get(name, ("", ""))[1] or None,
             "result": result,
         }
@@ -503,7 +524,7 @@ def disagreements(
         other = next((r for r in fitting if results(ev, r, releases).get(name) == MATCHED), None)
         if other is not None:
             out.append(
-                f"{step_label(name, ev.source)} names {other.id}; the {ev.source}'s edition "
+                f"{ev.label(name)} names {other.id}; the {ev.group_source or ev.source}'s edition "
                 f"text names {chosen.id}, which was followed"
             )
     return out

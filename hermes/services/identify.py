@@ -10,8 +10,11 @@ importing it, best evidence first:
    names the same group;
 2. the album artist and album the files' tags claim, resolved by name;
 3. the torrent's name, split as a listing title and resolved by name;
+4. the album tag, then the name's album, with one trailing edition group removed
+   ("Head Hunters (2016 AP)" as "Head Hunters"; docs/matching-plan.md 4.5), the removed
+   text kept as edition text for the release choice;
 
-and failing all three, beets decides (an unpinned import). Name resolution runs with the
+and failing all four, beets decides (an unpinned import). Name resolution runs with the
 type policy off: the human chose this release, so a live album or a single is valid.
 MusicBrainz or the agent being unreachable raises ``httpx.HTTPError``: the caller waits,
 never imports unpinned for want of an answer.
@@ -23,6 +26,7 @@ add, which is complete; one with a download of its own needs a human.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Literal
@@ -36,6 +40,7 @@ from hermes.domain.state import can_transition, transition
 from hermes.integrations.beets import FileTags
 from hermes.integrations.musicbrainz import NotFound, ReleaseGroup
 from hermes.services.context import Context
+from hermes.services.matching import is_variant
 from hermes.services.requests import _active_acquisition
 from hermes.services.resolution import resolve_by_name
 from hermes.services.title_parser import parse_title
@@ -70,6 +75,38 @@ class Identified:
     release_group: ReleaseGroup | None  # None: nothing confident, beets decides
     how: str
     release_mbid: str | None = None  # the one release to pin, when the human named it
+    edition: tuple[str, str] | None = None  # (text the retry removed, where it was)
+
+
+# One trailing group, and what precedes it: any bracket, or parentheses only.
+_TRAILING = {
+    "()[]{}": re.compile(
+        r"^(?P<head>.*\S)\s*(?:\((?P<p>[^()]*)\)|\[(?P<b>[^\[\]]*)\]|\{(?P<c>[^{}]*)\})$"
+    ),
+    "()": re.compile(r"^(?P<head>.*\S)\s*\((?P<p>[^()]*)\)$"),
+}
+# A volume or part is the album's own name, not an edition: "(Vol. 2)", "[Part II]".
+_NUMBERED = re.compile(
+    r"\b(?:vol(?:ume)?|part|pt|chapter|book|episode|act)\b\.?\s*(?:\d+|[ivxlc]+|one|two|three)\b",
+    re.IGNORECASE,
+)
+
+
+_BARE_NUMBER = re.compile(r"\d{1,3}|[ivxlc]+", re.IGNORECASE)  # "(II)", "(2)"; a year is edition
+
+
+def peel_group(album: str, brackets: str = "()[]{}") -> tuple[str, str] | None:
+    """(the album without its trailing group, the group's text), or None when there is no
+    such group or it is part of the album: a different recording ("(Live)") or a volume
+    or part ("(Vol. 2)")."""
+    m = _TRAILING[brackets].match(album.strip())
+    if m is None:
+        return None
+    found = m.groupdict(default="")
+    text = (found.get("p") or found.get("b") or found.get("c") or "").strip()
+    if not text or is_variant(text) or _NUMBERED.search(text) or _BARE_NUMBER.fullmatch(text):
+        return None
+    return m.group("head").strip(), text
 
 
 def browser_resolution(policy: ResolutionPolicy) -> ResolutionPolicy:
@@ -120,6 +157,7 @@ async def identify(
         reasons.append(f"the files name {len(groups)} release groups")
     elif not groups:
         reasons.append("no release-group tags")
+    claimed = None
     if tags.albums and (len(tags.albums) == 1 or tags.albums[0]["files"] * 2 > tags.files):
         claimed = tags.albums[0]
         rg: ReleaseGroup | None = await _by_name(ctx, str(claimed["artist"]), str(claimed["album"]))
@@ -141,6 +179,24 @@ async def identify(
         )
     else:
         reasons.append("the torrent's name is not 'Artist - Album'")
+    # Both as written failed: each once more without a trailing edition group (plan 4.5).
+    # The name's parse has peeled its [...] and {...} groups already, so only (...) there.
+    retries = []
+    if claimed is not None:
+        retries.append((str(claimed["artist"]), str(claimed["album"]), "()[]{}", "album tag"))
+    if parsed.artist and parsed.album:
+        retries.append((parsed.artist, parsed.album, "()", "torrent name"))
+    for artist, album, brackets, where in retries:
+        peeled = peel_group(album, brackets)
+        if peeled is None:
+            continue
+        head, text = peeled
+        rg = await _by_name(ctx, artist, head)
+        said = f'{artist} - {head}, without "{text}"'
+        if rg is not None:
+            how = f"the {where} without its edition group ({said})"
+            return Identified(rg, how, edition=(text, where))
+        reasons.append(f"no confident match for the {where} without its edition group ({said})")
     return Identified(None, "; ".join(reasons))
 
 

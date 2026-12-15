@@ -142,9 +142,9 @@ def _browser_acq(session: Session) -> Acquisition:
     return acq
 
 
-async def _downloaded(env: SimpleNamespace) -> Acquisition:
+async def _downloaded(env: SimpleNamespace, name: str = NAME) -> Acquisition:
     """A browser add taken over, finished and observed to READY_FOR_BEETS."""
-    env.qbt.browser_add(HASH, name=NAME, save_path=POOL)
+    env.qbt.browser_add(HASH, name=name, save_path=POOL)
     await observer.tick(env.session, env.ctx)
     env.qbt.finish(HASH)
     await observer.tick(env.session, env.ctx)
@@ -326,6 +326,90 @@ async def test_an_unidentified_album_is_imported_unpinned_and_named_after(
     assert acq.state == S.IMPORTED
     assert acq.album_target is not None and acq.album_target.release_group_mbid == OTHER_RG
     assert acq.album_target.library_status == "owned"
+
+
+def _search_finds_only(env: SimpleNamespace, title: str) -> list[str]:
+    """MusicBrainz's search answers The Slip only for exactly ``title``; the queries made."""
+    queries: list[str] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        query = request.url.params.get("query", "")
+        queries.append(query)
+        found = f'"{title.lower()}"' in query.lower()
+        groups = [{**_rg(), "score": 100}] if found else []
+        return httpx.Response(200, json={"count": len(groups), "release-groups": groups})
+
+    env.mb_search.mock(side_effect=answer)
+    return queries
+
+
+async def test_the_album_tag_is_retried_without_its_edition_group(env: SimpleNamespace) -> None:
+    """Plan 4.5: "The Slip (2016 AP)" in the tags, a name that does not resolve: the tag
+    without "(2016 AP)" identifies it, after the tag and the name as written, and "2016 AP"
+    becomes edition text (a lone year, from the album tag)."""
+    name = "Nine Inch Nails - Slip Sessions [FLAC]"
+    queries = _search_finds_only(env, "The Slip")
+    await _downloaded(env, name)
+    env.agent.tags[f"/downloads/music/{name}"] = {
+        "files": 10,
+        "albums": [{"artist": "Nine Inch Nails", "album": "The Slip (2016 AP)", "files": 10}],
+    }
+    await importer.tick(env.session, env.ctx)
+    acq = _browser_acq(env.session)
+    assert acq.state == S.IMPORTING, [e.message for e in acq.events]
+    assert acq.album_target is not None and acq.album_target.release_group_mbid == SLIP_RG
+    said = [e.message for e in acq.events]
+    assert any(
+        'the album tag without its edition group (Nine Inch Nails - The Slip, without "2016 AP")'
+        in m
+        for m in said
+    ), said
+    tried = [q for q in queries if "nine inch nails" in q.lower()]
+    first_tag = next(i for i, q in enumerate(tried) if "2016 ap" in q.lower())
+    first_name = next(i for i, q in enumerate(tried) if "slip sessions" in q.lower())
+    first_peeled = next(i for i, q in enumerate(tried) if '"the slip"' in q.lower())
+    assert first_tag < first_name < first_peeled
+    started = next(e for e in acq.events if e.data and "release_choice" in e.data)
+    evidence = started.data["release_choice"]["evidence"]
+    assert {
+        "step": "loose_year",
+        "evidence": "a year in the album tag",
+        "value": "2016",
+        "result": "contradicted",
+    } in evidence
+
+
+async def test_the_names_album_is_retried_without_a_trailing_parenthesis(
+    env: SimpleNamespace,
+) -> None:
+    name = "Nine Inch Nails - The Slip (2016 AP) [FLAC]"
+    _search_finds_only(env, "The Slip")
+    await _downloaded(env, name)
+    await importer.tick(env.session, env.ctx)  # no tags for this path
+    acq = _browser_acq(env.session)
+    assert acq.state == S.IMPORTING, [e.message for e in acq.events]
+    assert any(
+        'the torrent name without its edition group (Nine Inch Nails - The Slip, without "2016 AP")'
+        in e.message
+        for e in acq.events
+    )
+
+
+@pytest.mark.parametrize("group", ["Live", "Instrumentals", "Vol. 2", "Part II", "II"])
+async def test_a_variant_or_numbered_group_is_never_removed(
+    env: SimpleNamespace, group: str
+) -> None:
+    name = "Nine Inch Nails - Slip Sessions [FLAC]"
+    queries = _search_finds_only(env, "The Slip")
+    await _downloaded(env, name)
+    env.agent.tags[f"/downloads/music/{name}"] = {
+        "files": 10,
+        "albums": [{"artist": "Nine Inch Nails", "album": f"The Slip ({group})", "files": 10}],
+    }
+    await importer.tick(env.session, env.ctx)
+    acq = _browser_acq(env.session)
+    assert acq.album_target is None  # beets decides, unpinned
+    assert not any('"the slip"' in q.lower() for q in queries), queries
 
 
 async def test_musicbrainz_down_at_identification_waits(env: SimpleNamespace) -> None:

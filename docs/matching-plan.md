@@ -1,7 +1,7 @@
 # Matching plan: the right album, and the right edition of it
 
-Status: planned 2026-12-13; step 0 built in 0.15.2, step 1 in 0.15.3, step 2 in 0.16.0,
-step 3 not started. Decisions
+Status: planned 2026-12-13; step 0 built in 0.15.2, step 1 in 0.15.3, step 2 in 0.16.0
+(0.16.1 fixed label and media tag spellings), step 3 in 0.16.2. Decisions
 recorded below were taken with the user on that day; the decision log in `docs/plan.md`
 points here. Build order is section 6.
 
@@ -454,6 +454,11 @@ group that numbers a volume or part ("Vol. 2", "Part II"), which `_VARIANT` does
 cover. The removed text is then edition text for 4.3 (here "2016 AP": the year 2016, as
 a year found elsewhere than the end; "AP" names no label MusicBrainz knows by that
 string, and is not needed).
+
+Built in 0.16.2 (`identify.peel_group`): a group that is only a number ("(II)", "(2)")
+is kept too, as the album's own name; a bare year is removed. The removed text is used
+only when the name's parse has no edition group of its own, and the event names where it
+came from ("a year in the album tag").
 
 ### 4.6 Not planned
 

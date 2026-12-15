@@ -56,7 +56,6 @@ from hermes.services.edition import (
     evidence_keys,
     length_fit,
     medium_keys,
-    step_label,
 )
 from hermes.services.edition import notes as edition_notes
 from hermes.services.identify import chosen_release, claim, identify, settle_after_import
@@ -289,7 +288,7 @@ async def choose_search_id(
 
 
 def _decided_by(
-    keys: dict[str, ReleaseKey], order: list[str], chosen: str, by_lengths: bool, source: str
+    keys: dict[str, ReleaseKey], order: list[str], chosen: str, by_lengths: bool, ev: Evidence
 ) -> str:
     """The step that put the chosen release ahead of the next one."""
     if by_lengths:
@@ -301,7 +300,7 @@ def _decided_by(
         return "the only release"
     mine, theirs = keys[chosen], keys[rest[0]]
     index = next((n for n, (a, b) in enumerate(zip(mine, theirs, strict=True)) if a != b), None)
-    return step_label(KEY_STEPS[index] if index is not None else KEY_STEPS[-1], source)
+    return ev.label(KEY_STEPS[index] if index is not None else KEY_STEPS[-1])
 
 
 async def choose_release_for(
@@ -377,7 +376,7 @@ async def choose_release_for(
         by,
         releases=len(ranked),
         tied=tied,
-        decided_by=_decided_by(keys, ranked, chosen, by_lengths, ev.source),
+        decided_by=_decided_by(keys, ranked, chosen, by_lengths, ev),
         evidence=describe_evidence(ev, release, releases),
         lengths=(
             {
@@ -439,9 +438,10 @@ async def _identify_browser_add(
     attempt: GrabAttempt,
     beets_path: str,
     tags: FileTags | None = None,
-) -> tuple[AlbumTarget | None, str] | None:
-    """The album to pin a browser add's import to (None: beets decides), and how it was
-    found; or None when the import must wait or a human must decide (noted on the row)."""
+) -> tuple[AlbumTarget | None, str, tuple[str, str] | None] | None:
+    """The album to pin a browser add's import to (None: beets decides), how it was found
+    and any edition text identifying removed with its source; or None when the import must
+    wait or a human must decide (noted on the row)."""
     session.commit()  # no write lock across the agent and MusicBrainz calls
     name = attempt.torrent_name or ""
     chosen = acq.signal.requested_mbid if acq.signal else None
@@ -473,7 +473,7 @@ async def _identify_browser_add(
     if rg is None:
         _note_once(session, acq, f"album not identified ({found.how}); beets decides", level="info")
         session.commit()
-        return None, found.how
+        return None, found.how, None
     target = upsert_target(session, rg, found.release_mbid)
     session.info[NEW_TARGET] = True
     outcome, other = claim(session, acq, target, found.how, utcnow())
@@ -481,7 +481,7 @@ async def _identify_browser_add(
     if outcome == "claimed":
         _note_once(session, acq, f"identified as {album} by {found.how}", level="info")
         session.commit()
-        return target, found.how
+        return target, found.how, found.edition
     assert other is not None
     if outcome == "wait":
         _note_once(
@@ -507,7 +507,7 @@ async def _identify_browser_add(
         session.commit()
         return None
     # A human's retry from review: import this copy; the target joins once it is imported.
-    return target, found.how
+    return target, found.how, found.edition
 
 
 async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acquisition:
@@ -565,11 +565,12 @@ async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acqu
     # import past a busy rival on a human's retry, holding the target only once imported.
     pin = target
     identified_by: str | None = None
+    removed: tuple[str, str] | None = None
     if browser and target is None:
         decided = await _identify_browser_add(session, ctx, acq, attempt, beets_path, tags)
         if decided is None:
             return acq
-        pin, identified_by = decided
+        pin, identified_by, removed = decided
         target = acq.album_target
     # The fallback year is the album's original one (the listing's head year, else the
     # group's first release); an edition year is evidence, ranked well ahead of it.
@@ -581,6 +582,8 @@ async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acqu
         cd_rip=bool((attempt.download_shape or {}).get("cd_rip")),
         original_year=original_year,
     )
+    if removed is not None:
+        evidence.with_edition(*removed)
     search_id: str | None = None
     release_choice: ReleaseChoice | None = None
     # Without a pinned release beets would search, and the import overlay (which drops the

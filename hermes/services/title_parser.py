@@ -208,15 +208,17 @@ def _classify_group(group: str, parsed: ParsedTitle) -> None:
     # one ("2016 AP", not "1997 Remaster 2009 Mix"). Either is a year only from 1900 to
     # this year: "MFSL UDSACD 2078" ends in a catalogue number.
     parsed.edition_group = group
+    parsed.remaster_title, parsed.remaster_year, parsed.edition_year_loose = edition_years(group)
+
+
+def edition_years(group: str) -> tuple[str | None, int | None, int | None]:
+    """An edition group's (label, the year ending it, a lone year elsewhere in it)."""
     m = _TRAILING_YEAR.match(group)
     if m and is_year(int(m.group("year"))):
-        parsed.remaster_title = m.group("title").strip() or None
-        parsed.remaster_year = int(m.group("year"))
-        return
-    parsed.remaster_title = group
+        return m.group("title").strip() or None, int(m.group("year")), None
     years = [int(y) for y in _ANY_YEAR.findall(group)]
-    if len(years) == 1 and is_year(years[0]):
-        parsed.edition_year_loose = years[0]
+    loose = years[0] if len(years) == 1 and is_year(years[0]) else None
+    return group, None, loose
 
 
 def is_year(value: int) -> bool:

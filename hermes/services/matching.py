@@ -44,6 +44,11 @@ _VARIANT = re.compile(
 )
 
 
+def is_variant(text: str) -> bool:
+    """The text names a different recording ("Live", "Instrumentals"), not an edition."""
+    return _VARIANT.search(text) is not None
+
+
 def _variant_words(text: str) -> set[str]:
     return {m.group(0).lower() for m in _VARIANT.finditer(text)}
 

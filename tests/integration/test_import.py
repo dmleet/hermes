@@ -31,7 +31,7 @@ from hermes.integrations.musicbrainz import (
 from hermes.integrations.navidrome import NavidromeClient
 from hermes.services import importer, observer
 from hermes.services.importer import DownloadShape, download_shape, pick_release
-from tests.fakes import FakeBeetsAgent, FakeDeluge
+from tests.fakes import FakeBeetsAgent, FakeDeluge, browse_from_lookups
 from tests.fixtures import load
 
 pytestmark = pytest.mark.respx(assert_all_called=False)
@@ -139,6 +139,7 @@ def stack(respx_mock: respx.Router, settings: Settings):
             # A release as beets counts it: the fixture releases list no media, so the
             # count never matches and the ranking's first choice stands.
             respx_mock.get(url__regex=rf"{MB}/release/[^/?]+").respond(json={"media": []})
+            browse_from_lookups(respx_mock, MB)
             respx_mock.get(f"{PROWLARR}/api/v1/search").respond(
                 json=load("prowlarr/search_pandacd_nin")
             )
@@ -526,8 +527,17 @@ async def test_an_import_says_beets_score(stack) -> None:
     started = stack.get(acq_id)["events"][-1]
     # How the release was chosen: the stack's release lookups count no tracks, so no
     # candidate's count as beets makes it is the files' and the first by rank stands.
+    # Three of the four releases are equal through the edition evidence (there is none):
+    # the fallbacks decided, the worldwide release first.
     choice = started["data"]["release_choice"]
-    assert choice == {"release": "rel-xw-2008", "by": "unverified", "releases": 4, "tied": 1}
+    assert {k: choice[k] for k in ("release", "by", "releases", "tied", "decided_by")} == {
+        "release": "rel-xw-2008",
+        "by": "unverified",
+        "releases": 4,
+        "tied": 3,
+        "decided_by": "country",
+    }
+    assert started["message"].endswith(", chosen by country")
     applied = {**SLIP_XW, "distance": 0.012, "penalties": [["tracks", 0.012]]}
     stack.agent.finish("job1", imported_album=IMPORTED, match=[_match_entry("apply", applied)])
     await stack.import_tick()
@@ -563,6 +573,57 @@ async def test_an_older_agent_reports_no_match(stack) -> None:
     review = stack.get(acq_id)["events"][-1]
     assert "quiet mode probably skipped it" in review["message"]
     assert review["data"]["match"] is None
+
+
+async def test_every_import_reads_the_files_and_waits_when_it_cannot(stack) -> None:
+    acq_id = await stack.download()
+    path = f"/downloads/hermes/{acq_id}/gettysburg_shurtagal_librivox"
+    stack.agent.inspect_down = True
+    await stack.import_tick()
+    body = stack.get(acq_id)
+    assert body["state"] == "READY_FOR_BEETS"
+    assert body["events"][-1]["message"] == (
+        "cannot read the files' tags yet (beets agent error 503); the import waits"
+    )
+    stack.agent.inspect_down = False
+    stack.agent.missing_paths.add(path)
+    await stack.import_tick()
+    body = stack.get(acq_id)
+    assert body["state"] == "IMPORT_NEEDS_REVIEW"
+    assert body["events"][-1]["message"].startswith(f"beets cannot see {path}")
+    assert not stack.agent.submitted
+
+
+async def test_the_edition_evidence_is_recorded_and_a_missing_edition_noted(stack) -> None:
+    """The files' date tag names a year no release of the group has: the import goes ahead
+    as the closest release, and a note says so with the group's MusicBrainz page."""
+    acq_id = await stack.download()
+    path = f"/downloads/hermes/{acq_id}/gettysburg_shurtagal_librivox"
+    stack.agent.tags[path] = {
+        "files": 10,
+        "release_group_ids": {},
+        "albums": [],
+        "tags": {"year": {"2019": 10}},
+        "audio": [],
+    }
+    await stack.import_tick()
+    body = stack.get(acq_id)
+    assert body["state"] == "IMPORTING" and stack.agent.inspected == [path]
+    started = next(e for e in body["events"] if e["message"].startswith("beets import started"))
+    evidence = started["data"]["release_choice"]["evidence"]
+    assert evidence == [
+        {
+            "step": "tag_date",
+            "evidence": "the files' date",
+            "value": "2019",
+            "result": "contradicted",
+        }
+    ]
+    note = body["events"][-1]
+    assert note["message"].startswith("no release has date 2019; imported as The Slip (")
+    assert note["message"].endswith(
+        f"(add the edition: https://musicbrainz.org/release-group/{SLIP_RG})"
+    )
 
 
 async def test_refused_import_needs_review_then_retry(stack) -> None:

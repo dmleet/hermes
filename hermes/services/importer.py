@@ -40,12 +40,27 @@ from hermes.domain.models import (
 )
 from hermes.domain.state import AcquisitionState as S
 from hermes.domain.state import transition
-from hermes.integrations.musicbrainz import NotFound, ReleaseGroup
+from hermes.integrations.beets import FileTags
+from hermes.integrations.musicbrainz import CD_FAMILY, NotFound, ReleaseGroup, ReleaseRef
 from hermes.integrations.navidrome import NavidromeError
 from hermes.services import match_report
 from hermes.services.context import Context
+from hermes.services.edition import (
+    EVIDENCE_STEPS,
+    MEDIUM_STEPS,
+    Evidence,
+    LengthFit,
+    describe_evidence,
+    disagreements,
+    evidence_keys,
+    length_fit,
+    medium_keys,
+    step_label,
+)
+from hermes.services.edition import notes as edition_notes
 from hermes.services.identify import chosen_release, claim, identify, settle_after_import
 from hermes.services.requests import upsert_target
+from hermes.services.title_parser import parse_title
 
 log = logging.getLogger("hermes.importer")
 
@@ -98,91 +113,107 @@ class DownloadShape:
 # "Hybrid SACD", "SACD (2 channels)" an "SACD" (the other layers are not counted; see
 # musicbrainz.IGNORED_MEDIA).
 _MEDIA_FORMATS = {
-    "CD": ("CD", "Enhanced CD", "HDCD", "Copy Control CD", "SACD", "Hybrid SACD"),
+    "CD": (*sorted(CD_FAMILY), "HDCD", "SACD", "Hybrid SACD", "SHM-SACD"),
     "WEB": ("Digital Media",),
     "Vinyl": ('12" Vinyl', '7" Vinyl', '10" Vinyl', "Vinyl"),
-    "SACD": ("SACD", "Hybrid SACD"),
+    "SACD": ("SACD", "Hybrid SACD", "SHM-SACD"),
     "DVD": ("DVD", "DVD-Audio", "DVD-Video"),
     "Blu-Ray": ("Blu-ray",),
 }
 
 
-def _format_is(fmt: str, names: Sequence[str]) -> bool:
-    return any(fmt == name or fmt.startswith(f"{name} (") for name in names)
-
-
 def pick_release(
-    rg: ReleaseGroup, hint_year: int | None, shape: DownloadShape | None = None
+    rg: ReleaseGroup,
+    hint_year: int | None,
+    shape: DownloadShape | None = None,
+    evidence: Evidence | None = None,
 ) -> str | None:
     """The best release for the files, or None when the group lists none."""
-    ranked = rank_releases(rg, hint_year, shape)
+    ranked = rank_releases(rg, hint_year, shape, evidence)
     return ranked[0] if ranked else None
 
 
+# The ranking key's parts, in order, as the event names the one that decided: the hard fit,
+# the medium (step 2), the edition evidence (step 3), the fallbacks (step 5). The files'
+# lengths (step 4) order the few best among releases equal through step 3, in
+# choose_release_for.
+FIT_STEPS = ("official", "track count", "disc layout", "disc numbering")
+FALLBACK_STEPS = ("original year", "country", "plain release", "release date", "release id")
+KEY_STEPS = (
+    *FIT_STEPS,
+    *(name for name, _ in MEDIUM_STEPS),
+    *(name for name, _ in EVIDENCE_STEPS),
+    *FALLBACK_STEPS,
+)
+FIT_END = len(FIT_STEPS)
+EVIDENCE_END = FIT_END + len(MEDIUM_STEPS) + len(EVIDENCE_STEPS)
+
+ReleaseKey = tuple[Any, ...]
+
+
 def rank_releases(
-    rg: ReleaseGroup, hint_year: int | None, shape: DownloadShape | None = None
+    rg: ReleaseGroup,
+    hint_year: int | None,
+    shape: DownloadShape | None = None,
+    evidence: Evidence | None = None,
 ) -> list[str]:
-    """The release beets should be told about. beets in quiet mode skips anything but a
-    strong match against the release it is given, so the choice follows the files: official;
-    the download's track count (a group can hold a 9-track "Ghosts I" beside the 36-track
-    album); the same disc layout (two directories of 18 is a two-CD release, not the single
-    36-track download, which beets scores as a track-order mismatch); the same medium (a
-    rip with a log and cue sheet is a CD, not the digital release); then the year, a
-    worldwide/major country, and a plain release over a disambiguated variant; last the
-    earlier release date (an undated release after every dated one) and the release id,
-    so the order MusicBrainz lists releases in never decides."""
-    key = _release_key(hint_year, shape)
+    """The releases in the order beets should be told about them (docs/matching-plan.md
+    4.3). beets in quiet mode skips anything but a strong match against the release it is
+    given, so the hard fit comes first: official; the download's track count (a group can
+    hold a 9-track "Ghosts I" beside the 36-track album); the same disc layout (two
+    directories of 18 is a two-CD release, not the single 36-track download); disc numbers
+    beets would write 1..n. Then the medium (named, or a CD from a log, which 24-bit files
+    rule out; 24-bit files put CD releases last), the edition evidence strongest first
+    (services.edition), and the fallbacks: the original year, a worldwide/major country, a
+    plain release over a disambiguated variant, the earlier release date (an undated
+    release after every dated one) and the release id, so the order MusicBrainz lists
+    releases in never decides."""
+    key = _release_key(hint_year, shape, evidence, rg.releases)
     return [str(r.id) for r in sorted(rg.releases, key=key)]
 
 
-ReleaseKey = tuple[int, int, int, int, int, int, int, int, str, str]
-
-
 def _release_key(
-    hint_year: int | None, shape: DownloadShape | None
-) -> Callable[[object], ReleaseKey]:
-    """rank_releases' sort key: the last two entries (release date, id) only break ties."""
+    hint_year: int | None,
+    shape: DownloadShape | None,
+    evidence: Evidence | None,
+    releases: Sequence[ReleaseRef],
+) -> Callable[[ReleaseRef], ReleaseKey]:
     shape = shape or DownloadShape()
-    wanted_formats = _MEDIA_FORMATS.get(shape.media or "", ())
+    ev = evidence or Evidence(named_media=shape.media)
+    wanted_formats = _MEDIA_FORMATS.get(ev.medium or "", ())
+    releases = list(releases)
 
-    def key(r: object) -> ReleaseKey:
-        status_ok = 0 if getattr(r, "status", None) == "Official" else 1
-        count = getattr(r, "track_count", None)
+    def key(r: ReleaseRef) -> ReleaseKey:
+        status_ok = 0 if r.status == "Official" else 1
+        count = r.track_count
         tracks_ok = (
             0 if shape.track_count is None or count is None or count == shape.track_count else 1
         )
-        media_counts = list(getattr(r, "media_track_counts", None) or [])
+        media_counts = list(r.media_track_counts or [])
         layout_ok = (
             0 if len(shape.layout) < 2 or not media_counts or media_counts == shape.layout else 1
         )
         # Discs beets would number with gaps (SACD layers between them) are imported only
         # by hand (choose_search_id), so a sibling numbered 1..n goes first.
-        numbered_ok = 1 if getattr(r, "disc_gaps", None) else 0
-        formats = getattr(r, "formats", None) or []
-        media_ok = (
-            0
-            if not wanted_formats
-            or not formats
-            or any(_format_is(f, wanted_formats) for f in formats)
-            else 1
-        )
-        year = getattr(r, "date", None) or ""
+        numbered_ok = 1 if r.disc_gaps else 0
+        year = r.date or ""
         year_ok = 0 if hint_year and year[:4] == str(hint_year) else 1
-        country = getattr(r, "country", None) or ""
+        country = r.country or ""
         country_rank = PREFERRED_COUNTRIES.index(country) if country in PREFERRED_COUNTRIES else 9
-        plain = 0 if not getattr(r, "disambiguation", None) else 1
-        dated = getattr(r, "date", None) or "~"  # "~" sorts after every digit
+        plain = 0 if not r.disambiguation else 1
+        dated = r.date or "~"  # "~" sorts after every digit
         return (
             status_ok,
             tracks_ok,
             layout_ok,
             numbered_ok,
-            media_ok,
+            *medium_keys(ev, r, wanted_formats),
+            *evidence_keys(ev, r, releases),
             year_ok,
             country_rank,
             plain,
             dated,
-            str(getattr(r, "id", "")),
+            str(r.id),
         )
 
     return key
@@ -211,16 +242,34 @@ class ReleaseChoice:
     it), ``verified`` (beets counts the files' tracks on it), ``ranked`` (first by rank,
     with no track count to verify against) or ``unverified`` (no candidate's count as beets
     makes it was the files'; the first by rank). ``tied`` counts the group's releases equal
-    to it on every ranking key but the release date and id: how often the choice among
-    siblings came down to the tie-break (docs/matching-plan.md 4.1)."""
+    to it through the edition evidence: how often the choice among siblings came down to
+    the fallbacks (docs/matching-plan.md 4.1). ``decided_by`` names the step that put it
+    ahead of the runner-up; ``evidence`` each piece with its result against it."""
 
     mbid: str
     by: str
     releases: int = 0
     tied: int = 0
+    decided_by: str | None = None
+    evidence: list[dict[str, Any]] = field(default_factory=list)
+    lengths: dict[str, Any] | None = None
+    conflicts: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
 
     def as_dict(self) -> dict[str, Any]:
-        return {"release": self.mbid, "by": self.by, "releases": self.releases, "tied": self.tied}
+        if self.by == "named":
+            return {"release": self.mbid, "by": self.by}
+        return {
+            "release": self.mbid,
+            "by": self.by,
+            "releases": self.releases,
+            "tied": self.tied,
+            "decided_by": self.decided_by,
+            "evidence": self.evidence,
+            "lengths": self.lengths,
+            "conflicts": self.conflicts,
+            "notes": self.notes,
+        }
 
 
 class NoSafeRelease(Exception):
@@ -229,15 +278,39 @@ class NoSafeRelease(Exception):
 
 
 async def choose_search_id(
-    ctx: Context, target: AlbumTarget, hint_year: int | None, shape: DownloadShape | None = None
+    ctx: Context,
+    target: AlbumTarget,
+    hint_year: int | None,
+    shape: DownloadShape | None = None,
+    evidence: Evidence | None = None,
 ) -> str | None:
     """The release to pin the import to (``choose_release_for``'s, without the how)."""
-    choice = await choose_release_for(ctx, target, hint_year, shape)
+    choice = await choose_release_for(ctx, target, hint_year, shape, evidence)
     return choice.mbid if choice else None
 
 
+def _decided_by(
+    keys: dict[str, ReleaseKey], order: list[str], chosen: str, by_lengths: bool, source: str
+) -> str:
+    """The step that put the chosen release ahead of the next one."""
+    if by_lengths:
+        return "track lengths"
+    if order and chosen != order[0]:
+        return "the track count as beets makes it"  # those ranked ahead did not fit
+    rest = [m for m in order if m != chosen]
+    if not rest:
+        return "the only release"
+    mine, theirs = keys[chosen], keys[rest[0]]
+    index = next((n for n, (a, b) in enumerate(zip(mine, theirs, strict=True)) if a != b), None)
+    return step_label(KEY_STEPS[index] if index is not None else KEY_STEPS[-1], source)
+
+
 async def choose_release_for(
-    ctx: Context, target: AlbumTarget, hint_year: int | None, shape: DownloadShape | None = None
+    ctx: Context,
+    target: AlbumTarget,
+    hint_year: int | None,
+    shape: DownloadShape | None = None,
+    evidence: Evidence | None = None,
 ) -> ReleaseChoice | None:
     """The release to pin the import to, or None when the group has no release to pick.
     Raises ``httpx.HTTPError`` and ``NotFound`` from MusicBrainz: an import is never run
@@ -246,39 +319,103 @@ async def choose_release_for(
     layers are left out: beets would tag them, e.g., discs 1 and 3 of 4."""
     if target.preferred_release_mbid:
         return ReleaseChoice(target.preferred_release_mbid, "named")
-    rg = await ctx.musicbrainz.release_group(target.release_group_mbid)
+    releases = await ctx.musicbrainz.group_releases(target.release_group_mbid)
     year = hint_year or target.first_release_year
-    ranked = rank_releases(rg, year, shape)
+    shape = shape or DownloadShape()
+    ev = evidence or Evidence(named_media=shape.media, original_year=year)
+    key = _release_key(year, shape, ev, releases)
+    keys = {str(r.id): key(r) for r in releases}
+    ranked = sorted(keys, key=lambda m: keys[m])
     if not ranked:
         return None
-    key = _release_key(year, shape)
-    keys = {str(r.id): key(r)[:-2] for r in rg.releases}
+    by_id = {str(r.id): r for r in releases}
+    wanted = shape.track_count
 
-    def choice(mbid: str, by: str) -> ReleaseChoice:
-        tied = sum(1 for k in keys.values() if k == keys[mbid])
-        return ReleaseChoice(mbid, by, releases=len(ranked), tied=tied)
-
-    wanted = shape.track_count if shape else None
-    if wanted is None:
-        return choice(ranked[0], "ranked")
     # The group's release list counts only a medium's numbered tracks, but beets also
     # matches a hidden track in the pregap: a 13-track US CD with one is 14 to beets, a
     # 13-file rip of it is "missing tracks", and `max_rec` makes quiet mode skip it. Count
-    # the way beets does before pinning, on the few best candidates that could fit.
-    listed = {str(r.id): r.track_count for r in rg.releases}
-    chosen, by = ranked[0], "unverified"
-    for mbid in [m for m in ranked if listed.get(m) in (None, wanted)][:VERIFY_RELEASES]:
-        if await ctx.musicbrainz.release_beets_track_count(mbid) == wanted:
-            chosen, by = mbid, "verified"
-            break
-    gaps = next((r.disc_gaps for r in rg.releases if str(r.id) == chosen), [])
+    # the way beets does before pinning, on the few best candidates that could fit; among
+    # those equal through the edition evidence, the files' lengths order them.
+    chosen, by, by_lengths = ranked[0], ("ranked" if wanted is None else "unverified"), False
+    fits: dict[str, LengthFit | None] = {}
+    if wanted is not None:
+        listed = {m: by_id[m].track_count for m in ranked}
+        verified: list[str] = []
+        for mbid in [m for m in ranked if listed[m] in (None, wanted)][:VERIFY_RELEASES]:
+            tracks = await ctx.musicbrainz.release_tracks(mbid)
+            if tracks.beets_count == wanted:
+                verified.append(mbid)
+                fits[mbid] = length_fit(ev.files, tracks.media)
+        if verified:
+            first = keys[verified[0]][:EVIDENCE_END]
+            group = [m for m in verified if keys[m][:EVIDENCE_END] == first]
+            known = [m for m in group if fits.get(m) is not None]
+            slots = [n for n, m in enumerate(group) if fits.get(m) is not None]
+
+            def closeness(m: str) -> tuple[int, float]:
+                fit = fits[m]
+                assert fit is not None
+                return (0 if fit.within_grace else 1, fit.total)
+
+            for slot, mbid in zip(slots, sorted(known, key=closeness), strict=True):
+                group[slot] = mbid
+            chosen, by = group[0], "verified"
+            by_lengths = chosen != verified[0]
+    gaps = by_id[chosen].disc_gaps
     if gaps:
         numbers = ", ".join(str(n) for n in gaps)
         raise NoSafeRelease(
             f"release {chosen} lists SACD layers between its discs, so beets would number "
             f"them {numbers}; import it by hand"
         )
-    return choice(chosen, by)
+    release = by_id[chosen]
+    fitting = [r for r in releases if not any(keys[str(r.id)][:FIT_END])]
+    tied = sum(1 for k in keys.values() if k[:EVIDENCE_END] == keys[chosen][:EVIDENCE_END])
+    fit = fits.get(chosen)
+    label = f"{release.title} ({', '.join(_release_details(release))})"
+    return ReleaseChoice(
+        chosen,
+        by,
+        releases=len(ranked),
+        tied=tied,
+        decided_by=_decided_by(keys, ranked, chosen, by_lengths, ev.source),
+        evidence=describe_evidence(ev, release, releases),
+        lengths=(
+            {
+                "within_grace": fit.within_grace,
+                "total_seconds": fit.total,
+                "compared": fit.compared,
+                "mapped_by": fit.mapped_by,
+            }
+            if fit
+            else None
+        ),
+        conflicts=ev.conflicts() + disagreements(ev, release, releases, fitting),
+        notes=edition_notes(ev, release, releases, fitting, wanted, label),
+    )
+
+
+def _release_details(r: ReleaseRef) -> list[str]:
+    details = [x for x in (", ".join(r.formats), r.date, r.country) if x]
+    details += [*r.labels[:1], *r.catalognums[:1], str(r.id)[:8]]
+    return details
+
+
+def _unseen(session: Session, acq: Acquisition, attempt: GrabAttempt, beets_path: str) -> None:
+    """The agent cannot see the download's folder: a path mapping for a human to fix."""
+    message = f"beets cannot see {beets_path} (check paths.client_root/beets_root)"
+    session.refresh(acq, attribute_names=["state"])
+    if acq.state == S.IMPORT_NEEDS_REVIEW:
+        _note_once(session, acq, message)
+    else:
+        transition(
+            session,
+            acq,
+            S.IMPORT_NEEDS_REVIEW,
+            message,
+            data={"beets_path": beets_path, "completed_path": attempt.completed_path},
+            level="warning",
+        )
 
 
 def _pinned_group(acq: Acquisition) -> str | None:
@@ -297,7 +434,12 @@ def _note_once(session: Session, acq: Acquisition, message: str, level: str = "w
 
 
 async def _identify_browser_add(
-    session: Session, ctx: Context, acq: Acquisition, attempt: GrabAttempt, beets_path: str
+    session: Session,
+    ctx: Context,
+    acq: Acquisition,
+    attempt: GrabAttempt,
+    beets_path: str,
+    tags: FileTags | None = None,
 ) -> tuple[AlbumTarget | None, str] | None:
     """The album to pin a browser add's import to (None: beets decides), and how it was
     found; or None when the import must wait or a human must decide (noted on the row)."""
@@ -308,7 +450,7 @@ async def _identify_browser_add(
         if chosen:
             found = await chosen_release(ctx, chosen)
         else:
-            found = await identify(ctx, name, beets_path)
+            found = await identify(ctx, name, beets_path, tags)
     except NotFound:
         message = (
             f"the release chosen by hand ({chosen}) is no longer in MusicBrainz (merged or "
@@ -388,25 +530,59 @@ async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acqu
         return acq
 
     beets_path = ctx.policy.paths.to_beets(attempt.completed_path or "")
-    hint_year = None
-    parsed_media = None
+    # The files' own tags and audio, for every import: the edition evidence, and for a
+    # browser add its album. The same agent runs the import, so when it cannot answer the
+    # import waits a tick.
+    session.commit()  # no write lock across the agent and MusicBrainz calls
+    try:
+        tags = await ctx.beets.inspect(beets_path)
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 404:
+            _unseen(session, acq, attempt, beets_path)
+        else:
+            _note_once(
+                session,
+                acq,
+                f"cannot read the files' tags yet (beets agent error "
+                f"{exc.response.status_code}); the import waits",
+            )
+        session.commit()
+        return acq
+    except httpx.HTTPError as exc:
+        _note_once(
+            session,
+            acq,
+            f"cannot read the files' tags yet ({type(exc).__name__}); the import waits",
+        )
+        session.commit()
+        return acq
+    # The listing (a Hermes grab) or the torrent's name (a browser add), parsed now rather
+    # than read from the parse stored at search or take-over, so a parser fix reaches the
+    # rows already waiting (docs/matching-plan.md decision 12).
     candidate = next((c for c in acq.candidates if c.id == attempt.candidate_id), None)
-    if candidate:
-        parsed = candidate.parsed_quality.get("parsed") or {}
-        # A remaster's files are the remaster: steer beets to that release, not the original.
-        hint_year = parsed.get("remaster_year") or parsed.get("year")
-        parsed_media = parsed.get("media")
-    shape = download_shape(attempt, parsed_media)
+    title = attempt.torrent_name if browser else (candidate.title if candidate else None)
+    parsed = parse_title(title) if title else None
+    shape = download_shape(attempt, parsed.media if parsed else None)
     # A browser add's album is identified now, from its files (services.identify). It may
     # import past a busy rival on a human's retry, holding the target only once imported.
     pin = target
     identified_by: str | None = None
     if browser and target is None:
-        decided = await _identify_browser_add(session, ctx, acq, attempt, beets_path)
+        decided = await _identify_browser_add(session, ctx, acq, attempt, beets_path, tags)
         if decided is None:
             return acq
         pin, identified_by = decided
         target = acq.album_target
+    # The fallback year is the album's original one (the listing's head year, else the
+    # group's first release); an edition year is evidence, ranked well ahead of it.
+    original_year = (parsed.year if parsed else None) or (pin.first_release_year if pin else None)
+    evidence = Evidence.gather(
+        parsed,
+        tags,
+        source="torrent name" if browser else "listing",
+        cd_rip=bool((attempt.download_shape or {}).get("cd_rip")),
+        original_year=original_year,
+    )
     search_id: str | None = None
     release_choice: ReleaseChoice | None = None
     # Without a pinned release beets would search, and the import overlay (which drops the
@@ -415,7 +591,7 @@ async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acqu
     # a browser add nothing identified: beets decides, under the safety overlay alone.
     if pin is not None:
         try:
-            release_choice = await choose_release_for(ctx, pin, hint_year, shape)
+            release_choice = await choose_release_for(ctx, pin, original_year, shape, evidence)
             search_id = release_choice.mbid if release_choice else None
         except httpx.HTTPError as exc:
             _note_once(
@@ -469,18 +645,7 @@ async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acqu
                 data={"retryable": True, "beets_path": beets_path},
             )
         elif exc.response.status_code == 404:
-            message = f"beets cannot see {beets_path} (check paths.client_root/beets_root)"
-            if acq.state == S.IMPORT_NEEDS_REVIEW:
-                _note_once(session, acq, message)
-            else:
-                transition(
-                    session,
-                    acq,
-                    S.IMPORT_NEEDS_REVIEW,
-                    message,
-                    data={"beets_path": beets_path, "completed_path": attempt.completed_path},
-                    level="warning",
-                )
+            _unseen(session, acq, attempt, beets_path)
         else:
             _note_once(session, acq, f"beets agent error {exc.response.status_code}: {body}")
         session.commit()
@@ -509,7 +674,12 @@ async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acqu
         acq,
         S.IMPORTING,
         f"beets import started (job {job_id}) for {beets_path}"
-        + (f" with release {search_id}" if search_id else " without a release hint"),
+        + (f" with release {search_id}" if search_id else " without a release hint")
+        + (
+            f", chosen by {release_choice.decided_by}"
+            if release_choice and release_choice.decided_by
+            else ""
+        ),
         data={
             "job_id": job_id,
             "beets_path": beets_path,
@@ -522,6 +692,18 @@ async def start_import(session: Session, ctx: Context, acq: Acquisition) -> Acqu
             **shape.as_dict(),
         },
     )
+    # Evidence no fitting release carries: the edition may be missing from MusicBrainz
+    # (decision 1: imported as the closest release, and said so for the Harmony step).
+    for note in release_choice.notes if release_choice else []:
+        group = pin.release_group_mbid if pin else ""
+        session.add(
+            Event(
+                acquisition=acq,
+                level="info",
+                message=f"{note} (add the edition: https://musicbrainz.org/release-group/{group})",
+                data={"release_group_mbid": group},
+            )
+        )
     session.commit()
     return acq
 

@@ -40,7 +40,7 @@ def _all_healthy(router: respx.Router) -> None:
         json={
             "ok": True,
             "beets_version": "2.13.1",
-            "agent_api": 3,
+            "agent_api": 4,
             "agent_version": "0.5.0",
             "config_ok": True,
             "config_problems": [],
@@ -88,7 +88,7 @@ def test_healthz_reports_beets_config_problem(respx_mock: respx.Router, client: 
         json={
             "ok": True,
             "beets_version": "2.13.1",
-            "agent_api": 3,
+            "agent_api": 4,
             "config_ok": False,
             "config_problems": ["import.copy is false"],
         }

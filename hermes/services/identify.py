@@ -33,6 +33,7 @@ from hermes.config import ResolutionPolicy
 from hermes.domain.models import Acquisition, AlbumTarget, Event, ResolutionStatus
 from hermes.domain.state import AcquisitionState as S
 from hermes.domain.state import can_transition, transition
+from hermes.integrations.beets import FileTags
 from hermes.integrations.musicbrainz import NotFound, ReleaseGroup
 from hermes.services.context import Context
 from hermes.services.requests import _active_acquisition
@@ -97,9 +98,13 @@ async def chosen_release(ctx: Context, release_mbid: str) -> Identified:
     return Identified(rg, f"the release chosen by hand ({release_mbid})", release_mbid)
 
 
-async def identify(ctx: Context, torrent_name: str, beets_path: str) -> Identified:
-    """Raises ``httpx.HTTPError`` when the agent or MusicBrainz cannot answer."""
-    tags = await ctx.beets.inspect(beets_path)
+async def identify(
+    ctx: Context, torrent_name: str, beets_path: str, tags: FileTags | None = None
+) -> Identified:
+    """Raises ``httpx.HTTPError`` when the agent or MusicBrainz cannot answer. ``tags`` is
+    the agent's ``/inspect`` answer when the caller has it already."""
+    if tags is None:
+        tags = await ctx.beets.inspect(beets_path)
     groups = tags.release_group_ids
     if len(groups) == 1:
         ((group, tagged),) = groups.items()

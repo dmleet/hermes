@@ -142,7 +142,9 @@ this stack, not the cluster (docs/plan.md A12).
   one-acquisition-per-album clash settled then),
   `discovery.py` (ListenBrainz playlists → Signals → acquisitions; `research_tick()` for
   retries), `importer.py` (READY_FOR_BEETS → IMPORTING → IMPORTED | IMPORT_NEEDS_REVIEW via
-  the agent, release chosen from the download's shape), `pipeline.py` (search then
+  the agent, release chosen from the download's shape and the edition evidence in
+  `edition.py`: the listing's or torrent name's edition text, the files' tags and audio,
+  their lengths), `pipeline.py` (search then
   decide), `art.py` (album art per target into `<data dir>/art`, active rows first, backoff
   on failure; the only files Hermes keeps), `genres.py` (MusicBrainz release-group
   genres on the target, stored with the lookup that creates it, backfilled by a job;
@@ -171,7 +173,8 @@ this stack, not the cluster (docs/plan.md A12).
   alone; both leave the SACD layers out, `IGNORED_MEDIA`, which Hermes's track counting
   in `musicbrainz.py` mirrors; each job also returns beets' score per task as `match`,
   written by an `import_task_choice` listener in `beetsplug/_hermes_match.py` and put in
-  words by `services/match_report.py`), `POST /inspect` (the files' own tags, counted, for identifying a browser add), and
+  words by `services/match_report.py`), `POST /inspect` (the files' own tags, counted, and each file's audio: a browser add's
+  album, and every import's edition evidence), and
   `POST /history` for beets' incremental history. Hermes talks to beets **only** through this agent; it never opens `library.db`
   and does not use the `web` plugin. `beetsplug/_hermes_backports.py` patches beets when
   the plugin loads (every `beet` process listing `hermes`): today fetchart's

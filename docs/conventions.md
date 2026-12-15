@@ -179,9 +179,16 @@ add a regression test in `tests/integration/test_review_fixes.py`.
 
 - Success is verified by asking the library for albums carrying `hermes_acquisition=<id>`,
   never by the exit code.
-- The `--search-id` release comes from `pick_release(rg, hint_year, shape)`: official first,
-  then matching track count, disc layout and medium against `GrabAttempt.download_shape`,
-  then year, country, and a plain release over a disambiguated variant.
+- The `--search-id` release comes from `choose_release_for` (docs/matching-plan.md 4.3):
+  sort keys over the group's browsed releases, none removing one. The hard fit (official,
+  track count, disc layout, discs numbered 1..n) against `GrabAttempt.download_shape`; the
+  medium (named, or a CD from a log that 24-bit files rule out; 24-bit files put the CD
+  family last); the edition evidence from `services/edition.py`, the listing's or
+  torrent name's edition text ahead of the files' tags, a tag counting only when every
+  file carrying it agrees; then, among the best four that verify by beets' count and are
+  equal through the evidence, the files' lengths (beets' 10 s grace first, then the
+  smallest total); then the original year, country, a plain release, release date, id.
+  The listing is parsed again at import, never read from the parse stored at search.
 - After `IMPORTED` the importer calls the agent's `POST /history` so a later manual
   `beet import -I` on the downloads directory skips the folder; a failure there is a
   warning event, not a state change.

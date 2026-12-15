@@ -16,7 +16,7 @@ from hermes.domain.models import utcnow
 from hermes.integrations.musicbrainz import DEFAULT_BASE_URL as MB
 from hermes.integrations.musicbrainz import MusicBrainzClient
 from hermes.services import importer, observer
-from tests.fakes import FakeBeetsAgent, FakeDeluge
+from tests.fakes import FakeBeetsAgent, FakeDeluge, browse_from_lookups
 from tests.fixtures import load
 
 pytestmark = pytest.mark.respx(assert_all_called=False)
@@ -90,6 +90,7 @@ def stack(respx_mock: respx.Router, settings: Settings):
             self.agent = FakeBeetsAgent(respx_mock, BEETS)
             respx_mock.get(f"{MB}/release-group/").respond(json=_slip())
             respx_mock.get(url__regex=rf"{MB}/release/[^/?]+").respond(json={"media": []})
+            browse_from_lookups(respx_mock, MB)
             respx_mock.get(f"{MB}/release-group/{SLIP_RG}").respond(
                 json=_slip()["release-groups"][0]
             )

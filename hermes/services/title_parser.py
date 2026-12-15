@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from datetime import date
 
 LOSSLESS_FORMATS = {"FLAC", "ALAC", "WAV", "AIFF", "APE", "WavPack", "DSD", "DSF"}
 KNOWN_FORMATS = [  # longest first so "Ogg Vorbis" wins over "Ogg"
@@ -89,6 +90,7 @@ _YEAR = re.compile(r"^\d{4}$")
 _HEAD = re.compile(r"^(?P<artist>.+?)\s+-\s+(?P<album>.+?)(?:\s*\((?P<year>\d{4})\))?\s*$")
 _LOG = re.compile(r"^log(?:\s*\(\s*(?P<score>-?\d+)\s*%\s*\))?$", re.IGNORECASE)
 _TRAILING_YEAR = re.compile(r"^(?P<title>.*?)\s*(?P<year>\d{4})$")
+_ANY_YEAR = re.compile(r"(?<!\d)\d{4}(?!\d)")
 _FORMAT = re.compile(
     r"^(?P<fmt>" + "|".join(re.escape(f) for f in KNOWN_FORMATS) + r")\b\s*(?P<enc>.*)$",
     re.IGNORECASE,
@@ -104,7 +106,13 @@ class ParsedTitle:
     year: int | None = None
     release_type: str | None = None
     remaster_title: str | None = None
-    remaster_year: int | None = None
+    remaster_year: int | None = None  # the year that ends the edition group
+    # The edition group as written ("Remastered 2014", "MFSL UDSACD 2078", "2016 AP"):
+    # catalogue numbers and labels are looked for in it at import (services/edition.py).
+    edition_group: str | None = None
+    # A year elsewhere in the edition group ("2016 AP"), kept only when the group holds no
+    # other: it may be the mastering's rather than the release's, so it is trusted less.
+    edition_year_loose: int | None = None
     format: str | None = None  # FLAC, MP3, ...
     encoding: str | None = None  # lossless | lossless24 | lossy
     encoding_detail: str | None = None  # "24bit Lossless", "320", "V0 (VBR)"
@@ -195,15 +203,25 @@ def _classify_group(group: str, parsed: ParsedTitle) -> None:
     if key == "scene":
         parsed.edition_flags.append("scene")
         return
-    # Anything else is a remaster / edition label, e.g. "OKNOTOK 1997 2017 2017".
+    # Anything else is a remaster / edition label, e.g. "OKNOTOK 1997 2017 2017". A year
+    # that ends it counts whatever the rest holds; one elsewhere only when it is the only
+    # one ("2016 AP", not "1997 Remaster 2009 Mix"). Either is a year only from 1900 to
+    # this year: "MFSL UDSACD 2078" ends in a catalogue number.
+    parsed.edition_group = group
     m = _TRAILING_YEAR.match(group)
-    if m and m.group("title"):
+    if m and is_year(int(m.group("year"))):
         parsed.remaster_title = m.group("title").strip() or None
         parsed.remaster_year = int(m.group("year"))
-    elif m:
-        parsed.remaster_year = int(m.group("year"))
-    else:
-        parsed.remaster_title = group
+        return
+    parsed.remaster_title = group
+    years = [int(y) for y in _ANY_YEAR.findall(group)]
+    if len(years) == 1 and is_year(years[0]):
+        parsed.edition_year_loose = years[0]
+
+
+def is_year(value: int) -> bool:
+    """A release year: from 1900 to this year."""
+    return 1900 <= value <= date.today().year
 
 
 def _edition_flags(*texts: str | None) -> list[str]:

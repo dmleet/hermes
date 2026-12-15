@@ -245,6 +245,9 @@ async def test_a_release_with_a_hidden_pregap_track_is_not_pinned_for_a_rip_with
         }
 
     group = respx.get(f"{DEFAULT_BASE_URL}/release-group/{_SILENT_ALARM_RG}")
+    from tests.fakes import browse_from_lookups
+
+    browse_from_lookups(respx.mock, DEFAULT_BASE_URL)
     group.respond(
         json={
             "id": _SILENT_ALARM_RG,
@@ -272,12 +275,19 @@ async def test_a_release_with_a_hidden_pregap_track_is_not_pinned_for_a_rip_with
         # A 14-file rip of the US CD, hidden track included, keeps the US release.
         shape14 = DownloadShape(track_count=14, layout=[14], media="CD")
         assert await choose_search_id(ctx, target, 2005, shape14) == "us-vice"  # type: ignore[arg-type]
-        # The IMPORTING event records how (docs/matching-plan.md 4.1): verified by beets'
-        # count; the two releases differ in country, so neither was a tie-break.
+        # The IMPORTING event records how (docs/matching-plan.md 4.1): with no edition
+        # evidence both releases are tied through it; the US one is ranked first by
+        # country, and the count as beets makes it moves the choice to the GB one.
         verified = await choose_release_for(ctx, target, 2005, shape)  # type: ignore[arg-type]
-        assert verified == ReleaseChoice("gb-wichita", "verified", releases=2, tied=1)
+        assert (verified.mbid, verified.by, verified.releases, verified.tied) == (
+            "gb-wichita",
+            "verified",
+            2,
+            2,
+        )
+        assert verified.decided_by == "the track count as beets makes it"
         ranked = await choose_release_for(ctx, target, 2005, DownloadShape())  # type: ignore[arg-type]
-        assert ranked == ReleaseChoice("us-vice", "ranked", releases=2, tied=1)
+        assert (ranked.mbid, ranked.by, ranked.decided_by) == ("us-vice", "ranked", "country")
         # Same country: the release date decides, and the event says it came to that.
         group.respond(
             json={
@@ -292,7 +302,7 @@ async def test_a_release_with_a_hidden_pregap_track_is_not_pinned_for_a_rip_with
             }
         )
         tie = await choose_release_for(ctx, target, 2005, DownloadShape())  # type: ignore[arg-type]
-        assert tie == ReleaseChoice("us-vice", "ranked", releases=2, tied=2)
+        assert (tie.mbid, tie.tied, tie.decided_by) == ("us-vice", 2, "release date")
         target.preferred_release_mbid = "named-one"
         named = await choose_release_for(ctx, target, 2005, shape)  # type: ignore[arg-type]
         assert named == ReleaseChoice("named-one", "named")
@@ -323,7 +333,7 @@ async def test_a_group_past_the_lookups_25_releases_is_browsed(respx_mock: respx
     finally:
         await client.aclose()
     params = browse.calls.last.request.url.params
-    assert params["release-group"] == _HEAD_HUNTERS_RG and params["inc"] == "media"
+    assert params["release-group"] == _HEAD_HUNTERS_RG and params["inc"] == "labels+media"
     assert params["offset"] == "0" and browse.call_count == 1
     assert len(rg.releases) == 34 and rg.genres  # the group's own fields are kept
     by_id = {r.id: r for r in rg.releases}

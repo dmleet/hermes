@@ -71,7 +71,7 @@ def test_healthz_shape(agent):
     assert body["ok"] is True and body["config_ok"] is True
     assert body["config_problems"] == [] and body["worker_busy"] is False
     assert isinstance(body["beets_version"], str) and body["beets_version"]
-    assert body["agent_api"] == 3 and isinstance(body["agent_version"], str)
+    assert body["agent_api"] == 4 and isinstance(body["agent_version"], str)
     # beets' own ignore patterns, so Hermes counts only the audio beets would import
     assert isinstance(body["ignore"], list) and ".*" in body["ignore"]
 
@@ -418,19 +418,47 @@ def test_inspect_counts_the_files_tags_the_way_beets_walks(agent):
     _flac(album / "CD1" / "01.flac", "rg-1")
     _flac(album / "CD1" / "02.flac", "rg-1")
     _flac(album / "03.flac", None)
-    for f in ("CD1/01.flac", "CD1/02.flac", "03.flac"):
+    for n, f in enumerate(("CD1/01.flac", "CD1/02.flac", "03.flac"), start=1):
         tags = MediaFile(str(album / f))
         tags.albumartist, tags.album = "Artist", "Album"
+        tags.track, tags.disc = n, 1
+        tags.catalognum = "CAT 1" if n < 3 else "CAT 2"  # the files disagree
+        if n < 3:
+            tags.barcode = "0753088008467"  # the third file carries none
+        tags.year = 2016
         tags.save()
     (album / "skip.mp3").write_bytes(b"ignored by beets' patterns")
     (album / "cover.jpg").write_bytes(b"not audio")
     status, body = call(f"{base}/inspect", "POST", {"path": str(album)})
     assert status == 200
-    assert body == {
+    assert {k: body[k] for k in ("files", "release_group_ids", "albums")} == {
         "files": 3,
         "release_group_ids": {"rg-1": 2},
         "albums": [{"artist": "Artist", "album": "Album", "files": 3}],
     }
+    # Each edition tag counted per value: Hermes decides which agree (all carriers alike).
+    assert body["tags"] == {
+        "barcode": {"0753088008467": 2},
+        "catalognum": {"CAT 1": 2, "CAT 2": 1},
+        "year": {"2016": 3},
+    }
+    # Each file's measured audio and its disc and track tags, in beets' walk order.
+    first = body["audio"][0]
+    assert first == {
+        "path": "03.flac",
+        "directory": ".",
+        "length": 0.0,
+        "bitdepth": 16,
+        "samplerate": 44100,
+        "format": "FLAC",
+        "disc": 1,
+        "track": 3,
+    }
+    assert [a["path"].replace("\\", "/") for a in body["audio"]] == [
+        "03.flac",
+        "CD1/01.flac",
+        "CD1/02.flac",
+    ]
     assert call(f"{base}/inspect", "POST", {"path": str(tmp_path / "nope")})[0] == 404
     assert call(f"{base}/inspect", "POST", {})[0] == 400
 

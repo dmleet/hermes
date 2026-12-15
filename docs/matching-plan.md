@@ -1,7 +1,7 @@
 # Matching plan: the right album, and the right edition of it
 
-Status: planned 2026-12-13; step 0 built in 0.15.2, step 1 in 0.15.3, steps 2-3 not
-started. Decisions
+Status: planned 2026-12-13; step 0 built in 0.15.2, step 1 in 0.15.3, step 2 in 0.16.0,
+step 3 not started. Decisions
 recorded below were taken with the user on that day; the decision log in `docs/plan.md`
 points here. Build order is section 6.
 
@@ -372,6 +372,20 @@ equal, so it never overturns an earlier one.
 
 The cost per import is the browse (one request for most groups) plus the up to four
 lookups made today, at 1 req/s, so a few seconds.
+
+- Built in 0.16.0 (step 2). The importer browses the group's releases with
+  `inc=labels+media` for every import (`MusicBrainzClient.group_releases`, one request for
+  most groups) and looks the few best up with `release_tracks` (beets' count and the
+  lengths in one request). The CD family is MusicBrainz's own format list
+  (`po/attributes.pot` in musicbrainz-server, read 2026-12-14; `musicbrainz.CD_FAMILY`),
+  which also showed "SHM-SACD (multichannel)", added to `IGNORED_MEDIA` with the other
+  SACD layers. `/inspect` failing waits a tick; a path the agent cannot see goes to review
+  as the import's 404 does. The IMPORTING event's `release_choice` carries the evidence
+  with its result against the chosen release, `decided_by` (the step that put it ahead
+  of the runner-up, "track lengths", or "the track count as beets makes it" when those
+  ranked ahead did not fit), `tied` (equal through the evidence), the length comparison,
+  the conflicts and disagreements; each "not in MusicBrainz" note is its own event with
+  the group's page. A release a human named records only that.
 
 ### 4.4 SACD layers
 

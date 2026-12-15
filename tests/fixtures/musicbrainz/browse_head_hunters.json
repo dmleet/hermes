@@ -1,1766 +1,2385 @@
 {
- "release-offset": 0,
  "releases": [
   {
-   "country": "CA",
-   "asin": null,
-   "status": "Official",
-   "id": "14df7643-5409-483e-bf48-171518d2d2fd",
-   "date": "1997",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "",
-   "quality": "normal",
+   "barcode": "074646512326",
    "cover-art-archive": {
+    "count": 0,
+    "back": false,
     "artwork": false,
     "darkened": false,
-    "count": 0,
-    "front": false,
-    "back": false
+    "front": false
    },
-   "packaging": "Jewel Case",
+   "title": "Head Hunters",
+   "label-info": [
+    {
+     "catalog-number": "CK 65123",
+     "label": {
+      "name": "Columbia",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX",
+      "type": "Imprint",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "label-code": 162,
+      "sort-name": "Columbia"
+     }
+    },
+    {
+     "label": {
+      "disambiguation": "reissue division of Sony Music Entertainment",
+      "name": "Legacy",
+      "id": "45ffe1d8-92da-4750-9a4a-f42861f46e2c",
+      "label-code": 2361,
+      "sort-name": "Legacy",
+      "type": "Reissue Production",
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c"
+     },
+     "catalog-number": "CK 65123"
+    }
+   ],
+   "disambiguation": "",
+   "date": "1997",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "country": "CA",
+   "quality": "normal",
+   "id": "14df7643-5409-483e-bf48-171518d2d2fd",
    "media": [
     {
-     "position": 1,
-     "title": "",
-     "format": "CD",
      "id": "4aa5b309-6e5f-35dd-89be-aef8449320ef",
+     "title": "",
      "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "position": 1,
+     "format": "CD",
      "track-count": 4
     }
    ],
-   "barcode": "074646512326",
-   "release-events": [
-    {
-     "date": "1997",
-     "area": {
-      "name": "Canada",
-      "id": "71bbafaa-e825-3e15-8ca9-017dcad1748b",
-      "type": null,
-      "disambiguation": "",
-      "type-id": null,
-      "sort-name": "Canada",
-      "iso-3166-1-codes": [
-       "CA"
-      ]
-     }
-    }
-   ],
+   "asin": null,
    "text-representation": {
     "script": "Latn",
     "language": "eng"
    },
-   "title": "Head Hunters",
-   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a"
-  },
-  {
-   "date": "2001-03-23",
-   "id": "1c9d1fc6-41d9-4d24-b693-08e5b65540df",
+   "packaging": "Jewel Case",
    "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "",
-   "country": "JP",
    "status": "Official",
-   "asin": null,
-   "barcode": "4988009965390",
-   "media": [
-    {
-     "id": "81581195-1ce6-4292-b443-099be683012a",
-     "title": "",
-     "format": "CD",
-     "position": 1,
-     "track-count": 4,
-     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31"
-    }
-   ],
    "release-events": [
     {
      "area": {
+      "iso-3166-1-codes": [
+       "CA"
+      ],
       "type": null,
+      "type-id": null,
+      "sort-name": "Canada",
+      "name": "Canada",
       "disambiguation": "",
-      "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+      "id": "71bbafaa-e825-3e15-8ca9-017dcad1748b"
+     },
+     "date": "1997"
+    }
+   ]
+  },
+  {
+   "title": "Head Hunters",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "disambiguation": "",
+   "label-info": [
+    {
+     "catalog-number": "SRCS 9653",
+     "label": {
+      "id": "7c614735-33ba-4bed-bbb7-89b7e72ce9bb",
+      "name": "SME Records",
+      "disambiguation": "Japanese imprint – not equivalent to “Sony Music Entertainment”",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint",
+      "label-code": null,
+      "sort-name": "SME Records"
+     }
+    }
+   ],
+   "date": "2001-03-23",
+   "quality": "normal",
+   "country": "JP",
+   "cover-art-archive": {
+    "count": 0,
+    "back": false,
+    "artwork": false,
+    "front": false,
+    "darkened": false
+   },
+   "barcode": "4988009965390",
+   "packaging": "Jewel Case",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
+   "release-events": [
+    {
+     "area": {
       "name": "Japan",
-      "sort-name": "Japan",
+      "disambiguation": "",
+      "type-id": null,
+      "type": null,
       "iso-3166-1-codes": [
        "JP"
       ],
-      "type-id": null
+      "sort-name": "Japan",
+      "id": "2db42837-c832-3c27-b4a3-08198f75693c"
      },
      "date": "2001-03-23"
     }
    ],
+   "asin": null,
+   "media": [
+    {
+     "format": "CD",
+     "track-count": 4,
+     "id": "81581195-1ce6-4292-b443-099be683012a",
+     "title": "",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "position": 1
+    }
+   ],
+   "id": "1c9d1fc6-41d9-4d24-b693-08e5b65540df",
    "text-representation": {
     "script": "Latn",
     "language": "eng"
-   },
-   "title": "Head Hunters",
-   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
-   "quality": "normal",
-   "packaging": "Jewel Case",
-   "cover-art-archive": {
-    "darkened": false,
-    "artwork": false,
-    "back": false,
-    "front": false,
-    "count": 0
    }
   },
   {
-   "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "date": "2004-07-26",
-   "id": "1cbb3c2c-3c09-4423-8b18-fc8ba9e9e858",
-   "status": "Official",
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
    "asin": "B001SNNA0A",
+   "media": [
+    {
+     "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+     "position": 1,
+     "id": "9b62f1e0-0ae8-35a4-be22-9e7427fae8bf",
+     "title": "",
+     "track-count": 4,
+     "format": "Digital Media"
+    }
+   ],
+   "id": "1cbb3c2c-3c09-4423-8b18-fc8ba9e9e858",
+   "release-events": [
+    {
+     "date": "2004-07-26",
+     "area": null
+    }
+   ],
+   "status": "Official",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "None",
+   "cover-art-archive": {
+    "count": 1,
+    "back": false,
+    "artwork": true,
+    "front": true,
+    "darkened": false
+   },
+   "barcode": "",
+   "quality": "normal",
    "country": null,
    "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+   "date": "2004-07-26",
+   "label-info": [
+    {
+     "label": {
+      "label-code": 2361,
+      "sort-name": "Legacy",
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "type": "Reissue Production",
+      "disambiguation": "reissue division of Sony Music Entertainment",
+      "id": "45ffe1d8-92da-4750-9a4a-f42861f46e2c",
+      "name": "Legacy"
+     },
+     "catalog-number": null
+    }
+   ],
+   "disambiguation": "",
+   "title": "Head Hunters"
+  },
+  {
    "text-representation": {
     "script": "Latn",
     "language": "eng"
    },
-   "release-events": [
-    {
-     "area": null,
-     "date": "2004-07-26"
-    }
-   ],
-   "title": "Head Hunters",
-   "barcode": "",
+   "id": "1e50ca76-8da8-4377-b722-6c77396f757c",
    "media": [
     {
      "position": 1,
-     "format": "Digital Media",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
      "title": "",
-     "id": "9b62f1e0-0ae8-35a4-be22-9e7427fae8bf",
-     "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
-     "track-count": 4
+     "id": "27fcf306-6e61-3ceb-a914-2b9234dd1c82",
+     "track-count": 4,
+     "format": "CD"
     }
    ],
-   "packaging": "None",
-   "cover-art-archive": {
-    "back": false,
-    "front": true,
-    "count": 1,
-    "darkened": false,
-    "artwork": true
-   },
-   "quality": "normal"
-  },
-  {
-   "packaging": "Jewel Case",
-   "cover-art-archive": {
-    "count": 7,
-    "front": true,
-    "back": true,
-    "artwork": true,
-    "darkened": false
-   },
-   "quality": "normal",
-   "text-representation": {
-    "script": "Latn",
-    "language": "eng"
-   },
+   "asin": "B004GKXC46",
    "release-events": [
     {
      "area": {
-      "type-id": null,
       "iso-3166-1-codes": [
        "GB"
       ],
-      "sort-name": "United Kingdom",
-      "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
-      "name": "United Kingdom",
       "type": null,
-      "disambiguation": ""
+      "type-id": null,
+      "sort-name": "United Kingdom",
+      "name": "United Kingdom",
+      "disambiguation": "",
+      "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed"
      },
      "date": "2011"
     }
    ],
-   "title": "Head Hunters",
-   "media": [
+   "status": "Official",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "Jewel Case",
+   "barcode": "886978434722",
+   "cover-art-archive": {
+    "count": 7,
+    "back": true,
+    "artwork": true,
+    "front": true,
+    "darkened": false
+   },
+   "quality": "normal",
+   "country": "GB",
+   "label-info": [
     {
-     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
-     "track-count": 4,
-     "position": 1,
-     "title": "",
-     "format": "CD",
-     "id": "27fcf306-6e61-3ceb-a914-2b9234dd1c82"
+     "label": {
+      "label-code": 2361,
+      "sort-name": "Legacy",
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "type": "Reissue Production",
+      "disambiguation": "reissue division of Sony Music Entertainment",
+      "id": "45ffe1d8-92da-4750-9a4a-f42861f46e2c",
+      "name": "Legacy"
+     },
+     "catalog-number": "88697843472"
     }
    ],
-   "barcode": "886978434722",
-   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
-   "asin": "B004GKXC46",
-   "status": "Official",
-   "country": "GB",
-   "id": "1e50ca76-8da8-4377-b722-6c77396f757c",
-   "date": "2011",
    "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe"
+   "date": "2011",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "title": "Head Hunters"
   },
   {
    "cover-art-archive": {
-    "darkened": false,
-    "artwork": false,
-    "back": false,
     "front": false,
+    "darkened": false,
+    "back": false,
+    "artwork": false,
     "count": 0
    },
-   "packaging": null,
+   "barcode": "886972699912",
+   "country": "DE",
    "quality": "normal",
+   "title": "Head Hunters",
+   "packaging-id": null,
+   "label-info": [
+    {
+     "label": {
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint",
+      "label-code": 162,
+      "sort-name": "Columbia",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "name": "Columbia",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX"
+     },
+     "catalog-number": "88697269991"
+    }
+   ],
+   "date": "2008",
+   "disambiguation": "",
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
+   "asin": "B0012LAUKG",
+   "id": "2015c6da-dc0c-3b97-be8e-bc9c85ddf327",
+   "media": [
+    {
+     "format": "Vinyl",
+     "track-count": 4,
+     "id": "97d2edaa-9751-3a1d-af9f-49875adb63ba",
+     "title": "",
+     "format-id": "10e17707-9751-3aaf-95b2-2432acd5374c",
+     "position": 1
+    }
+   ],
+   "status": "Official",
    "release-events": [
     {
+     "date": "2008",
      "area": {
-      "disambiguation": "",
-      "type": null,
       "id": "85752fda-13c4-31a3-bee5-0e5cb1f51dad",
-      "name": "Germany",
+      "type": null,
       "iso-3166-1-codes": [
        "DE"
       ],
-      "sort-name": "Germany",
-      "type-id": null
-     },
-     "date": "2008"
-    }
-   ],
-   "text-representation": {
-    "script": "Latn",
-    "language": "eng"
-   },
-   "title": "Head Hunters",
-   "barcode": "886972699912",
-   "media": [
-    {
-     "format-id": "10e17707-9751-3aaf-95b2-2432acd5374c",
-     "track-count": 4,
-     "position": 1,
-     "format": "Vinyl",
-     "title": "",
-     "id": "97d2edaa-9751-3a1d-af9f-49875adb63ba"
-    }
-   ],
-   "packaging-id": null,
-   "status": "Official",
-   "asin": "B0012LAUKG",
-   "country": "DE",
-   "date": "2008",
-   "id": "2015c6da-dc0c-3b97-be8e-bc9c85ddf327",
-   "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe"
-  },
-  {
-   "id": "23ff7ff5-2e82-3af4-b642-9df78d3ab736",
-   "date": "1992-05-04",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "",
-   "country": "AU",
-   "asin": "B000026VSL",
-   "status": "Official",
-   "media": [
-    {
-     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
-     "track-count": 4,
-     "position": 1,
-     "title": "",
-     "format": "CD",
-     "id": "21a1623e-d80c-3611-a75f-6a530c8bc942"
-    }
-   ],
-   "barcode": "5099747123924",
-   "text-representation": {
-    "script": "Latn",
-    "language": "eng"
-   },
-   "title": "Head Hunters",
-   "release-events": [
-    {
-     "date": "1992-05-04",
-     "area": {
-      "sort-name": "Australia",
-      "iso-3166-1-codes": [
-       "AU"
-      ],
       "type-id": null,
-      "type": null,
-      "disambiguation": "",
-      "name": "Australia",
-      "id": "106e0bec-b638-3b37-b731-f53d507dc00e"
+      "sort-name": "Germany",
+      "name": "Germany",
+      "disambiguation": ""
      }
     }
    ],
-   "packaging-id": null,
-   "quality": "normal",
    "packaging": null,
-   "cover-art-archive": {
-    "front": true,
-    "count": 1,
-    "back": false,
-    "artwork": true,
-    "darkened": false
-   }
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe"
   },
   {
+   "cover-art-archive": {
+    "count": 1,
+    "darkened": false,
+    "front": true,
+    "artwork": true,
+    "back": false
+   },
+   "barcode": "5099747123924",
+   "title": "Head Hunters",
+   "packaging-id": null,
+   "disambiguation": "",
+   "label-info": [
+    {
+     "label": {
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "name": "Columbia",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint",
+      "sort-name": "Columbia",
+      "label-code": 162
+     },
+     "catalog-number": "471239 2"
+    }
+   ],
+   "date": "1992-05-04",
+   "country": "AU",
+   "quality": "normal",
+   "asin": "B000026VSL",
+   "media": [
+    {
+     "id": "21a1623e-d80c-3611-a75f-6a530c8bc942",
+     "title": "",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "position": 1,
+     "format": "CD",
+     "track-count": 4
+    }
+   ],
+   "id": "23ff7ff5-2e82-3af4-b642-9df78d3ab736",
    "text-representation": {
     "script": "Latn",
     "language": "eng"
    },
+   "packaging": null,
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
    "release-events": [
     {
      "area": {
+      "disambiguation": "",
+      "name": "Australia",
+      "sort-name": "Australia",
       "type-id": null,
+      "iso-3166-1-codes": [
+       "AU"
+      ],
+      "type": null,
+      "id": "106e0bec-b638-3b37-b731-f53d507dc00e"
+     },
+     "date": "1992-05-04"
+    }
+   ]
+  },
+  {
+   "id": "267a7c89-3624-4b7a-b7a2-aefc2bdc5e89",
+   "media": [
+    {
+     "track-count": 4,
+     "format": "12\" Vinyl",
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+     "position": 1,
+     "id": "0dbbd9eb-b0a0-3cb7-9c8f-650a136b8171",
+     "title": ""
+    }
+   ],
+   "asin": null,
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": null,
+   "release-events": [
+    {
+     "date": "1973-10-13",
+     "area": {
+      "id": "489ce91b-6658-3307-9877-795b68554c98",
       "sort-name": "United States",
       "iso-3166-1-codes": [
        "US"
       ],
-      "id": "489ce91b-6658-3307-9877-795b68554c98",
-      "name": "United States",
       "type": null,
-      "disambiguation": ""
-     },
-     "date": "1973-10-13"
+      "type-id": null,
+      "disambiguation": "",
+      "name": "United States"
+     }
     }
    ],
-   "title": "Head Hunters",
-   "barcode": "",
-   "media": [
-    {
-     "format": "12\" Vinyl",
-     "title": "",
-     "id": "0dbbd9eb-b0a0-3cb7-9c8f-650a136b8171",
-     "position": 1,
-     "track-count": 4,
-     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64"
-    }
-   ],
-   "packaging-id": null,
-   "packaging": null,
-   "cover-art-archive": {
-    "front": true,
-    "count": 6,
-    "back": true,
-    "artwork": true,
-    "darkened": false
-   },
-   "quality": "normal",
-   "date": "1973-10-13",
-   "id": "267a7c89-3624-4b7a-b7a2-aefc2bdc5e89",
-   "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
    "status": "Official",
-   "asin": null,
-   "country": "US"
+   "barcode": "",
+   "cover-art-archive": {
+    "count": 6,
+    "darkened": false,
+    "front": true,
+    "back": true,
+    "artwork": true
+   },
+   "disambiguation": "",
+   "label-info": [
+    {
+     "catalog-number": "KC 32731",
+     "label": {
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "name": "Columbia",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint",
+      "label-code": 162,
+      "sort-name": "Columbia"
+     }
+    }
+   ],
+   "date": "1973-10-13",
+   "packaging-id": null,
+   "title": "Head Hunters",
+   "country": "US",
+   "quality": "normal"
   },
   {
-   "country": "US",
-   "status": "Official",
-   "asin": null,
-   "date": "2020",
-   "id": "28e86e0b-1785-4631-a99c-d847cba79de8",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "45 rpm on 180g vinyl",
-   "quality": "normal",
-   "packaging": "Gatefold Cover",
+   "barcode": "753088008474",
    "cover-art-archive": {
-    "darkened": false,
-    "artwork": false,
     "back": false,
+    "artwork": false,
     "front": false,
+    "darkened": false,
     "count": 0
    },
-   "barcode": "753088008474",
-   "media": [
+   "country": "US",
+   "quality": "normal",
+   "label-info": [
     {
-     "position": 1,
-     "id": "decab329-48c5-4c7a-8728-ff8576138b13",
-     "title": "",
-     "format": "12\" Vinyl",
-     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
-     "track-count": 2
-    },
-    {
-     "track-count": 2,
-     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
-     "format": "12\" Vinyl",
-     "title": "",
-     "id": "04022523-ce45-496d-b120-bb3b1288613f",
-     "position": 2
+     "catalog-number": "APJ 084-45",
+     "label": {
+      "sort-name": "Analogue Productions",
+      "label-code": null,
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "type": "Reissue Production",
+      "disambiguation": "",
+      "id": "fbc379e0-b926-4bfa-94ef-96753c397654",
+      "name": "Analogue Productions"
+     }
     }
    ],
+   "disambiguation": "45 rpm on 180g vinyl",
+   "date": "2020",
+   "packaging-id": "e724a489-a7e8-30a1-a17c-30dfd6831202",
    "title": "Head Hunters",
    "text-representation": {
     "language": "eng",
     "script": "Latn"
    },
+   "media": [
+    {
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+     "position": 1,
+     "id": "decab329-48c5-4c7a-8728-ff8576138b13",
+     "title": "",
+     "track-count": 2,
+     "format": "12\" Vinyl"
+    },
+    {
+     "title": "",
+     "id": "04022523-ce45-496d-b120-bb3b1288613f",
+     "position": 2,
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+     "format": "12\" Vinyl",
+     "track-count": 2
+    }
+   ],
+   "id": "28e86e0b-1785-4631-a99c-d847cba79de8",
+   "asin": null,
    "release-events": [
     {
      "area": {
       "disambiguation": "",
-      "type": null,
       "name": "United States",
-      "id": "489ce91b-6658-3307-9877-795b68554c98",
+      "sort-name": "United States",
+      "type": null,
       "iso-3166-1-codes": [
        "US"
       ],
-      "sort-name": "United States",
-      "type-id": null
+      "type-id": null,
+      "id": "489ce91b-6658-3307-9877-795b68554c98"
      },
      "date": "2020"
     }
    ],
-   "packaging-id": "e724a489-a7e8-30a1-a17c-30dfd6831202"
+   "status": "Official",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "Gatefold Cover"
   },
   {
-   "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "date": "2004-02-02",
-   "id": "34361468-4a06-4847-953c-f31bfabe9006",
-   "status": "Official",
-   "asin": null,
+   "cover-art-archive": {
+    "darkened": false,
+    "front": false,
+    "artwork": false,
+    "back": false,
+    "count": 0
+   },
+   "barcode": "5099706512356",
    "country": "US",
+   "quality": "normal",
    "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "label-info": [
+    {
+     "catalog-number": "CH 65123",
+     "label": {
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "name": "Columbia",
+      "label-code": 162,
+      "sort-name": "Columbia",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint"
+     }
+    }
+   ],
+   "date": "2004-02-02",
+   "disambiguation": "",
+   "title": "Head Hunters",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "asin": null,
+   "media": [
+    {
+     "position": 1,
+     "format-id": "1a168dbd-d7ce-381d-a38a-3948de2cb4d6",
+     "title": "",
+     "id": "f144d2aa-40ea-3620-bc8b-841c546aded9",
+     "track-count": 4,
+     "format": "Hybrid SACD (CD layer)"
+    },
+    {
+     "id": "f1bd0e40-b704-3f74-92e5-62b2bf46db70",
+     "title": "",
+     "format-id": "2ee0ef3d-5c51-37ec-bbd9-0dcd72005174",
+     "position": 2,
+     "format": "Hybrid SACD (SACD layer)",
+     "track-count": 8
+    }
+   ],
+   "id": "34361468-4a06-4847-953c-f31bfabe9006",
    "release-events": [
     {
      "area": {
-      "type": null,
-      "disambiguation": "",
-      "name": "United States",
-      "id": "489ce91b-6658-3307-9877-795b68554c98",
       "sort-name": "United States",
+      "type": null,
       "iso-3166-1-codes": [
        "US"
       ],
-      "type-id": null
+      "type-id": null,
+      "disambiguation": "",
+      "name": "United States",
+      "id": "489ce91b-6658-3307-9877-795b68554c98"
      },
      "date": "2004-02-02"
     }
    ],
-   "text-representation": {
-    "language": "eng",
-    "script": "Latn"
-   },
-   "title": "Head Hunters",
-   "barcode": "5099706512356",
+   "status": "Official",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "Jewel Case"
+  },
+  {
    "media": [
     {
-     "id": "f144d2aa-40ea-3620-bc8b-841c546aded9",
-     "title": "",
      "format": "Hybrid SACD (CD layer)",
-     "position": 1,
      "track-count": 4,
+     "title": "",
+     "id": "29ea600d-ac9b-3fcb-9be9-c3bfa6e5e60a",
+     "position": 1,
      "format-id": "1a168dbd-d7ce-381d-a38a-3948de2cb4d6"
     },
     {
-     "title": "",
-     "format": "Hybrid SACD (SACD layer)",
-     "id": "f1bd0e40-b704-3f74-92e5-62b2bf46db70",
-     "position": 2,
-     "track-count": 8,
-     "format-id": "2ee0ef3d-5c51-37ec-bbd9-0dcd72005174"
-    }
-   ],
-   "packaging": "Jewel Case",
-   "cover-art-archive": {
-    "artwork": false,
-    "darkened": false,
-    "count": 0,
-    "front": false,
-    "back": false
-   },
-   "quality": "normal"
-  },
-  {
-   "release-events": [
-    {
-     "date": "2016",
-     "area": {
-      "iso-3166-1-codes": [
-       "US"
-      ],
-      "sort-name": "United States",
-      "type-id": null,
-      "type": null,
-      "disambiguation": "",
-      "name": "United States",
-      "id": "489ce91b-6658-3307-9877-795b68554c98"
-     }
-    }
-   ],
-   "text-representation": {
-    "language": "eng",
-    "script": "Latn"
-   },
-   "title": "Head Hunters",
-   "barcode": "753088008467",
-   "media": [
-    {
-     "position": 1,
-     "title": "",
-     "format": "Hybrid SACD (CD layer)",
-     "id": "29ea600d-ac9b-3fcb-9be9-c3bfa6e5e60a",
-     "format-id": "1a168dbd-d7ce-381d-a38a-3948de2cb4d6",
-     "track-count": 4
-    },
-    {
-     "position": 2,
+     "track-count": 4,
      "format": "Hybrid SACD (SACD layer, 2 channels)",
-     "title": "",
-     "id": "4471b911-cd0f-38d1-9a92-4d99d22b5094",
+     "position": 2,
      "format-id": "6c521ee3-f723-41de-bc6b-ec3621b9ffa9",
-     "track-count": 4
+     "title": "",
+     "id": "4471b911-cd0f-38d1-9a92-4d99d22b5094"
     },
     {
-     "position": 3,
      "title": "",
-     "format": "Hybrid SACD (SACD layer, multichannel)",
      "id": "964b37d0-1ab2-32cb-a666-bfb510fa3d1e",
+     "position": 3,
      "format-id": "fa46fab8-4c29-495a-b2fa-7bc14257dcca",
+     "format": "Hybrid SACD (SACD layer, multichannel)",
      "track-count": 4
     }
    ],
-   "packaging-id": "815b7785-8284-3926-8f04-e48bc6c4d102",
-   "packaging": "Other",
-   "cover-art-archive": {
-    "artwork": true,
-    "darkened": false,
-    "front": true,
-    "count": 1,
-    "back": false
-   },
-   "quality": "normal",
-   "date": "2016",
    "id": "4908b149-5db4-4d4b-a088-aaa2260bf975",
-   "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "status": "Official",
    "asin": "B01EOP146A",
-   "country": "US"
-  },
-  {
-   "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
    "text-representation": {
     "script": "Latn",
     "language": "eng"
    },
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "Other",
    "release-events": [
     {
-     "date": "1973",
+     "area": {
+      "name": "United States",
+      "disambiguation": "",
+      "iso-3166-1-codes": [
+       "US"
+      ],
+      "type": null,
+      "type-id": null,
+      "sort-name": "United States",
+      "id": "489ce91b-6658-3307-9877-795b68554c98"
+     },
+     "date": "2016"
+    }
+   ],
+   "status": "Official",
+   "barcode": "753088008467",
+   "cover-art-archive": {
+    "back": false,
+    "artwork": true,
+    "darkened": false,
+    "front": true,
+    "count": 1
+   },
+   "date": "2016",
+   "label-info": [
+    {
+     "label": {
+      "name": "Analogue Productions",
+      "id": "fbc379e0-b926-4bfa-94ef-96753c397654",
+      "disambiguation": "",
+      "type": "Reissue Production",
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "sort-name": "Analogue Productions",
+      "label-code": null
+     },
+     "catalog-number": "CAPJ 084 SA"
+    }
+   ],
+   "disambiguation": "",
+   "packaging-id": "815b7785-8284-3926-8f04-e48bc6c4d102",
+   "title": "Head Hunters",
+   "country": "US",
+   "quality": "normal"
+  },
+  {
+   "barcode": "",
+   "cover-art-archive": {
+    "back": true,
+    "artwork": true,
+    "front": true,
+    "darkened": false,
+    "count": 8
+   },
+   "quality": "normal",
+   "country": "JP",
+   "title": "Head Hunters",
+   "date": "1973",
+   "label-info": [
+    {
+     "catalog-number": "SOPL 238",
+     "label": {
+      "disambiguation": "imprint used in Japan, South Korea and Southeast Asia 1968–1991; also used in Spain until 1997",
+      "id": "08f37a61-1c54-4257-b31d-810fa2ac5cd5",
+      "name": "CBS/Sony",
+      "label-code": null,
+      "sort-name": "CBS/Sony",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint"
+     }
+    }
+   ],
+   "disambiguation": "",
+   "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
+   "media": [
+    {
+     "title": "",
+     "id": "81b7b7f6-22ed-3f22-901d-dad1680fb84b",
+     "position": 1,
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+     "format": "12\" Vinyl",
+     "track-count": 4
+    }
+   ],
+   "id": "52dda2f2-d7ee-4ec5-b00e-b1f4f86ebb95",
+   "asin": null,
+   "status": "Official",
+   "release-events": [
+    {
      "area": {
       "sort-name": "Japan",
+      "type": null,
       "iso-3166-1-codes": [
        "JP"
       ],
       "type-id": null,
-      "type": null,
       "disambiguation": "",
-      "id": "2db42837-c832-3c27-b4a3-08198f75693c",
-      "name": "Japan"
-     }
-    }
-   ],
-   "title": "Head Hunters",
-   "barcode": "",
-   "media": [
-    {
-     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
-     "track-count": 4,
-     "position": 1,
-     "format": "12\" Vinyl",
-     "title": "",
-     "id": "81b7b7f6-22ed-3f22-901d-dad1680fb84b"
+      "name": "Japan",
+      "id": "2db42837-c832-3c27-b4a3-08198f75693c"
+     },
+     "date": "1973"
     }
    ],
    "packaging": "Cardboard/Paper Sleeve",
-   "cover-art-archive": {
-    "artwork": true,
-    "darkened": false,
-    "front": true,
-    "count": 8,
-    "back": true
-   },
-   "quality": "normal",
-   "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "date": "1973",
-   "id": "52dda2f2-d7ee-4ec5-b00e-b1f4f86ebb95",
-   "status": "Official",
-   "asin": null,
-   "country": "JP"
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe"
   },
   {
-   "packaging-id": "21179778-2f98-3d11-816e-42b469a0c924",
-   "media": [
-    {
-     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
-     "track-count": 4,
-     "position": 1,
-     "id": "a28bc4db-9985-3fd0-bb27-ad9fe4e40c00",
-     "title": "",
-     "format": "CD"
-    }
-   ],
    "barcode": "886971276824",
-   "text-representation": {
-    "script": "Latn",
-    "language": "eng"
+   "cover-art-archive": {
+    "count": 1,
+    "front": true,
+    "darkened": false,
+    "back": false,
+    "artwork": true
    },
    "title": "Head Hunters",
+   "label-info": [
+    {
+     "catalog-number": "88697127682",
+     "label": {
+      "disambiguation": "2004–2008",
+      "name": "Sony BMG Music Entertainment",
+      "id": "f9ada3ae-3081-44df-8581-ca27a3462b68",
+      "sort-name": "Sony BMG Music Entertainment",
+      "label-code": 13989,
+      "type": "Original Production",
+      "type-id": "7aaa37fe-2def-3476-b359-80245850062d"
+     }
+    },
+    {
+     "catalog-number": "CK65123",
+     "label": {
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "type": "Reissue Production",
+      "sort-name": "Legacy",
+      "label-code": 2361,
+      "id": "45ffe1d8-92da-4750-9a4a-f42861f46e2c",
+      "name": "Legacy",
+      "disambiguation": "reissue division of Sony Music Entertainment"
+     }
+    }
+   ],
+   "disambiguation": "",
+   "date": "2007",
+   "packaging-id": "21179778-2f98-3d11-816e-42b469a0c924",
+   "country": null,
+   "quality": "normal",
+   "media": [
+    {
+     "track-count": 4,
+     "format": "CD",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "position": 1,
+     "id": "a28bc4db-9985-3fd0-bb27-ad9fe4e40c00",
+     "title": ""
+    }
+   ],
+   "id": "54a258f7-758c-4189-bd95-8c50777bcefa",
+   "asin": null,
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
+   "packaging": "Discbox Slider",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
    "release-events": [
     {
      "area": null,
      "date": "2007"
     }
-   ],
-   "quality": "normal",
-   "packaging": "Discbox Slider",
-   "cover-art-archive": {
-    "back": false,
-    "count": 1,
-    "front": true,
-    "darkened": false,
-    "artwork": true
-   },
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "",
-   "id": "54a258f7-758c-4189-bd95-8c50777bcefa",
-   "date": "2007",
-   "country": null,
-   "asin": null,
-   "status": "Official"
+   ]
   },
   {
-   "date": "2009-11-26",
-   "id": "5ab95f94-aadb-4d7b-9616-817e5dc885fa",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "",
    "country": "XE",
-   "status": "Official",
-   "asin": null,
-   "barcode": "886973921814",
-   "media": [
+   "quality": "normal",
+   "title": "Head Hunters",
+   "packaging-id": null,
+   "disambiguation": "",
+   "label-info": [
     {
-     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
-     "track-count": 4,
-     "position": 1,
-     "title": "",
-     "format": "12\" Vinyl",
-     "id": "88e10dc1-5282-4492-ac7c-686a6ddda20b"
+     "label": {
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "name": "Columbia",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint",
+      "label-code": 162,
+      "sort-name": "Columbia"
+     },
+     "catalog-number": "88697392181"
+    },
+    {
+     "catalog-number": "88697392181",
+     "label": {
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "type": "Reissue Production",
+      "label-code": 2361,
+      "sort-name": "Legacy",
+      "id": "45ffe1d8-92da-4750-9a4a-f42861f46e2c",
+      "name": "Legacy",
+      "disambiguation": "reissue division of Sony Music Entertainment"
+     }
+    },
+    {
+     "label": {
+      "name": "Music on Vinyl",
+      "id": "ba877a7c-18a9-4c68-8296-687fc3402864",
+      "disambiguation": "imprint of Music on Vinyl B.V. do not use for manufacturing/distribution relationships!",
+      "type": "Imprint",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "label-code": null,
+      "sort-name": "Music on Vinyl"
+     },
+     "catalog-number": "MOVLP030"
     }
    ],
-   "text-representation": {
-    "language": "eng",
-    "script": "Latn"
+   "date": "2009-11-26",
+   "cover-art-archive": {
+    "artwork": true,
+    "back": true,
+    "front": true,
+    "darkened": false,
+    "count": 5
    },
-   "title": "Head Hunters",
+   "barcode": "886973921814",
+   "status": "Official",
    "release-events": [
     {
+     "date": "2009-11-26",
      "area": {
-      "type": null,
+      "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
       "disambiguation": "",
       "name": "Europe",
-      "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
+      "sort-name": "Europe",
+      "type": null,
       "iso-3166-1-codes": [
        "XE"
       ],
-      "sort-name": "Europe",
       "type-id": null
-     },
-     "date": "2009-11-26"
+     }
     }
    ],
-   "packaging-id": null,
-   "quality": "normal",
-   "cover-art-archive": {
-    "front": true,
-    "count": 5,
-    "back": true,
-    "artwork": true,
-    "darkened": false
-   },
-   "packaging": null
-  },
-  {
+   "packaging": null,
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
    "text-representation": {
     "language": "eng",
     "script": "Latn"
    },
+   "asin": null,
+   "id": "5ab95f94-aadb-4d7b-9616-817e5dc885fa",
+   "media": [
+    {
+     "position": 1,
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+     "title": "",
+     "id": "88e10dc1-5282-4492-ac7c-686a6ddda20b",
+     "track-count": 4,
+     "format": "12\" Vinyl"
+    }
+   ]
+  },
+  {
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "None",
    "release-events": [
     {
+     "date": "",
      "area": {
       "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
-      "name": "[Worldwide]",
+      "sort-name": "[Worldwide]",
       "type": null,
-      "disambiguation": "",
-      "type-id": null,
       "iso-3166-1-codes": [
        "XW"
       ],
-      "sort-name": "[Worldwide]"
-     },
-     "date": ""
+      "type-id": null,
+      "disambiguation": "",
+      "name": "[Worldwide]"
+     }
     }
    ],
-   "title": "Head Hunters",
+   "status": "Official",
+   "id": "6e225f8c-e27d-4294-8908-d99cc45fd57f",
    "media": [
     {
-     "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
      "track-count": 4,
-     "position": 1,
-     "title": "",
      "format": "Digital Media",
-     "id": "49eee525-79b7-3d4c-8270-4313a65c6a70"
+     "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+     "position": 1,
+     "id": "49eee525-79b7-3d4c-8270-4313a65c6a70",
+     "title": ""
     }
    ],
-   "barcode": "074646512326",
+   "asin": null,
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "label-info": [
+    {
+     "label": {
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "name": "Columbia",
+      "sort-name": "Columbia",
+      "label-code": 162,
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint"
+     },
+     "catalog-number": null
+    },
+    {
+     "label": {
+      "id": "45ffe1d8-92da-4750-9a4a-f42861f46e2c",
+      "name": "Legacy",
+      "disambiguation": "reissue division of Sony Music Entertainment",
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "type": "Reissue Production",
+      "label-code": 2361,
+      "sort-name": "Legacy"
+     },
+     "catalog-number": null
+    }
+   ],
+   "disambiguation": "",
+   "date": "",
    "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
-   "packaging": "None",
+   "title": "Head Hunters",
+   "country": "XW",
+   "quality": "normal",
+   "barcode": "074646512326",
    "cover-art-archive": {
+    "count": 1,
+    "artwork": true,
     "back": false,
     "front": true,
-    "count": 1,
-    "darkened": false,
-    "artwork": true
-   },
-   "quality": "normal",
-   "id": "6e225f8c-e27d-4294-8908-d99cc45fd57f",
-   "date": "",
-   "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "asin": null,
-   "status": "Official",
-   "country": "XW"
+    "darkened": false
+   }
   },
   {
-   "packaging-id": null,
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": null,
    "release-events": [
     {
      "area": {
-      "type": null,
-      "disambiguation": "",
       "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+      "disambiguation": "",
       "name": "Japan",
       "sort-name": "Japan",
+      "type-id": null,
       "iso-3166-1-codes": [
        "JP"
       ],
-      "type-id": null
+      "type": null
      },
      "date": "2020-09-09"
     }
    ],
-   "text-representation": {
-    "script": null,
-    "language": null
-   },
-   "title": "Head Hunters",
-   "barcode": "4547366448474",
-   "media": [
-    {
-     "position": 1,
-     "title": "",
-     "format": "SACD",
-     "id": "4dcb1d19-4695-4026-9ead-faf38f7f9154",
-     "format-id": "5c9021b5-aecf-3339-b78e-c7bbe427c342",
-     "track-count": 4
-    }
-   ],
-   "cover-art-archive": {
-    "count": 14,
-    "front": true,
-    "back": true,
-    "artwork": true,
-    "darkened": false
-   },
-   "packaging": null,
-   "quality": "normal",
-   "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "date": "2020-09-09",
-   "id": "7363d909-df98-4f4c-8269-791e39e19c4f",
    "status": "Official",
    "asin": null,
-   "country": "JP"
-  },
-  {
-   "packaging-id": null,
+   "id": "7363d909-df98-4f4c-8269-791e39e19c4f",
    "media": [
     {
-     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+     "format": "SACD",
      "track-count": 4,
+     "title": "",
+     "id": "4dcb1d19-4695-4026-9ead-faf38f7f9154",
+     "position": 1,
+     "format-id": "5c9021b5-aecf-3339-b78e-c7bbe427c342"
+    }
+   ],
+   "text-representation": {
+    "language": null,
+    "script": null
+   },
+   "packaging-id": null,
+   "disambiguation": "",
+   "label-info": [
+    {
+     "label": {
+      "id": "c9a4ea86-7611-4fff-9f4f-41f18be7e14b",
+      "name": "Sony Records International",
+      "disambiguation": "Japanese TEXTLESS boxed Walking Eye imprint",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint",
+      "sort-name": "Sony Records International",
+      "label-code": null
+     },
+     "catalog-number": "SICJ 10014"
+    }
+   ],
+   "date": "2020-09-09",
+   "title": "Head Hunters",
+   "quality": "normal",
+   "country": "JP",
+   "cover-art-archive": {
+    "artwork": true,
+    "back": true,
+    "darkened": false,
+    "front": true,
+    "count": 14
+   },
+   "barcode": "4547366448474"
+  },
+  {
+   "barcode": null,
+   "cover-art-archive": {
+    "count": 0,
+    "artwork": false,
+    "back": false,
+    "darkened": false,
+    "front": false
+   },
+   "date": "1973-10-13",
+   "label-info": [
+    {
+     "label": {
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "name": "Columbia",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint",
+      "sort-name": "Columbia",
+      "label-code": 162
+     },
+     "catalog-number": "PC 32731"
+    }
+   ],
+   "disambiguation": "",
+   "packaging-id": null,
+   "title": "Head Hunters",
+   "quality": "normal",
+   "country": "US",
+   "id": "78edc505-ea7b-3212-ab93-46277bb4a66d",
+   "media": [
+    {
+     "track-count": 4,
+     "format": "12\" Vinyl",
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
      "position": 1,
      "id": "392b2551-8a3e-3b77-affa-ee147b6a066a",
-     "format": "12\" Vinyl",
      "title": ""
     }
    ],
-   "barcode": null,
+   "asin": null,
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": null,
    "release-events": [
     {
      "date": "1973-10-13",
      "area": {
       "id": "489ce91b-6658-3307-9877-795b68554c98",
       "name": "United States",
-      "type": null,
       "disambiguation": "",
-      "type-id": null,
-      "sort-name": "United States",
       "iso-3166-1-codes": [
        "US"
-      ]
+      ],
+      "type": null,
+      "type-id": null,
+      "sort-name": "United States"
      }
     }
    ],
-   "text-representation": {
-    "language": "eng",
-    "script": "Latn"
-   },
-   "title": "Head Hunters",
-   "quality": "normal",
-   "packaging": null,
-   "cover-art-archive": {
-    "artwork": false,
-    "darkened": false,
-    "count": 0,
-    "front": false,
-    "back": false
-   },
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "",
-   "id": "78edc505-ea7b-3212-ab93-46277bb4a66d",
-   "date": "1973-10-13",
-   "country": "US",
-   "asin": null,
    "status": "Official"
   },
   {
-   "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "date": "1997-10-22",
-   "id": "7b5f7b39-bb0b-354e-a2de-b8968b0d8242",
-   "status": "Official",
-   "asin": "B00002688G",
+   "cover-art-archive": {
+    "count": 0,
+    "artwork": false,
+    "back": false,
+    "darkened": false,
+    "front": false
+   },
+   "barcode": "4988009933993",
    "country": "JP",
+   "quality": "normal",
    "packaging-id": null,
+   "label-info": [
+    {
+     "label": {
+      "disambiguation": "Japanese imprint",
+      "id": "dee62e1a-cfd1-466f-b578-846a0fdf435a",
+      "name": "Sony Records",
+      "sort-name": "Sony Records",
+      "label-code": null,
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint"
+     },
+     "catalog-number": "SRCS 9339"
+    }
+   ],
+   "disambiguation": "",
+   "date": "1997-10-22",
    "title": "Head Hunters",
    "text-representation": {
-    "language": "eng",
-    "script": "Latn"
+    "script": "Latn",
+    "language": "eng"
    },
+   "asin": "B00002688G",
+   "id": "7b5f7b39-bb0b-354e-a2de-b8968b0d8242",
+   "media": [
+    {
+     "track-count": 4,
+     "format": "CD",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "position": 1,
+     "id": "6b18e38f-a858-349d-856d-a7fbf9635c6b",
+     "title": ""
+    }
+   ],
    "release-events": [
     {
      "date": "1997-10-22",
      "area": {
-      "sort-name": "Japan",
+      "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+      "name": "Japan",
+      "disambiguation": "",
+      "type": null,
       "iso-3166-1-codes": [
        "JP"
       ],
       "type-id": null,
-      "type": null,
-      "disambiguation": "",
-      "name": "Japan",
-      "id": "2db42837-c832-3c27-b4a3-08198f75693c"
+      "sort-name": "Japan"
      }
     }
    ],
-   "barcode": "4988009933993",
-   "media": [
-    {
-     "id": "6b18e38f-a858-349d-856d-a7fbf9635c6b",
-     "title": "",
-     "format": "CD",
-     "position": 1,
-     "track-count": 4,
-     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31"
-    }
-   ],
-   "packaging": null,
-   "cover-art-archive": {
-    "front": false,
-    "count": 0,
-    "back": false,
-    "artwork": false,
-    "darkened": false
-   },
-   "quality": "normal"
+   "status": "Official",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": null
   },
   {
-   "media": [
+   "country": "US",
+   "quality": "normal",
+   "packaging-id": "e724a489-a7e8-30a1-a17c-30dfd6831202",
+   "label-info": [
     {
-     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
-     "track-count": 2,
-     "position": 1,
-     "title": "",
-     "format": "12\" Vinyl",
-     "id": "f314f500-f9e8-4060-b1eb-4406f8d8a6fc"
-    },
-    {
-     "position": 2,
-     "id": "259ab21d-5be0-438c-aa49-b449ca17d5a1",
-     "format": "12\" Vinyl",
-     "title": "",
-     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
-     "track-count": 2
+     "catalog-number": "APJ 084-45",
+     "label": {
+      "id": "fbc379e0-b926-4bfa-94ef-96753c397654",
+      "name": "Analogue Productions",
+      "disambiguation": "",
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "type": "Reissue Production",
+      "sort-name": "Analogue Productions",
+      "label-code": null
+     }
     }
    ],
+   "disambiguation": "",
+   "date": "2017",
+   "title": "Head Hunters",
+   "cover-art-archive": {
+    "count": 0,
+    "artwork": false,
+    "back": false,
+    "front": false,
+    "darkened": false
+   },
    "barcode": "753088008474",
+   "release-events": [
+    {
+     "date": "2017",
+     "area": {
+      "id": "489ce91b-6658-3307-9877-795b68554c98",
+      "name": "United States",
+      "disambiguation": "",
+      "iso-3166-1-codes": [
+       "US"
+      ],
+      "type": null,
+      "type-id": null,
+      "sort-name": "United States"
+     }
+    }
+   ],
+   "status": "Official",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "Gatefold Cover",
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
+   "asin": null,
+   "media": [
+    {
+     "format": "12\" Vinyl",
+     "track-count": 2,
+     "id": "f314f500-f9e8-4060-b1eb-4406f8d8a6fc",
+     "title": "",
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+     "position": 1
+    },
+    {
+     "track-count": 2,
+     "format": "12\" Vinyl",
+     "position": 2,
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+     "title": "",
+     "id": "259ab21d-5be0-438c-aa49-b449ca17d5a1"
+    }
+   ],
+   "id": "8e7a30bb-6f46-4cbc-9529-c7ce01eaeac9"
+  },
+  {
+   "cover-art-archive": {
+    "count": 1,
+    "front": true,
+    "darkened": false,
+    "back": false,
+    "artwork": true
+   },
+   "barcode": "07464327312",
+   "country": "US",
+   "quality": "normal",
+   "packaging-id": null,
+   "date": "1984",
+   "label-info": [
+    {
+     "catalog-number": "CK 32731",
+     "label": {
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "name": "Columbia",
+      "sort-name": "Columbia",
+      "label-code": 162,
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint"
+     }
+    }
+   ],
+   "disambiguation": "",
+   "title": "Head Hunters",
    "text-representation": {
     "script": "Latn",
     "language": "eng"
    },
-   "title": "Head Hunters",
+   "asin": null,
+   "id": "8f2f47b4-880d-30be-a525-cc9be061c909",
+   "media": [
+    {
+     "title": "",
+     "id": "223ca3eb-af7c-35a9-9ec4-acb4a21d0d2b",
+     "position": 1,
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "format": "CD",
+     "track-count": 4
+    }
+   ],
    "release-events": [
     {
      "area": {
       "id": "489ce91b-6658-3307-9877-795b68554c98",
-      "name": "United States",
-      "type": null,
       "disambiguation": "",
-      "type-id": null,
+      "name": "United States",
       "sort-name": "United States",
       "iso-3166-1-codes": [
        "US"
-      ]
-     },
-     "date": "2017"
-    }
-   ],
-   "packaging-id": "e724a489-a7e8-30a1-a17c-30dfd6831202",
-   "quality": "normal",
-   "packaging": "Gatefold Cover",
-   "cover-art-archive": {
-    "count": 0,
-    "front": false,
-    "back": false,
-    "artwork": false,
-    "darkened": false
-   },
-   "id": "8e7a30bb-6f46-4cbc-9529-c7ce01eaeac9",
-   "date": "2017",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "",
-   "country": "US",
-   "asin": null,
-   "status": "Official"
-  },
-  {
-   "packaging-id": null,
-   "media": [
-    {
-     "track-count": 4,
-     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
-     "id": "223ca3eb-af7c-35a9-9ec4-acb4a21d0d2b",
-     "format": "CD",
-     "title": "",
-     "position": 1
-    }
-   ],
-   "barcode": "07464327312",
-   "release-events": [
-    {
-     "area": {
-      "id": "489ce91b-6658-3307-9877-795b68554c98",
-      "name": "United States",
-      "type": null,
-      "disambiguation": "",
-      "type-id": null,
-      "iso-3166-1-codes": [
-       "US"
       ],
-      "sort-name": "United States"
+      "type": null,
+      "type-id": null
      },
      "date": "1984"
     }
    ],
-   "text-representation": {
-    "language": "eng",
-    "script": "Latn"
-   },
-   "title": "Head Hunters",
-   "quality": "normal",
-   "cover-art-archive": {
-    "back": false,
-    "front": true,
-    "count": 1,
-    "darkened": false,
-    "artwork": true
-   },
-   "packaging": null,
+   "status": "Official",
    "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "",
-   "id": "8f2f47b4-880d-30be-a525-cc9be061c909",
-   "date": "1984",
-   "country": "US",
-   "asin": null,
-   "status": "Official"
+   "packaging": null
   },
   {
-   "date": "1997-03-25",
-   "id": "9de3cb3b-d95e-3da2-be09-47fbe55552e6",
-   "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "status": "Official",
-   "asin": "B000002AGP",
-   "country": "US",
    "release-events": [
     {
+     "date": "1997-03-25",
      "area": {
-      "type": null,
-      "disambiguation": "",
       "id": "489ce91b-6658-3307-9877-795b68554c98",
+      "disambiguation": "",
       "name": "United States",
+      "sort-name": "United States",
+      "type": null,
       "iso-3166-1-codes": [
        "US"
       ],
-      "sort-name": "United States",
       "type-id": null
-     },
-     "date": "1997-03-25"
+     }
     }
    ],
+   "status": "Official",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": null,
    "text-representation": {
-    "language": "eng",
-    "script": "Latn"
+    "script": "Latn",
+    "language": "eng"
    },
-   "title": "Head Hunters",
-   "barcode": "074646512326",
+   "asin": "B000002AGP",
+   "id": "9de3cb3b-d95e-3da2-be09-47fbe55552e6",
    "media": [
     {
      "position": 1,
-     "id": "d6fd07fb-27e1-3c34-8737-c748ec84d096",
-     "title": "",
-     "format": "CD",
      "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
-     "track-count": 4
+     "title": "",
+     "id": "d6fd07fb-27e1-3c34-8737-c748ec84d096",
+     "track-count": 4,
+     "format": "CD"
     }
    ],
+   "quality": "normal",
+   "country": "US",
    "packaging-id": null,
-   "packaging": null,
+   "disambiguation": "",
+   "label-info": [
+    {
+     "label": {
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "name": "Columbia",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint",
+      "sort-name": "Columbia",
+      "label-code": 162
+     },
+     "catalog-number": "CK 65123"
+    }
+   ],
+   "date": "1997-03-25",
+   "title": "Head Hunters",
    "cover-art-archive": {
-    "darkened": false,
     "artwork": true,
     "back": true,
+    "darkened": false,
     "front": true,
     "count": 9
    },
-   "quality": "normal"
+   "barcode": "074646512326"
   },
   {
-   "date": "2020-09-09",
-   "id": "9ee094fa-1217-4266-a156-05a34239bc8f",
-   "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
    "status": "Official",
-   "asin": null,
-   "country": "JP",
-   "text-representation": {
-    "language": null,
-    "script": null
-   },
    "release-events": [
     {
      "date": "2020-09-09",
      "area": {
-      "type-id": null,
-      "sort-name": "Japan",
-      "iso-3166-1-codes": [
-       "JP"
-      ],
-      "name": "Japan",
       "id": "2db42837-c832-3c27-b4a3-08198f75693c",
       "disambiguation": "",
-      "type": null
-     }
-    }
-   ],
-   "title": "Head Hunters",
-   "barcode": "4547366448474",
-   "media": [
-    {
-     "id": "b29105da-6006-3aff-b3eb-45cd4c5573df",
-     "title": "",
-     "format": "Hybrid SACD (CD layer)",
-     "position": 1,
-     "track-count": 4,
-     "format-id": "1a168dbd-d7ce-381d-a38a-3948de2cb4d6"
-    },
-    {
-     "format-id": "6c521ee3-f723-41de-bc6b-ec3621b9ffa9",
-     "track-count": 4,
-     "position": 2,
-     "id": "84a66454-eece-389a-a3f8-84947e1f932b",
-     "format": "Hybrid SACD (SACD layer, 2 channels)",
-     "title": ""
-    },
-    {
-     "track-count": 4,
-     "format-id": "fa46fab8-4c29-495a-b2fa-7bc14257dcca",
-     "id": "61f78dd9-9c0a-3576-a008-bf450622b4c9",
-     "title": "",
-     "format": "Hybrid SACD (SACD layer, multichannel)",
-     "position": 3
-    }
-   ],
-   "packaging-id": "c1668fc7-8944-4a00-bc3e-46e8d861d211",
-   "packaging": "Box",
-   "cover-art-archive": {
-    "back": true,
-    "count": 10,
-    "front": true,
-    "darkened": false,
-    "artwork": true
-   },
-   "quality": "normal"
-  },
-  {
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "",
-   "date": "1999-07-01",
-   "id": "abe17833-8f08-4340-809c-2d82bcff7239",
-   "country": "JP",
-   "status": "Official",
-   "asin": null,
-   "packaging-id": null,
-   "barcode": "4988009451022",
-   "media": [
-    {
-     "format": "SACD",
-     "title": "",
-     "id": "f3f1f44c-fc91-3f92-a2db-4cb5928ceefc",
-     "position": 1,
-     "track-count": 4,
-     "format-id": "5c9021b5-aecf-3339-b78e-c7bbe427c342"
-    }
-   ],
-   "release-events": [
-    {
-     "area": {
+      "name": "Japan",
       "sort-name": "Japan",
+      "type-id": null,
+      "type": null,
       "iso-3166-1-codes": [
        "JP"
-      ],
-      "type-id": null,
-      "type": null,
-      "disambiguation": "",
-      "name": "Japan",
-      "id": "2db42837-c832-3c27-b4a3-08198f75693c"
-     },
-     "date": "1999-07-01"
-    }
-   ],
-   "text-representation": {
-    "language": "eng",
-    "script": "Latn"
-   },
-   "title": "Head Hunters",
-   "quality": "normal",
-   "cover-art-archive": {
-    "darkened": false,
-    "artwork": true,
-    "back": false,
-    "count": 2,
-    "front": true
-   },
-   "packaging": null
-  },
-  {
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "Released in a mini-LP heavy card sleeve with (Japanese style) obi strip and thin card plain white inner sleeve.",
-   "id": "b0bb54d0-f1b9-4727-9938-bc0ca6bd0833",
-   "date": "1999-10-18",
-   "country": null,
-   "asin": null,
-   "status": "Official",
-   "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
-   "media": [
-    {
-     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
-     "track-count": 4,
-     "position": 1,
-     "format": "CD",
-     "title": "",
-     "id": "51639e4b-79b5-4d66-830a-d9b8cd51ad39"
-    }
-   ],
-   "barcode": "5099749522626",
-   "title": "Head Hunters",
-   "text-representation": {
-    "language": "eng",
-    "script": "Latn"
-   },
-   "release-events": [
-    {
-     "date": "1999-10-18",
-     "area": null
-    }
-   ],
-   "quality": "normal",
-   "cover-art-archive": {
-    "back": false,
-    "count": 1,
-    "front": true,
-    "darkened": false,
-    "artwork": true
-   },
-   "packaging": "Cardboard/Paper Sleeve"
-  },
-  {
-   "date": "2012",
-   "id": "b353f3d7-9eaa-4372-bda6-3963a042a15d",
-   "disambiguation": "96kHz/24bit",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "status": "Official",
-   "asin": null,
-   "country": "XW",
-   "text-representation": {
-    "language": "eng",
-    "script": "Latn"
-   },
-   "release-events": [
-    {
-     "area": {
-      "type-id": null,
-      "iso-3166-1-codes": [
-       "XW"
-      ],
-      "sort-name": "[Worldwide]",
-      "name": "[Worldwide]",
-      "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
-      "disambiguation": "",
-      "type": null
-     },
-     "date": "2012"
-    }
-   ],
-   "title": "Head Hunters",
-   "barcode": null,
-   "media": [
-    {
-     "track-count": 4,
-     "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
-     "format": "Digital Media",
-     "title": "",
-     "id": "34f86b4b-8756-39e9-a2bb-01523f12e480",
-     "position": 1
-    }
-   ],
-   "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
-   "packaging": "None",
-   "cover-art-archive": {
-    "artwork": true,
-    "darkened": false,
-    "front": true,
-    "count": 2,
-    "back": false
-   },
-   "quality": "normal"
-  },
-  {
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "",
-   "date": "1997",
-   "id": "b4182606-bbdd-43d4-9920-d42887f4a062",
-   "country": "XE",
-   "status": "Official",
-   "asin": "B000024F6K",
-   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
-   "barcode": "5099706512325",
-   "media": [
-    {
-     "position": 1,
-     "format": "CD",
-     "title": "",
-     "id": "00e0d7d2-3abb-32a5-9fe2-7aed18e1b127",
-     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
-     "track-count": 4
-    }
-   ],
-   "release-events": [
-    {
-     "date": "1997",
-     "area": {
-      "sort-name": "Europe",
-      "iso-3166-1-codes": [
-       "XE"
-      ],
-      "type-id": null,
-      "type": null,
-      "disambiguation": "",
-      "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
-      "name": "Europe"
-     }
-    }
-   ],
-   "text-representation": {
-    "script": "Latn",
-    "language": "eng"
-   },
-   "title": "Head Hunters",
-   "quality": "normal",
-   "cover-art-archive": {
-    "artwork": true,
-    "darkened": false,
-    "count": 10,
-    "front": true,
-    "back": true
-   },
-   "packaging": "Jewel Case"
-  },
-  {
-   "date": "2015",
-   "id": "b4830ba9-63f2-4dca-81a4-ffc6a607fd8b",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "",
-   "country": "US",
-   "status": "Official",
-   "asin": null,
-   "barcode": "753088008412",
-   "media": [
-    {
-     "position": 1,
-     "title": "",
-     "format": "12\" Vinyl",
-     "id": "00e57e50-9275-35e2-b423-9ff3ab3f9764",
-     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
-     "track-count": 4
-    }
-   ],
-   "text-representation": {
-    "script": "Latn",
-    "language": "eng"
-   },
-   "release-events": [
-    {
-     "date": "2015",
-     "area": {
-      "sort-name": "United States",
-      "iso-3166-1-codes": [
-       "US"
-      ],
-      "type-id": null,
-      "disambiguation": "",
-      "type": null,
-      "name": "United States",
-      "id": "489ce91b-6658-3307-9877-795b68554c98"
-     }
-    }
-   ],
-   "title": "Head Hunters",
-   "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
-   "quality": "normal",
-   "cover-art-archive": {
-    "artwork": true,
-    "darkened": false,
-    "count": 4,
-    "front": true,
-    "back": true
-   },
-   "packaging": "Cardboard/Paper Sleeve"
-  },
-  {
-   "country": "US",
-   "status": "Official",
-   "asin": null,
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "",
-   "date": "2008",
-   "id": "b5cef5c6-33c0-4ced-b4c7-70bbe8a70068",
-   "quality": "normal",
-   "cover-art-archive": {
-    "back": true,
-    "count": 4,
-    "front": true,
-    "darkened": false,
-    "artwork": true
-   },
-   "packaging": null,
-   "packaging-id": null,
-   "barcode": "886973921814",
-   "media": [
-    {
-     "track-count": 4,
-     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
-     "format": "12\" Vinyl",
-     "title": "",
-     "id": "49d25451-8670-3b99-8505-28fc0bd376a9",
-     "position": 1
-    }
-   ],
-   "text-representation": {
-    "language": "eng",
-    "script": null
-   },
-   "release-events": [
-    {
-     "area": {
-      "name": "United States",
-      "id": "489ce91b-6658-3307-9877-795b68554c98",
-      "type": null,
-      "disambiguation": "",
-      "type-id": null,
-      "sort-name": "United States",
-      "iso-3166-1-codes": [
-       "US"
       ]
-     },
-     "date": "2008"
-    }
-   ],
-   "title": "Headhunters"
-  },
-  {
-   "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "date": "",
-   "id": "c37188bc-2542-449f-adff-63bb612b2474",
-   "status": "Official",
-   "asin": null,
-   "country": "BR",
-   "packaging-id": null,
-   "text-representation": {
-    "script": "Latn",
-    "language": "eng"
-   },
-   "release-events": [
-    {
-     "date": "",
-     "area": {
-      "type-id": null,
-      "sort-name": "Brazil",
-      "iso-3166-1-codes": [
-       "BR"
-      ],
-      "name": "Brazil",
-      "id": "f45b47f8-5796-386e-b172-6c31b009a5d8",
-      "type": null,
-      "disambiguation": ""
      }
     }
    ],
-   "title": "Head Hunters",
-   "barcode": "5099706512325",
-   "media": [
-    {
-     "id": "33fbb991-52a0-3920-89b2-f03638b59e6c",
-     "format": "CD",
-     "title": "",
-     "position": 1,
-     "track-count": 4,
-     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31"
-    }
-   ],
-   "cover-art-archive": {
-    "front": true,
-    "count": 3,
-    "back": true,
-    "artwork": true,
-    "darkened": false
-   },
-   "packaging": null,
-   "quality": "normal"
-  },
-  {
-   "status": "Official",
-   "asin": "B000ULV3E6",
-   "country": "JP",
-   "date": "2007-09-19",
-   "id": "c95b26c1-038a-4e79-b008-f557fc397e96",
-   "disambiguation": "",
+   "packaging": "Box",
    "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "cover-art-archive": {
-    "artwork": true,
-    "darkened": false,
-    "count": 7,
-    "front": true,
-    "back": true
-   },
-   "packaging": "Jewel Case",
-   "quality": "normal",
-   "text-representation": {
-    "language": "eng",
-    "script": "Latn"
-   },
-   "release-events": [
-    {
-     "area": {
-      "type-id": null,
-      "iso-3166-1-codes": [
-       "JP"
-      ],
-      "sort-name": "Japan",
-      "id": "2db42837-c832-3c27-b4a3-08198f75693c",
-      "name": "Japan",
-      "type": null,
-      "disambiguation": ""
-     },
-     "date": "2007-09-19"
-    }
-   ],
-   "title": "Head Hunters",
-   "barcode": "4547366032994",
-   "media": [
-    {
-     "format-id": "5c9021b5-aecf-3339-b78e-c7bbe427c342",
-     "track-count": 4,
-     "position": 1,
-     "id": "4f76030b-2393-3ec7-8464-d02afe6952a4",
-     "title": "",
-     "format": "SACD"
-    }
-   ],
-   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a"
-  },
-  {
-   "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "date": "1974",
-   "id": "d3ce4a5b-303b-48da-8929-e05a46f8c87e",
-   "status": "Official",
-   "asin": null,
-   "country": "US",
-   "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
-   "text-representation": {
-    "script": "Latn",
-    "language": "eng"
-   },
-   "release-events": [
-    {
-     "date": "1974",
-     "area": {
-      "type-id": null,
-      "iso-3166-1-codes": [
-       "US"
-      ],
-      "sort-name": "United States",
-      "id": "489ce91b-6658-3307-9877-795b68554c98",
-      "name": "United States",
-      "disambiguation": "",
-      "type": null
-     }
-    }
-   ],
-   "title": "Head Hunters",
-   "barcode": "",
-   "media": [
-    {
-     "id": "6f2cc0d5-ca7c-301f-90f2-567600bf83ed",
-     "title": "",
-     "format": "12\" Vinyl",
-     "position": 1,
-     "track-count": 4,
-     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64"
-    }
-   ],
-   "packaging": "Cardboard/Paper Sleeve",
-   "cover-art-archive": {
-    "front": false,
-    "count": 0,
-    "back": false,
-    "artwork": false,
-    "darkened": false
-   },
-   "quality": "normal"
-  },
-  {
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "",
-   "id": "d9bd38f9-a1bc-4175-848b-772f452531ab",
-   "date": "",
-   "country": "US",
-   "asin": null,
-   "status": "Official",
-   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
-   "media": [
-    {
-     "track-count": 4,
-     "format-id": null,
-     "id": "58e64827-85c0-3799-b442-9bebc100b881",
-     "format": null,
-     "title": "",
-     "position": 1
-    }
-   ],
-   "barcode": null,
-   "title": "Head Hunters",
    "text-representation": {
     "language": null,
     "script": null
    },
+   "id": "9ee094fa-1217-4266-a156-05a34239bc8f",
+   "media": [
+    {
+     "format": "Hybrid SACD (CD layer)",
+     "track-count": 4,
+     "id": "b29105da-6006-3aff-b3eb-45cd4c5573df",
+     "title": "",
+     "format-id": "1a168dbd-d7ce-381d-a38a-3948de2cb4d6",
+     "position": 1
+    },
+    {
+     "track-count": 4,
+     "format": "Hybrid SACD (SACD layer, 2 channels)",
+     "position": 2,
+     "format-id": "6c521ee3-f723-41de-bc6b-ec3621b9ffa9",
+     "title": "",
+     "id": "84a66454-eece-389a-a3f8-84947e1f932b"
+    },
+    {
+     "track-count": 4,
+     "format": "Hybrid SACD (SACD layer, multichannel)",
+     "position": 3,
+     "format-id": "fa46fab8-4c29-495a-b2fa-7bc14257dcca",
+     "title": "",
+     "id": "61f78dd9-9c0a-3576-a008-bf450622b4c9"
+    }
+   ],
+   "asin": null,
+   "country": "JP",
+   "quality": "normal",
+   "title": "Head Hunters",
+   "label-info": [
+    {
+     "label": {
+      "label-code": null,
+      "sort-name": "Sony Records International",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint",
+      "disambiguation": "Japanese TEXTLESS boxed Walking Eye imprint",
+      "id": "c9a4ea86-7611-4fff-9f4f-41f18be7e14b",
+      "name": "Sony Records International"
+     },
+     "catalog-number": "SICJ 10014"
+    }
+   ],
+   "date": "2020-09-09",
+   "disambiguation": "",
+   "packaging-id": "c1668fc7-8944-4a00-bc3e-46e8d861d211",
+   "barcode": "4547366448474",
+   "cover-art-archive": {
+    "count": 10,
+    "front": true,
+    "darkened": false,
+    "back": true,
+    "artwork": true
+   }
+  },
+  {
+   "disambiguation": "",
+   "label-info": [
+    {
+     "label": {
+      "label-code": null,
+      "sort-name": "SME Records",
+      "type": "Imprint",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "disambiguation": "Japanese imprint – not equivalent to “Sony Music Entertainment”",
+      "name": "SME Records",
+      "id": "7c614735-33ba-4bed-bbb7-89b7e72ce9bb"
+     },
+     "catalog-number": "SRGS 4510"
+    }
+   ],
+   "date": "1999-07-01",
+   "packaging-id": null,
+   "title": "Head Hunters",
+   "country": "JP",
+   "quality": "normal",
+   "barcode": "4988009451022",
+   "cover-art-archive": {
+    "darkened": false,
+    "front": true,
+    "back": false,
+    "artwork": true,
+    "count": 2
+   },
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": null,
    "release-events": [
     {
-     "date": "",
+     "date": "1999-07-01",
      "area": {
-      "id": "489ce91b-6658-3307-9877-795b68554c98",
-      "name": "United States",
+      "sort-name": "Japan",
       "type": null,
-      "disambiguation": "",
-      "type-id": null,
       "iso-3166-1-codes": [
-       "US"
+       "JP"
       ],
-      "sort-name": "United States"
+      "type-id": null,
+      "disambiguation": "",
+      "name": "Japan",
+      "id": "2db42837-c832-3c27-b4a3-08198f75693c"
      }
     }
    ],
-   "quality": "normal",
-   "cover-art-archive": {
-    "back": false,
-    "front": true,
-    "count": 1,
-    "darkened": false,
-    "artwork": true
-   },
-   "packaging": "Jewel Case"
+   "status": "Official",
+   "id": "abe17833-8f08-4340-809c-2d82bcff7239",
+   "media": [
+    {
+     "title": "",
+     "id": "f3f1f44c-fc91-3f92-a2db-4cb5928ceefc",
+     "position": 1,
+     "format-id": "5c9021b5-aecf-3339-b78e-c7bbe427c342",
+     "format": "SACD",
+     "track-count": 4
+    }
+   ],
+   "asin": null,
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   }
   },
   {
+   "id": "b0bb54d0-f1b9-4727-9938-bc0ca6bd0833",
+   "media": [
+    {
+     "format": "CD",
+     "track-count": 4,
+     "id": "51639e4b-79b5-4d66-830a-d9b8cd51ad39",
+     "title": "",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "position": 1
+    }
+   ],
    "asin": null,
-   "status": "Official",
-   "country": "XE",
-   "id": "e969c761-f053-4be7-bc06-325de4b80e62",
-   "date": "1992",
-   "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "packaging": "Jewel Case",
-   "cover-art-archive": {
-    "artwork": false,
-    "darkened": false,
-    "front": false,
-    "count": 0,
-    "back": false
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
    },
+   "packaging": "Cardboard/Paper Sleeve",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
+   "release-events": [
+    {
+     "area": null,
+     "date": "1999-10-18"
+    }
+   ],
+   "barcode": "5099749522626",
+   "cover-art-archive": {
+    "count": 1,
+    "back": false,
+    "artwork": true,
+    "darkened": false,
+    "front": true
+   },
+   "title": "Head Hunters",
+   "label-info": [
+    {
+     "label": {
+      "name": "Columbia",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX",
+      "type": "Imprint",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "label-code": 162,
+      "sort-name": "Columbia"
+     },
+     "catalog-number": "4952262000"
+    },
+    {
+     "catalog-number": "MILLEN103",
+     "label": {
+      "sort-name": "Columbia",
+      "label-code": 162,
+      "type": "Imprint",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX",
+      "name": "Columbia",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e"
+     }
+    },
+    {
+     "label": {
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint",
+      "label-code": 162,
+      "sort-name": "Columbia",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "name": "Columbia",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX"
+     },
+     "catalog-number": "SRCS 9339"
+    }
+   ],
+   "date": "1999-10-18",
+   "disambiguation": "Released in a mini-LP heavy card sleeve with (Japanese style) obi strip and thin card plain white inner sleeve.",
+   "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
+   "country": null,
+   "quality": "normal"
+  },
+  {
+   "cover-art-archive": {
+    "count": 2,
+    "artwork": true,
+    "back": false,
+    "front": true,
+    "darkened": false
+   },
+   "barcode": null,
+   "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+   "label-info": [
+    {
+     "catalog-number": null,
+     "label": {
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint",
+      "label-code": 162,
+      "sort-name": "Columbia",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "name": "Columbia",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX"
+     }
+    },
+    {
+     "label": {
+      "name": "Legacy",
+      "id": "45ffe1d8-92da-4750-9a4a-f42861f46e2c",
+      "disambiguation": "reissue division of Sony Music Entertainment",
+      "type": "Reissue Production",
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "label-code": 2361,
+      "sort-name": "Legacy"
+     },
+     "catalog-number": null
+    }
+   ],
+   "date": "2012",
+   "disambiguation": "96kHz/24bit",
+   "title": "Head Hunters",
    "quality": "normal",
+   "country": "XW",
+   "asin": null,
+   "id": "b353f3d7-9eaa-4372-bda6-3963a042a15d",
+   "media": [
+    {
+     "position": 1,
+     "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+     "title": "",
+     "id": "34f86b4b-8756-39e9-a2bb-01523f12e480",
+     "track-count": 4,
+     "format": "Digital Media"
+    }
+   ],
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "None",
+   "release-events": [
+    {
+     "area": {
+      "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+      "type": null,
+      "iso-3166-1-codes": [
+       "XW"
+      ],
+      "type-id": null,
+      "sort-name": "[Worldwide]",
+      "name": "[Worldwide]",
+      "disambiguation": ""
+     },
+     "date": "2012"
+    }
+   ],
+   "status": "Official"
+  },
+  {
+   "barcode": "5099706512325",
+   "cover-art-archive": {
+    "front": true,
+    "darkened": false,
+    "artwork": true,
+    "back": true,
+    "count": 10
+   },
+   "title": "Head Hunters",
+   "date": "1997",
+   "label-info": [
+    {
+     "catalog-number": "CK 65123",
+     "label": {
+      "id": "45ffe1d8-92da-4750-9a4a-f42861f46e2c",
+      "name": "Legacy",
+      "disambiguation": "reissue division of Sony Music Entertainment",
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "type": "Reissue Production",
+      "label-code": 2361,
+      "sort-name": "Legacy"
+     }
+    }
+   ],
+   "disambiguation": "",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "country": "XE",
+   "quality": "normal",
+   "id": "b4182606-bbdd-43d4-9920-d42887f4a062",
+   "media": [
+    {
+     "title": "",
+     "id": "00e0d7d2-3abb-32a5-9fe2-7aed18e1b127",
+     "position": 1,
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "format": "CD",
+     "track-count": 4
+    }
+   ],
+   "asin": "B000024F6K",
    "text-representation": {
     "script": "Latn",
     "language": "eng"
    },
+   "packaging": "Jewel Case",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
    "release-events": [
     {
-     "date": "1992",
      "area": {
       "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
       "name": "Europe",
-      "type": null,
       "disambiguation": "",
-      "type-id": null,
       "iso-3166-1-codes": [
        "XE"
       ],
+      "type": null,
+      "type-id": null,
       "sort-name": "Europe"
+     },
+     "date": "1997"
+    }
+   ]
+  },
+  {
+   "country": "US",
+   "quality": "normal",
+   "title": "Head Hunters",
+   "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
+   "label-info": [
+    {
+     "catalog-number": "APJ 084",
+     "label": {
+      "disambiguation": "",
+      "id": "fbc379e0-b926-4bfa-94ef-96753c397654",
+      "name": "Analogue Productions",
+      "sort-name": "Analogue Productions",
+      "label-code": null,
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "type": "Reissue Production"
      }
     }
    ],
-   "title": "Head Hunters",
-   "media": [
-    {
-     "track-count": 4,
-     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
-     "title": "",
-     "format": "CD",
-     "id": "46d6c21d-ae20-39de-b4a9-55da07f7316a",
-     "position": 1
-    }
-   ],
-   "barcode": "5099747123924",
-   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a"
-  },
-  {
-   "asin": null,
-   "status": "Official",
-   "country": "JP",
    "disambiguation": "",
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "id": "ed1fcc3f-ee19-41fa-9299-aaa5981ddf5d",
-   "date": "1986-07-21",
-   "packaging": "Jewel Case",
+   "date": "2015",
    "cover-art-archive": {
+    "back": true,
     "artwork": true,
-    "darkened": false,
     "front": true,
-    "count": 5,
-    "back": true
+    "darkened": false,
+    "count": 4
    },
-   "quality": "normal",
-   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
-   "text-representation": {
-    "language": "eng",
-    "script": "Latn"
-   },
-   "title": "Head Hunters",
+   "barcode": "753088008412",
+   "status": "Official",
    "release-events": [
     {
+     "date": "2015",
      "area": {
-      "disambiguation": "",
+      "id": "489ce91b-6658-3307-9877-795b68554c98",
       "type": null,
-      "name": "Japan",
-      "id": "2db42837-c832-3c27-b4a3-08198f75693c",
-      "sort-name": "Japan",
       "iso-3166-1-codes": [
-       "JP"
+       "US"
       ],
-      "type-id": null
-     },
-     "date": "1986-07-21"
+      "type-id": null,
+      "sort-name": "United States",
+      "name": "United States",
+      "disambiguation": ""
+     }
     }
    ],
+   "packaging": "Cardboard/Paper Sleeve",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "asin": null,
    "media": [
     {
-     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
      "track-count": 4,
+     "format": "12\" Vinyl",
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
      "position": 1,
-     "id": "c23fa794-1711-49ca-9e3d-4f6272bdd5f8",
-     "format": "CD",
+     "id": "00e57e50-9275-35e2-b423-9ff3ab3f9764",
      "title": ""
     }
    ],
-   "barcode": "4988009521855"
+   "id": "b4830ba9-63f2-4dca-81a4-ffc6a607fd8b"
   },
   {
-   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
-   "disambiguation": "Columbia Jazz Contemporary Masters",
-   "id": "f07a3086-c0d8-4ea9-9fa7-e5d01bd9e7fd",
-   "date": "1992-05-04",
-   "country": "US",
-   "asin": null,
-   "status": "Official",
-   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
-   "media": [
+   "title": "Headhunters",
+   "date": "2008",
+   "label-info": [
     {
-     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
-     "track-count": 4,
-     "position": 1,
-     "format": "CD",
-     "title": "",
-     "id": "fd7f1926-7028-36af-a9fe-4f0b4558d2fa"
+     "catalog-number": "88697392181",
+     "label": {
+      "sort-name": "Columbia",
+      "label-code": 162,
+      "type": "Imprint",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX",
+      "name": "Columbia",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e"
+     }
     }
    ],
-   "barcode": "07464474782",
+   "disambiguation": "",
+   "packaging-id": null,
+   "quality": "normal",
+   "country": "US",
+   "barcode": "886973921814",
+   "cover-art-archive": {
+    "count": 4,
+    "back": true,
+    "artwork": true,
+    "front": true,
+    "darkened": false
+   },
+   "packaging": null,
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
    "release-events": [
     {
-     "date": "1992-05-04",
      "area": {
-      "id": "489ce91b-6658-3307-9877-795b68554c98",
       "name": "United States",
-      "type": null,
       "disambiguation": "",
       "type-id": null,
       "iso-3166-1-codes": [
        "US"
       ],
-      "sort-name": "United States"
+      "type": null,
+      "sort-name": "United States",
+      "id": "489ce91b-6658-3307-9877-795b68554c98"
+     },
+     "date": "2008"
+    }
+   ],
+   "id": "b5cef5c6-33c0-4ced-b4c7-70bbe8a70068",
+   "media": [
+    {
+     "track-count": 4,
+     "format": "12\" Vinyl",
+     "position": 1,
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+     "title": "",
+     "id": "49d25451-8670-3b99-8505-28fc0bd376a9"
+    }
+   ],
+   "asin": null,
+   "text-representation": {
+    "language": "eng",
+    "script": null
+   }
+  },
+  {
+   "label-info": [
+    {
+     "label": {
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "name": "Columbia",
+      "sort-name": "Columbia",
+      "label-code": 162,
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint"
+     },
+     "catalog-number": "065123"
+    },
+    {
+     "label": {
+      "disambiguation": "reissue division of Sony Music Entertainment",
+      "id": "45ffe1d8-92da-4750-9a4a-f42861f46e2c",
+      "name": "Legacy",
+      "label-code": 2361,
+      "sort-name": "Legacy",
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "type": "Reissue Production"
+     },
+     "catalog-number": "065123"
+    }
+   ],
+   "disambiguation": "",
+   "date": "",
+   "packaging-id": null,
+   "title": "Head Hunters",
+   "quality": "normal",
+   "country": "BR",
+   "barcode": "5099706512325",
+   "cover-art-archive": {
+    "front": true,
+    "darkened": false,
+    "artwork": true,
+    "back": true,
+    "count": 3
+   },
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": null,
+   "release-events": [
+    {
+     "area": {
+      "id": "f45b47f8-5796-386e-b172-6c31b009a5d8",
+      "disambiguation": "",
+      "name": "Brazil",
+      "sort-name": "Brazil",
+      "type-id": null,
+      "iso-3166-1-codes": [
+       "BR"
+      ],
+      "type": null
+     },
+     "date": ""
+    }
+   ],
+   "status": "Official",
+   "media": [
+    {
+     "track-count": 4,
+     "format": "CD",
+     "position": 1,
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "title": "",
+     "id": "33fbb991-52a0-3920-89b2-f03638b59e6c"
+    }
+   ],
+   "id": "c37188bc-2542-449f-adff-63bb612b2474",
+   "asin": null,
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   }
+  },
+  {
+   "cover-art-archive": {
+    "count": 7,
+    "darkened": false,
+    "front": true,
+    "back": true,
+    "artwork": true
+   },
+   "barcode": "4547366032994",
+   "title": "Head Hunters",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "label-info": [
+    {
+     "catalog-number": "SICP 10073",
+     "label": {
+      "disambiguation": "Japanese TEXTLESS boxed Walking Eye imprint",
+      "id": "c9a4ea86-7611-4fff-9f4f-41f18be7e14b",
+      "name": "Sony Records International",
+      "label-code": null,
+      "sort-name": "Sony Records International",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint"
      }
     }
    ],
+   "disambiguation": "",
+   "date": "2007-09-19",
+   "country": "JP",
+   "quality": "normal",
+   "asin": "B000ULV3E6",
+   "media": [
+    {
+     "track-count": 4,
+     "format": "SACD",
+     "format-id": "5c9021b5-aecf-3339-b78e-c7bbe427c342",
+     "position": 1,
+     "id": "4f76030b-2393-3ec7-8464-d02afe6952a4",
+     "title": ""
+    }
+   ],
+   "id": "c95b26c1-038a-4e79-b008-f557fc397e96",
    "text-representation": {
     "language": "eng",
     "script": "Latn"
    },
-   "title": "Head Hunters",
-   "quality": "normal",
    "packaging": "Jewel Case",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
+   "release-events": [
+    {
+     "area": {
+      "type-id": null,
+      "iso-3166-1-codes": [
+       "JP"
+      ],
+      "type": null,
+      "sort-name": "Japan",
+      "name": "Japan",
+      "disambiguation": "",
+      "id": "2db42837-c832-3c27-b4a3-08198f75693c"
+     },
+     "date": "2007-09-19"
+    }
+   ]
+  },
+  {
    "cover-art-archive": {
     "darkened": false,
-    "artwork": true,
+    "front": false,
     "back": false,
+    "artwork": false,
+    "count": 0
+   },
+   "barcode": "",
+   "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
+   "disambiguation": "",
+   "label-info": [
+    {
+     "catalog-number": "CQ 32731",
+     "label": {
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "name": "Columbia",
+      "label-code": 162,
+      "sort-name": "Columbia",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint"
+     }
+    }
+   ],
+   "date": "1974",
+   "title": "Head Hunters",
+   "country": "US",
+   "quality": "normal",
+   "asin": null,
+   "id": "d3ce4a5b-303b-48da-8929-e05a46f8c87e",
+   "media": [
+    {
+     "format": "12\" Vinyl",
+     "track-count": 4,
+     "title": "",
+     "id": "6f2cc0d5-ca7c-301f-90f2-567600bf83ed",
+     "position": 1,
+     "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64"
+    }
+   ],
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "Cardboard/Paper Sleeve",
+   "release-events": [
+    {
+     "date": "1974",
+     "area": {
+      "name": "United States",
+      "disambiguation": "",
+      "iso-3166-1-codes": [
+       "US"
+      ],
+      "type": null,
+      "type-id": null,
+      "sort-name": "United States",
+      "id": "489ce91b-6658-3307-9877-795b68554c98"
+     }
+    }
+   ],
+   "status": "Official"
+  },
+  {
+   "status": "Official",
+   "release-events": [
+    {
+     "date": "",
+     "area": {
+      "type-id": null,
+      "iso-3166-1-codes": [
+       "US"
+      ],
+      "type": null,
+      "sort-name": "United States",
+      "name": "United States",
+      "disambiguation": "",
+      "id": "489ce91b-6658-3307-9877-795b68554c98"
+     }
+    }
+   ],
+   "packaging": "Jewel Case",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "text-representation": {
+    "language": null,
+    "script": null
+   },
+   "id": "d9bd38f9-a1bc-4175-848b-772f452531ab",
+   "media": [
+    {
+     "format-id": null,
+     "position": 1,
+     "id": "58e64827-85c0-3799-b442-9bebc100b881",
+     "title": "",
+     "track-count": 4,
+     "format": null
+    }
+   ],
+   "asin": null,
+   "country": "US",
+   "quality": "normal",
+   "title": "Head Hunters",
+   "date": "",
+   "label-info": [],
+   "disambiguation": "",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "barcode": null,
+   "cover-art-archive": {
+    "count": 1,
+    "darkened": false,
     "front": true,
-    "count": 2
+    "back": false,
+    "artwork": true
+   }
+  },
+  {
+   "media": [
+    {
+     "track-count": 4,
+     "format": "CD",
+     "position": 1,
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "title": "",
+     "id": "46d6c21d-ae20-39de-b4a9-55da07f7316a"
+    }
+   ],
+   "id": "e969c761-f053-4be7-bc06-325de4b80e62",
+   "asin": null,
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "packaging": "Jewel Case",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
+   "release-events": [
+    {
+     "area": {
+      "name": "Europe",
+      "disambiguation": "",
+      "type": null,
+      "iso-3166-1-codes": [
+       "XE"
+      ],
+      "type-id": null,
+      "sort-name": "Europe",
+      "id": "89a675c2-3e37-3518-b83c-418bad59a85a"
+     },
+     "date": "1992"
+    }
+   ],
+   "barcode": "5099747123924",
+   "cover-art-archive": {
+    "count": 0,
+    "front": false,
+    "darkened": false,
+    "artwork": false,
+    "back": false
+   },
+   "title": "Head Hunters",
+   "disambiguation": "",
+   "label-info": [
+    {
+     "label": {
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint",
+      "label-code": 162,
+      "sort-name": "Columbia",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "name": "Columbia",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX"
+     },
+     "catalog-number": "471239 2"
+    },
+    {
+     "catalog-number": "471239 2",
+     "label": {
+      "name": "Legacy",
+      "id": "45ffe1d8-92da-4750-9a4a-f42861f46e2c",
+      "disambiguation": "reissue division of Sony Music Entertainment",
+      "type": "Reissue Production",
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "sort-name": "Legacy",
+      "label-code": 2361
+     }
+    },
+    {
+     "label": {
+      "type": "Imprint",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "label-code": 162,
+      "sort-name": "Columbia",
+      "name": "Columbia",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX"
+     },
+     "catalog-number": "COL 471239 2"
+    },
+    {
+     "catalog-number": "COL 471239 2",
+     "label": {
+      "label-code": 2361,
+      "sort-name": "Legacy",
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "type": "Reissue Production",
+      "disambiguation": "reissue division of Sony Music Entertainment",
+      "id": "45ffe1d8-92da-4750-9a4a-f42861f46e2c",
+      "name": "Legacy"
+     }
+    }
+   ],
+   "date": "1992",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "quality": "normal",
+   "country": "XE"
+  },
+  {
+   "release-events": [
+    {
+     "area": {
+      "type-id": null,
+      "iso-3166-1-codes": [
+       "JP"
+      ],
+      "type": null,
+      "sort-name": "Japan",
+      "name": "Japan",
+      "disambiguation": "",
+      "id": "2db42837-c832-3c27-b4a3-08198f75693c"
+     },
+     "date": "1986-07-21"
+    }
+   ],
+   "status": "Official",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "packaging": "Jewel Case",
+   "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+   },
+   "id": "ed1fcc3f-ee19-41fa-9299-aaa5981ddf5d",
+   "media": [
+    {
+     "title": "",
+     "id": "c23fa794-1711-49ca-9e3d-4f6272bdd5f8",
+     "position": 1,
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "format": "CD",
+     "track-count": 4
+    }
+   ],
+   "asin": null,
+   "quality": "normal",
+   "country": "JP",
+   "disambiguation": "",
+   "label-info": [
+    {
+     "label": {
+      "id": "08f37a61-1c54-4257-b31d-810fa2ac5cd5",
+      "name": "CBS/Sony",
+      "disambiguation": "imprint used in Japan, South Korea and Southeast Asia 1968–1991; also used in Spain until 1997",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "type": "Imprint",
+      "sort-name": "CBS/Sony",
+      "label-code": null
+     },
+     "catalog-number": "32DP 438"
+    }
+   ],
+   "date": "1986-07-21",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "title": "Head Hunters",
+   "barcode": "4988009521855",
+   "cover-art-archive": {
+    "count": 5,
+    "front": true,
+    "darkened": false,
+    "back": true,
+    "artwork": true
+   }
+  },
+  {
+   "title": "Head Hunters",
+   "date": "1992-05-04",
+   "label-info": [
+    {
+     "catalog-number": "CK 47478",
+     "label": {
+      "type": "Imprint",
+      "type-id": "b6285b2a-3514-3d43-80df-fcf528824ded",
+      "sort-name": "Columbia",
+      "label-code": 162,
+      "name": "Columbia",
+      "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+      "disambiguation": "owned by Sony Music Entertainment, worldwide except JP; formerly owned by CBS between 1938–1990 within US/CA/MX"
+     }
+    },
+    {
+     "catalog-number": "CK 47478",
+     "label": {
+      "type": "Reissue Production",
+      "type-id": "88ee6ae7-f413-3490-a1d2-54f6a9f0838c",
+      "sort-name": "Legacy",
+      "label-code": 2361,
+      "name": "Legacy",
+      "id": "45ffe1d8-92da-4750-9a4a-f42861f46e2c",
+      "disambiguation": "reissue division of Sony Music Entertainment"
+     }
+    }
+   ],
+   "disambiguation": "Columbia Jazz Contemporary Masters",
+   "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+   "quality": "normal",
+   "country": "US",
+   "barcode": "07464474782",
+   "cover-art-archive": {
+    "count": 2,
+    "darkened": false,
+    "front": true,
+    "artwork": true,
+    "back": false
+   },
+   "packaging": "Jewel Case",
+   "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+   "status": "Official",
+   "release-events": [
+    {
+     "date": "1992-05-04",
+     "area": {
+      "type-id": null,
+      "type": null,
+      "iso-3166-1-codes": [
+       "US"
+      ],
+      "sort-name": "United States",
+      "name": "United States",
+      "disambiguation": "",
+      "id": "489ce91b-6658-3307-9877-795b68554c98"
+     }
+    }
+   ],
+   "id": "f07a3086-c0d8-4ea9-9fa7-e5d01bd9e7fd",
+   "media": [
+    {
+     "id": "fd7f1926-7028-36af-a9fe-4f0b4558d2fa",
+     "title": "",
+     "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+     "position": 1,
+     "format": "CD",
+     "track-count": 4
+    }
+   ],
+   "asin": null,
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
    }
   }
  ],
+ "release-offset": 0,
  "release-count": 34
 }

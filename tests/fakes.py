@@ -473,12 +473,13 @@ class FakeBeetsAgent:
         self.library: dict[str, list[dict[str, Any]]] = {}  # acquisition id -> albums
         self.missing_paths: set[str] = set()
         self.history: list[str] = []  # folders recorded in beets' incremental history
-        self.agent_api = 3
+        self.agent_api = 4
         self.history_down = False
         self.ignore: list[str] | None = [".*", "*.mp3"]
         # path -> what POST /inspect answers for it (the files' own tags)
         self.tags: dict[str, dict[str, Any]] = {}
         self.inspected: list[str] = []
+        self.inspect_down = False
         self.next_job = 1
         router.get(f"{url}/healthz").mock(side_effect=self._health)
         router.post(f"{url}/import").mock(side_effect=self._import)
@@ -509,6 +510,8 @@ class FakeBeetsAgent:
     def _inspect(self, request: httpx.Request) -> httpx.Response:
         path = json.loads(request.content)["path"]
         self.inspected.append(path)
+        if self.inspect_down:
+            return httpx.Response(503, json={"error": "busy", "retry": True})
         if path in self.missing_paths:
             return httpx.Response(404, json={"error": f"path does not exist: {path}"})
         return httpx.Response(
@@ -589,3 +592,25 @@ class FakeBeetsAgent:
     def refuse(self, job_id: str, reason: str) -> None:
         """The agent's release-group check refused the job before beets ran."""
         self.jobs[job_id].update(status="finished", refused=True, error=reason)
+
+
+def browse_from_lookups(router: respx.Router, base: str) -> None:
+    """MusicBrainz's release browse (``/release?release-group=<id>``), which choosing an
+    import's release makes, answered from the group lookup the test mocks: the releases it
+    lists, paged as MusicBrainz pages. A lookup that fails fails the browse alike."""
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        group = request.url.params["release-group"]
+        lookup = router.handler(httpx.Request("GET", f"{base}/release-group/{group}"))
+        if lookup.status_code != 200:
+            return lookup
+        lookup.read()
+        releases = list(lookup.json().get("releases") or [])
+        offset = int(request.url.params.get("offset", 0))
+        limit = int(request.url.params.get("limit", 100))
+        return httpx.Response(
+            200,
+            json={"releases": releases[offset : offset + limit], "release-count": len(releases)},
+        )
+
+    router.get(url__regex=rf"{base}/release\?").mock(side_effect=answer)

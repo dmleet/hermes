@@ -46,18 +46,34 @@ class LibraryAlbum(BaseModel):
     quality: QualitySummary
 
 
+class FileAudio(BaseModel):
+    """One file as the agent measures it, in beets' walk order."""
+
+    path: str
+    directory: str = "."
+    length: float = 0.0  # seconds
+    bitdepth: int | None = None
+    samplerate: int | None = None  # Hz
+    format: str | None = None
+    disc: int | None = None
+    track: int | None = None
+
+
 class FileTags(BaseModel):
     """The agent's ``POST /inspect`` answer: the tags the files carry, counted."""
 
     files: int = 0  # audio files beets would import
     release_group_ids: dict[str, int] = {}  # mb_releasegroupid -> files carrying it
     albums: list[dict[str, Any]] = []  # [{"artist", "album", "files"}], most files first
+    # The edition tags (barcode, catalognum, label, year, media, ...): value -> files.
+    tags: dict[str, dict[str, int]] = {}
+    audio: list[FileAudio] = []
 
 
 # The agent API this Hermes speaks (AGENT_API in beetsplug/hermes.py). Both images are built
 # from one commit and share a version, but a cluster can still pair an old agent with a new
 # Hermes: the health check turns red and imports wait until the pair matches.
-REQUIRED_AGENT_API = 3
+REQUIRED_AGENT_API = 4
 
 
 class BeetsClient:
@@ -182,8 +198,8 @@ class BeetsClient:
 
     async def inspect(self, path: str) -> FileTags:
         """What the files under ``path`` say about themselves, read by the agent with
-        beets' own walk (its ``ignore`` patterns apply). Used to identify an album Hermes
-        did not search for (a browser add) before importing it."""
+        beets' own walk (its ``ignore`` patterns apply): to identify an album Hermes did
+        not search for (a browser add), and for every import the edition evidence."""
         resp = await self._http.post("/inspect", json={"path": path})
         resp.raise_for_status()
         return FileTags.model_validate(resp.json())

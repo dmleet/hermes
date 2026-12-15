@@ -34,7 +34,7 @@ from hermes.integrations.musicbrainz import MusicBrainzClient
 from hermes.integrations.qbittorrent import QbittorrentClient
 from hermes.services import importer, inbox, observer
 from hermes.services.context import Context
-from tests.fakes import FakeBeetsAgent, FakeQbittorrent
+from tests.fakes import FakeBeetsAgent, FakeQbittorrent, browse_from_lookups
 
 pytestmark = pytest.mark.respx(assert_all_called=False)
 
@@ -99,6 +99,7 @@ def env(respx_mock: respx.Router, session: Session) -> SimpleNamespace:
     respx_mock.get(f"{MB}/release-group/{SLIP_RG}").respond(json=_rg())
     respx_mock.get(f"{MB}/release-group/{OTHER_RG}").respond(json=_rg(OTHER_RG, "Ghosts I-IV"))
     respx_mock.get(url__regex=rf"{MB}/release/[^/?]+").respond(json={"media": []})
+    browse_from_lookups(respx_mock, MB)
     policy = Policy.model_validate(
         {
             "dry_run": False,

@@ -47,7 +47,9 @@ _hermes_backports.apply()
 # 2: POST /import takes release_group_id; a job may finish refused, without running beets.
 # 3: POST /inspect (the files' own tags, for an album Hermes did not search for); /healthz
 #    reports beets' `ignore` patterns; every import runs with the safety overlay.
-AGENT_API = 3
+# 4: POST /inspect also counts the edition tags (`tags`) and lists each file's audio
+#    (`audio`): Hermes reads them for every import to choose the edition.
+AGENT_API = 4
 
 
 def _plugin_version() -> str:
@@ -232,6 +234,7 @@ IGNORED_MEDIA = (
     "Hybrid SACD (SACD layer, 2 channels)",
     "Hybrid SACD (SACD layer, multichannel)",
     "SACD (multichannel)",
+    "SHM-SACD (multichannel)",
 )
 _IGNORED_MEDIA_YAML = "  ignored_media: [" + ", ".join(f'"{m}"' for m in IGNORED_MEDIA) + "]\n"
 
@@ -666,10 +669,29 @@ def ignore_patterns() -> list[str] | None:
         return None
 
 
+# The tags that name an edition, counted per value for /inspect: Hermes takes one as
+# evidence only when every file that carries it agrees.
+EDITION_TAGS = (
+    "mb_albumid",
+    "barcode",
+    "catalognum",
+    "label",
+    "year",
+    "month",
+    "day",
+    "original_year",
+    "media",
+    "country",
+    "albumdisambig",
+)
+
+
 def inspect_files(path: str) -> dict[str, Any]:
     """The tags of the audio files beets would import from ``path`` (its own walk, so its
     `ignore` patterns apply), counted: how many files, which MusicBrainz release groups
-    they name, and which album artist and album they claim, most files first."""
+    they name, which album artist and album they claim, most files first, and each edition
+    tag's values. ``audio`` lists every file's measured length, bit depth, sample rate and
+    format with its disc and track tags, in beets' walk order (directory, then path)."""
     from collections import Counter
 
     from beets.importer.tasks import albums_in_dir
@@ -679,8 +701,11 @@ def inspect_files(path: str) -> dict[str, Any]:
     files = 0
     groups: Counter[str] = Counter()
     albums: Counter[tuple[str, str]] = Counter()
-    for _, paths in albums_in_dir(bytestring_path(path)):
-        for file in paths:
+    tags: dict[str, Counter[str]] = {name: Counter() for name in EDITION_TAGS}
+    audio: list[dict[str, Any]] = []
+    root = bytestring_path(path)
+    for _, paths in albums_in_dir(root):
+        for file in sorted(paths):
             try:
                 item = Item.from_path(file)
             except Exception:  # noqa: BLE001 - not audio, or unreadable: beets would skip it
@@ -691,6 +716,22 @@ def inspect_files(path: str) -> dict[str, Any]:
             artist = item.albumartist or item.artist
             if artist and item.album:
                 albums[(artist, item.album)] += 1
+            for name in EDITION_TAGS:
+                value = item.get(name)
+                if value not in (None, "", 0):
+                    tags[name][str(value)] += 1
+            audio.append(
+                {
+                    "path": displayable_path(os.path.relpath(file, root)),
+                    "directory": displayable_path(os.path.relpath(os.path.dirname(file), root)),
+                    "length": round(float(item.length or 0), 3),
+                    "bitdepth": int(item.bitdepth or 0) or None,
+                    "samplerate": int(item.samplerate or 0) or None,
+                    "format": item.format or None,
+                    "disc": int(item.disc or 0) or None,
+                    "track": int(item.track or 0) or None,
+                }
+            )
     return {
         "files": files,
         "release_group_ids": dict(groups),
@@ -698,6 +739,8 @@ def inspect_files(path: str) -> dict[str, Any]:
             {"artist": artist, "album": album, "files": n}
             for (artist, album), n in albums.most_common()
         ],
+        "tags": {name: dict(counts) for name, counts in tags.items() if counts},
+        "audio": audio,
     }
 
 

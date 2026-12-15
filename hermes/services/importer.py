@@ -41,12 +41,13 @@ from hermes.domain.models import (
 from hermes.domain.state import AcquisitionState as S
 from hermes.domain.state import transition
 from hermes.integrations.beets import FileTags
-from hermes.integrations.musicbrainz import CD_FAMILY, NotFound, ReleaseGroup, ReleaseRef
+from hermes.integrations.musicbrainz import NotFound, ReleaseGroup, ReleaseRef
 from hermes.integrations.navidrome import NavidromeError
 from hermes.services import match_report
 from hermes.services.context import Context
 from hermes.services.edition import (
     EVIDENCE_STEPS,
+    MEDIA_FORMATS,
     MEDIUM_STEPS,
     Evidence,
     LengthFit,
@@ -108,18 +109,16 @@ class DownloadShape:
         return {"audio_files": self.track_count, "layout": self.layout, "media": self.media}
 
 
-# The title parser's media names against MusicBrainz medium formats. A format matches a
-# name exactly or as that name with a parenthesised layer: "Hybrid SACD (CD layer)" is a
-# "Hybrid SACD", "SACD (2 channels)" an "SACD" (the other layers are not counted; see
-# musicbrainz.IGNORED_MEDIA).
-_MEDIA_FORMATS = {
-    "CD": (*sorted(CD_FAMILY), "HDCD", "SACD", "Hybrid SACD", "SHM-SACD"),
-    "WEB": ("Digital Media",),
-    "Vinyl": ('12" Vinyl', '7" Vinyl', '10" Vinyl', "Vinyl"),
-    "SACD": ("SACD", "Hybrid SACD", "SHM-SACD"),
-    "DVD": ("DVD", "DVD-Audio", "DVD-Video"),
-    "Blu-Ray": ("Blu-ray",),
-}
+def http_failure(exc: httpx.HTTPError) -> str:
+    """Which service failed and how: "HTTP 503 from musicbrainz.org", "ConnectTimeout from
+    beets". The host is the configured service's, never a credential."""
+    try:
+        host = exc.request.url.host
+    except RuntimeError:  # an error raised without a request
+        host = "the beets agent or MusicBrainz"
+    if isinstance(exc, httpx.HTTPStatusError):
+        return f"HTTP {exc.response.status_code} from {host}"
+    return f"{type(exc).__name__} from {host}"
 
 
 def pick_release(
@@ -180,7 +179,7 @@ def _release_key(
 ) -> Callable[[ReleaseRef], ReleaseKey]:
     shape = shape or DownloadShape()
     ev = evidence or Evidence(named_media=shape.media)
-    wanted_formats = _MEDIA_FORMATS.get(ev.medium or "", ())
+    wanted_formats = MEDIA_FORMATS.get(ev.medium or "", ())
     releases = list(releases)
 
     def key(r: ReleaseRef) -> ReleaseKey:
@@ -466,8 +465,7 @@ async def _identify_browser_add(
         _note_once(
             session,
             acq,
-            f"cannot identify the album yet ({type(exc).__name__} from the beets agent or "
-            "MusicBrainz); the import waits",
+            f"cannot identify the album yet ({http_failure(exc)}); the import waits",
         )
         session.commit()
         return None

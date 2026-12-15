@@ -339,6 +339,69 @@ def test_notes_for_evidence_no_fitting_release_carries() -> None:
     assert notes(_ev(None, _files(catalognum="CAT 9")), bare, rg.releases, [bare], 4, "X") == []
 
 
+def test_web_label_and_resolution_tags_as_a_web_release_names_them() -> None:
+    """Acquisition 94: a 24/96 WEB release tagged label "HigherHell Records", media "WEB";
+    MusicBrainz says "Higher Hell Records", "Digital Media". Neither is a missing edition."""
+    from hermes.services.edition import describe_evidence, notes
+
+    rg = _group(
+        _release(
+            "web",
+            date="2026-04-22",
+            media=[("Digital Media", 8)],
+            country="XW",
+            labels=[("Higher Hell Records", None)],
+            barcode="4500000029484",
+        ),
+        _release(
+            "cd",
+            date="2026-04-22",
+            media=[("CD", 8)],
+            country="JP",
+            labels=[("Higher Hell Records", "HHR-1")],
+        ),
+    )
+    files = _files(
+        8,
+        bitdepth=24,
+        samplerate=96000,
+        label="HigherHell Records",
+        media="WEB",
+        barcode="4500000029484",
+    )
+    ev = _ev(None, files)
+    web = rg.releases[0]
+    said = results(ev, web, rg.releases)
+    assert said["tag_label"] == MATCHED
+    assert said["tag_media"] == MATCHED
+    assert results(ev, rg.releases[1], rg.releases)["tag_media"] == CONTRADICTED
+    assert notes(ev, web, rg.releases, rg.releases, 8, "X") == []
+    values = {e["step"]: e["value"] for e in describe_evidence(ev, web, rg.releases)}
+    assert values["resolution"] == "24/96"
+    # Other spellings of a web release, and the parser's names in any case.
+    for media in ("Web", "Digital", "digital media"):
+        tagged = _ev(None, _files(8, media=media))
+        assert results(tagged, web, rg.releases)["tag_media"] == MATCHED, media
+    # A different label stays different.
+    other = _ev(None, _files(8, label="Hell Records"))
+    assert results(other, web, rg.releases)["tag_label"] == CONTRADICTED
+
+
+def test_an_http_failure_names_the_service_and_status() -> None:
+    import httpx
+
+    from hermes.services.importer import http_failure
+
+    request = httpx.Request("GET", "https://musicbrainz.org/ws/2/release/x")
+    busy = httpx.HTTPStatusError("busy", request=request, response=httpx.Response(503))
+    assert http_failure(busy) == "HTTP 503 from musicbrainz.org"
+    timeout = httpx.ConnectTimeout("slow", request=httpx.Request("POST", "http://beets:8338/i"))
+    assert http_failure(timeout) == "ConnectTimeout from beets"
+    assert http_failure(httpx.TransportError("no request")) == (
+        "TransportError from the beets agent or MusicBrainz"
+    )
+
+
 # -- lengths -------------------------------------------------------------------------------
 
 

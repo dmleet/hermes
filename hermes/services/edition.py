@@ -71,6 +71,43 @@ def barcode_form(value: str) -> str:
     return re.sub(r"\D", "", value).lstrip("0")
 
 
+# The title parser's media names against MusicBrainz medium formats. A format matches a
+# name exactly or as that name with a parenthesised layer: "Hybrid SACD (CD layer)" is a
+# "Hybrid SACD", "SACD (2 channels)" an "SACD" (the other layers are not counted; see
+# musicbrainz.IGNORED_MEDIA).
+MEDIA_FORMATS = {
+    "CD": (*sorted(CD_FAMILY), "HDCD", "SACD", "Hybrid SACD", "SHM-SACD"),
+    "WEB": ("Digital Media",),
+    "Vinyl": ('12" Vinyl', '7" Vinyl', '10" Vinyl', "Vinyl"),
+    "SACD": ("SACD", "Hybrid SACD", "SHM-SACD"),
+    "DVD": ("DVD", "DVD-Audio", "DVD-Video"),
+    "Blu-Ray": ("Blu-ray",),
+}
+# A media tag in the parser's words ("WEB", "Vinyl"; any case, also "Digital") stands for
+# the formats above; any other value is a MusicBrainz format name itself.
+_MEDIA_ALIASES = {"DIGITAL": "WEB", "DIGITAL MEDIA": "WEB"}
+
+
+def media_tag_formats(value: str) -> tuple[str, ...]:
+    """The MusicBrainz formats a media tag names."""
+    key = value.strip().upper()
+    key = _MEDIA_ALIASES.get(key, key)
+    for name, formats in MEDIA_FORMATS.items():
+        if name.upper() == key:
+            return formats
+    return (value.strip(),)
+
+
+# Words a label's name carries on some releases and not others ("Higher Hell Records" and
+# "HigherHell"): dropped at the end, before comparing without spaces.
+_LABEL_SUFFIX = re.compile(r"(?: (?:records|recordings|ltd|inc|llc|gmbh))+$")
+
+
+def label_form(value: str) -> str:
+    """A label compared without case, punctuation, spaces or a "Records" ending."""
+    return _LABEL_SUFFIX.sub("", normalize(value)).replace(" ", "")
+
+
 def format_is(fmt: str, names: Sequence[str]) -> bool:
     """A format named exactly, or as that name with a parenthesised layer ("Hybrid SACD
     (CD layer)" is a "Hybrid SACD")."""
@@ -278,7 +315,7 @@ def results(ev: Evidence, release: ReleaseRef, releases: Sequence[ReleaseRef]) -
         if not release.labels:
             out["tag_label"] = UNKNOWN
         else:
-            named = normalize(tags["label"]) in {normalize(x) for x in release.labels}
+            named = label_form(tags["label"]) in {label_form(x) for x in release.labels}
             year_ok = _year_against(tag_year, release) != CONTRADICTED
             out["tag_label"] = MATCHED if named and year_ok else CONTRADICTED
     original = tags.get("original_year")
@@ -288,7 +325,8 @@ def results(ev: Evidence, release: ReleaseRef, releases: Sequence[ReleaseRef]) -
         if not release.formats:
             out["tag_media"] = UNKNOWN
         else:
-            same = any(format_is(f, [tags["media"]]) for f in release.formats)
+            wanted = media_tag_formats(tags["media"])
+            same = any(format_is(f, wanted) for f in release.formats)
             out["tag_media"] = MATCHED if same else CONTRADICTED
     if tags.get("country"):
         if not release.country:
@@ -394,6 +432,9 @@ def evidence_values(ev: Evidence, releases: Sequence[ReleaseRef]) -> dict[str, t
             )
     if ev.tags.get("year"):
         out["tag_date"] = ("date", ev.tags["year"])
+    audio = ev.audio
+    if audio.is_24bit and audio.samplerate and audio.samplerate >= 88200:
+        out["resolution"] = ("resolution", f"{audio.bitdepth}/{audio.samplerate // 1000}")
     return out
 
 

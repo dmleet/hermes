@@ -64,6 +64,11 @@ or copy it.** The policy comes from `config.yaml` (copy `config.example.yaml`).
 and Docker Desktop quirks (SQLite URL form, `MSYS_NO_PATHCONV`, UDP announces) are in
 `docs/conventions.md`.
 
+`scripts/library-maintenance.sh` is run by hand inside the beets pod, not by Hermes: a
+one-time pass over the library in batches of album ids (mbsync, genres, covers, ReplayGain,
+lyrics, integrity), resumable per step. Its header has the usage. Never `beet lastgenre -f`:
+lastgenre's Last.fm lookup fails, and force then removes every genre.
+
 Images: `docker build -t hermes:dev .` and
 `docker build -f deploy/beets/Dockerfile -t beets-hermes:dev .` (both from the repo root);
 `.github/workflows/images.yml` builds and pushes both on a push to `main`.
